@@ -731,7 +731,7 @@
 </div>
 
 <script>
-const APP_VERSION = 'v1.4.3';
+const APP_VERSION = 'v1.5.0';
 const APP_UPDATED = '2026-12-25';
 const CACHE_SCHEMA_VERSION = 2;
 const ERROR_LOG_KEY = 'kakeibo_error_log';
@@ -964,6 +964,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('inDate').value = lastAutoDate;
   initTxSwipeHandlers();
   initCalcPadHandlers();
+  registerOfflineServiceWorker();
 
   const cfg = getConfig();
   document.getElementById('cfgUrl').value = cfg.url;
@@ -1020,6 +1021,42 @@ document.addEventListener('visibilitychange', async () => {
   if (!receiptQueue.running && state.pendingUploadCount > 0 && navigator.onLine !== false) {
     processReceiptQueue();
   }
+});
+
+let swRegistered = false;
+function registerOfflineServiceWorker() {
+  if (!navigator || !('serviceWorker' in navigator)) return;
+  if (!location || !/^https?:$/.test(location.protocol)) return;
+  navigator.serviceWorker.register('./sw.js')
+    .then(reg => {
+      swRegistered = true;
+      renderMaintenanceStatus();
+      if (reg && reg.update) reg.update().catch(() => {});
+    })
+    .catch(err => {
+      recordErrorLog('sw_register', err && err.message ? err.message : String(err));
+    });
+}
+
+window.addEventListener('online', async () => {
+  renderSyncRetryBanner();
+  renderAiRetryBanner();
+  renderMaintenanceStatus();
+  const cfg = getConfig();
+  if (!cfg.url || !cfg.token) return;
+  if (!syncOutboxRunning && getPendingSyncOpsCount() > 0) {
+    await flushSyncOutbox();
+  }
+  await refreshReceiptIndex();
+  if (!receiptQueue.running && state.pendingUploadCount > 0) {
+    processReceiptQueue();
+  }
+});
+
+window.addEventListener('offline', () => {
+  renderSyncRetryBanner();
+  renderAiRetryBanner();
+  renderMaintenanceStatus();
 });
 
 /* ===== 未同期アウトボックス（楽観的UIの安全な裏送信） ===== */
@@ -2481,7 +2518,7 @@ function renderMaintenanceStatus() {
   const failedSync = syncList.filter(op => op.status === 'failed').length;
   const errCount = loadErrorLogs().length;
   statusEl.innerHTML =
-    `<div>バージョン：<b>${APP_VERSION}</b>（${APP_UPDATED}）</div>` +
+    `<div>バージョン：<b>${APP_VERSION}</b>（${APP_UPDATED}）／ ${navigator.onLine === false ? 'オフライン' : 'オンライン'}${swRegistered ? '・オフライン起動対応済' : ''}</div>` +
     `<div style="display:flex; flex-wrap:wrap; gap:2px 10px; margin-top:2px;">` +
       `<span style="white-space:nowrap;">未同期：${syncList.length}件</span>` +
       `<span style="white-space:nowrap;">未送信レシート：${state.pendingUploadCount + state.failedUploadCount}件</span>` +
@@ -2497,6 +2534,9 @@ function renderMaintenanceStatus() {
 }
 
 function reloadLatestApp() {
+  if (navigator.onLine === false) {
+    return toast('オフラインのため最新版を読み込めません');
+  }
   const url = `${location.origin}${location.pathname}?v=${Date.now()}`;
   location.replace(url);
 }
