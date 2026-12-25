@@ -194,7 +194,7 @@
   .cal-cell.selected { background: var(--primary-light); }
   .cal-day { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .cal-day.today { background: linear-gradient(135deg, var(--primary-1), var(--primary-2)); color: #fff; border-radius: 7px; padding: 1px 6px; display: inline-block; width: fit-content; }
-  .cal-sum { font-size: 10px; text-align: right; font-weight: 700; line-height: 1.2; word-break: break-all; font-variant-numeric: tabular-nums; }
+  .cal-sum { font-size: 9.5px; text-align: right; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   .cal-sum.exp { color: var(--red); }
   .cal-sum.inc { color: var(--blue); }
 
@@ -248,7 +248,107 @@
   .tx-amt.inc { color: var(--blue); }
 
   .chart-wrap { padding: 20px; text-align: center; background: #fff; }
-  .chart-wrap canvas { max-width: 240px; max-height: 240px; }
+  .graph-seg {
+    margin: 12px 12px 0; padding: 4px;
+    background: var(--card); border-radius: 999px; box-shadow: var(--shadow);
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+  }
+  .graph-seg button {
+    border: none; background: transparent; color: var(--sub);
+    border-radius: 999px; padding: 9px 4px; font-size: 13px; font-weight: 700;
+    cursor: pointer; white-space: nowrap; transition: background 0.15s ease, color 0.15s ease;
+  }
+  .graph-seg button.active { background: var(--primary-2); color: #fff; }
+  .graph-summary-card { padding: 18px 16px 20px; text-align: center; }
+  .graph-total-lbl { font-size: 12px; font-weight: 700; color: var(--sub); }
+  .graph-total-val { font-size: 28px; font-weight: 800; color: var(--text); margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .graph-total-val span { font-size: 14px; font-weight: 700; color: var(--sub); margin-left: 2px; }
+  .graph-delta-wrap { margin-top: 6px; min-height: 22px; display: flex; justify-content: center; }
+  .graph-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .graph-badge.good { background: #E7F9F1; color: #059669; }
+  .graph-badge.warn { background: #FFEBF0; color: #E11D48; }
+  .graph-badge.neutral { background: var(--primary-light); color: var(--primary); }
+  .graph-donut-box { margin: 12px auto 0; width: 196px; height: 196px; }
+  .graph-donut-box svg { width: 100%; height: 100%; display: block; }
+
+  /* 棒グラフ（ベースライン完全固定・横軸1行保証） */
+  .trend-card { padding: 16px; }
+  .trend-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .trend-title { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; }
+  .trend-meta { font-size: 11px; font-weight: 600; color: var(--sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .trend-stage { position: relative; padding-top: 18px; }
+  .trend-bars-layer {
+    position: relative; height: 112px;
+    display: flex; align-items: flex-end; gap: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .trend-bars-layer.compact { gap: 3px; }
+  .trend-avg-line {
+    position: absolute; left: 0; right: 0; pointer-events: none; z-index: 2;
+    border-top: 1.5px dashed var(--primary); opacity: 0.45;
+  }
+  .trend-bar-slot {
+    flex: 1; min-width: 0; height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    cursor: pointer; position: relative; z-index: 1;
+  }
+  .trend-bar-val {
+    font-size: 10px; font-weight: 700; color: var(--sub);
+    white-space: nowrap; line-height: 1; margin-bottom: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .trend-bar-val.active { color: var(--primary); }
+  .trend-bar {
+    width: 100%; max-width: 28px; border-radius: 7px 7px 0 0;
+    transition: height 0.2s ease, opacity 0.15s ease;
+  }
+  .trend-pair {
+    width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 2px;
+  }
+  .trend-pair .pbar { flex: 1; max-width: 11px; border-radius: 4px 4px 0 0; }
+  .trend-xaxis {
+    display: flex; align-items: center; gap: 4px; padding-top: 6px;
+  }
+  .trend-xaxis.compact { gap: 3px; }
+  .trend-xlabel {
+    flex: 1; min-width: 0; text-align: center;
+    font-size: 10.5px; font-weight: 700; color: var(--sub);
+    white-space: nowrap; line-height: 1.2; font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .trend-xlabel.active { color: var(--primary); }
+  .trend-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 8px; font-size: 11.5px; color: var(--sub); flex-wrap: wrap;
+  }
+
+  /* カテゴリー内訳＆収支カード */
+  .graph-sec-head {
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .graph-cat-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 16px; border-bottom: 1px solid var(--border); background: #fff; cursor: pointer;
+  }
+  .graph-cat-row:last-child { border-bottom: none; }
+  .graph-cat-row:active { background: var(--bg); }
+  .graph-cat-left { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .graph-cat-top { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .graph-cat-name { font-size: 13.5px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .graph-cat-pct { font-size: 11.5px; font-weight: 600; color: var(--sub); white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .graph-cat-track { width: 100%; height: 6px; border-radius: 999px; background: var(--bg); overflow: hidden; }
+  .graph-cat-fill { height: 100%; border-radius: 999px; }
+  .graph-cat-right { flex-shrink: 0; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .graph-cat-amt { font-size: 14px; font-weight: 800; color: var(--text); }
+  .graph-cat-delta { font-size: 11px; font-weight: 700; margin-top: 1px; }
+  .bal-kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .bal-kpi-box { background: var(--bg); border-radius: 14px; padding: 11px 12px; text-align: left; min-width: 0; }
+  .bal-kpi-lbl { font-size: 11px; font-weight: 600; color: var(--sub); }
+  .bal-kpi-val { font-size: clamp(14px, 4.1vw, 17px); font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bal-rate-pill { padding: 6px 12px; border-radius: 14px; text-align: center; flex-shrink: 0; }
+  .bal-bar-track { width: 100%; height: 9px; border-radius: 999px; background: #E7F9F1; overflow: hidden; margin-top: 6px; }
+  .bal-bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
   .legend-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); background: #fff; font-variant-numeric: tabular-nums; }
 
   nav.bottom-nav {
@@ -268,15 +368,15 @@
   .theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
   .theme-opt {
     min-width: 0;
-    display: flex; align-items: center; gap: 9px;
-    padding: 10px 11px; border-radius: 14px;
+    display: flex; align-items: center; gap: 6px;
+    padding: 9px 8px; border-radius: 14px;
     border: 1.5px solid var(--border); background: #fff;
-    color: var(--text); font-size: 12.5px; font-weight: 700;
+    color: var(--text); font-size: 11.5px; font-weight: 700;
     cursor: pointer; text-align: left; transition: border-color 0.15s ease, background 0.15s ease, transform 0.08s ease;
   }
   .theme-opt:active { transform: scale(0.97); }
   .theme-opt.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
-  .theme-swatch { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.16); }
+  .theme-swatch { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 2px 5px rgba(0,0,0,0.16); }
 
   /* カテゴリー色選択（16色プリセット＋自由カラー） */
   .cat-color-btn {
@@ -562,13 +662,12 @@
 
 <!-- 3. グラフタブ -->
 <section id="view-graph" class="view">
-  <div class="card">
-    <div class="chart-wrap">
-      <canvas id="pieCanvas" width="480" height="480"></canvas>
-      <div id="graphTotal" style="font-size:20px; font-weight:800; margin-top:10px;"></div>
-    </div>
+  <div class="graph-seg">
+    <button type="button" id="gModeExp" class="active" onclick="setGraphMode('支出')">支出</button>
+    <button type="button" id="gModeInc" onclick="setGraphMode('収入')">収入</button>
+    <button type="button" id="gModeBal" onclick="setGraphMode('収支')">収支</button>
   </div>
-  <div id="graphLegend" class="card"></div>
+  <div id="graphBody"></div>
 </section>
 
 <!-- 4. 設定タブ -->
@@ -592,7 +691,7 @@
   </div>
 
   <div class="card" style="padding:14px;">
-    <div style="font-weight:700; margin-bottom:10px;">🔌 マイ家計簿DB 連携設定（端末内のみ保存）</div>
+    <div style="font-weight:700; margin-bottom:10px;">🔌 マイ家計簿DB 連携設定（端末内保存）</div>
     <div style="font-size:12px; color:var(--sub); margin-bottom:4px;">自分のスプレッドシートのGAS URL</div>
     <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:8px; margin-bottom:10px; font-size:13px;">
     <div style="font-size:12px; color:var(--sub); margin-bottom:4px;">自分の合言葉（MY_TOKEN）</div>
@@ -671,6 +770,20 @@
   </div>
 </div>
 
+<!-- グラフ カテゴリー詳細ドリルダウンモーダル -->
+<div id="graphCatModal" class="modal-bg" onclick="if(event.target===this)closeModal('graphCatModal')">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <span style="display:flex; align-items:center; gap:8px; min-width:0;">
+        <span id="graphCatDot" class="cat-dot"></span>
+        <span id="graphCatTitle" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">カテゴリー詳細</span>
+      </span>
+      <button onclick="closeModal('graphCatModal')" style="border:none;background:none;font-size:18px;cursor:pointer;">✕</button>
+    </div>
+    <div id="graphCatBody"></div>
+  </div>
+</div>
+
 <!-- カテゴリー色選択モーダル -->
 <div id="catColorModal" class="modal-bg" onclick="if(event.target===this)closeModal('catColorModal')">
   <div class="modal-sheet">
@@ -731,7 +844,7 @@
 </div>
 
 <script>
-const APP_VERSION = 'v1.5.0';
+const APP_VERSION = 'v1.6.0';
 const APP_UPDATED = '2026-12-25';
 const CACHE_SCHEMA_VERSION = 2;
 const ERROR_LOG_KEY = 'kakeibo_error_log';
@@ -781,7 +894,7 @@ function renderThemePicker() {
 }
 
 let state = {
-  tab: 'input', inputType: '支出', graphType: '支出',
+  tab: 'input', inputType: '支出', graphType: '支出', graphPeriod: 'month',
   curYear: new Date().getFullYear(), curMonth: new Date().getMonth() + 1,
   selectedDate: null, searchOpen: false, transactions: [], categories: [],
   syncedOnce: false, txReceiptMap: {}, pendingUploadCount: 0, failedUploadCount: 0
@@ -1352,7 +1465,9 @@ function renderHeader() {
   } else if (state.tab === 'calendar') {
     h.innerHTML = `<div class="month-nav"><button onclick="shiftMonth(-1)">◁</button><span>${state.curYear}年${state.curMonth}月</span><button onclick="shiftMonth(1)">▷</button></div><button class="icon-btn" onclick="toggleSearch()" title="検索" aria-label="検索"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>`;
   } else if (state.tab === 'graph') {
-    h.innerHTML = `<div class="month-nav"><button onclick="shiftMonth(-1)">◁</button><span>${state.curYear}年${state.curMonth}月</span><button onclick="shiftMonth(1)">▷</button></div><button class="icon-btn" onclick="toggleGraphType()" style="width:auto;padding:0 13px;border-radius:999px;font-size:13px;">${state.graphType}</button>`;
+    const title = state.graphPeriod === 'year' ? `${state.curYear}年` : `${state.curYear}年${state.curMonth}月`;
+    const toggleLbl = state.graphPeriod === 'year' ? '月間へ' : '年間へ';
+    h.innerHTML = `<div class="month-nav" style="gap:12px;"><button onclick="shiftGraphNav(-1)">◁</button><span>${title}</span><button onclick="shiftGraphNav(1)">▷</button></div><button class="icon-btn" onclick="toggleGraphPeriod()" style="width:auto;padding:0 12px;border-radius:999px;font-size:12.5px;">${toggleLbl}</button>`;
   } else {
     h.innerHTML = `<div style="font-size:17px;font-weight:700;">設定</div>`;
   }
@@ -2123,8 +2238,9 @@ function renderCalendar() {
   for (let i = firstDay - 1; i >= 0; i--) html += `<div class="cal-cell other"><div class="cal-day">${prevLast - i}</div></div>`;
   for (let d = 1; d <= daysInMonth; d++) {
     const ds = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const incHtml = dailyInc[ds] ? `<div class="cal-sum inc">${dailyInc[ds].toLocaleString()}円</div>` : '';
-    const expHtml = dailyExp[ds] ? `<div class="cal-sum exp">${dailyExp[ds].toLocaleString()}円</div>` : '';
+    const fmtCal = v => v >= 1000000 ? formatCompactYen(v) : v.toLocaleString();
+    const incHtml = dailyInc[ds] ? `<div class="cal-sum inc">${fmtCal(dailyInc[ds])}</div>` : '';
+    const expHtml = dailyExp[ds] ? `<div class="cal-sum exp">${fmtCal(dailyExp[ds])}</div>` : '';
     html += `<div class="cal-cell ${state.selectedDate===ds?'selected':''}" onclick="selectCalDay('${ds}')"><div class="cal-day ${ds===todayStr?'today':''}">${d}</div><div>${incHtml}${expHtml}</div></div>`;
   }
   const remain = (7 - ((firstDay + daysInMonth) % 7)) % 7;
@@ -2342,35 +2458,417 @@ async function executeDeleteTx(id) {
   enqueueSyncOp({ action: 'delete_tx', payload: { id } });
 }
 
-function toggleGraphType() { state.graphType = (state.graphType === '支出') ? '収入' : '支出'; renderHeader(); renderGraph(); }
+function shiftYearMonth(y, m, delta) {
+  const totalMonths = y * 12 + (m - 1) + delta;
+  return { y: Math.floor(totalMonths / 12), m: ((totalMonths % 12) + 12) % 12 + 1 };
+}
+
+function getRecentMonths(y, m, count = 6) {
+  const res = [];
+  for (let i = count - 1; i >= 0; i--) {
+    res.push(shiftYearMonth(y, m, -i));
+  }
+  return res;
+}
+
+function formatCompactYen(val) {
+  const n = Math.abs(Math.round(Number(val) || 0));
+  if (n === 0) return '0';
+  if (n >= 1000000) return `${(n / 10000).toFixed(0)}万`;
+  if (n >= 10000) return `${(n / 10000).toFixed(1)}万`;
+  if (n >= 1000) return `${(n / 1000).toFixed(1)}k`;
+  return String(n);
+}
+
+function getConfirmedTxForMonth(y, m, type = null) {
+  const prefix = `${y}-${String(m).padStart(2, '0')}`;
+  return state.transactions.filter(t => t.status === '確定' && String(t.date || '').startsWith(prefix) && (!type || t.type === type));
+}
+
+function getConfirmedTxForYear(y, type = null) {
+  const prefix = `${y}-`;
+  return state.transactions.filter(t => t.status === '確定' && String(t.date || '').startsWith(prefix) && (!type || t.type === type));
+}
+
+function sumTxAmount(list) {
+  return list.reduce((acc, t) => acc + (Number(t.amount) || 0), 0);
+}
+
+function setGraphMode(mode) {
+  state.graphType = mode;
+  renderGraph();
+}
+
+function toggleGraphPeriod() {
+  state.graphPeriod = state.graphPeriod === 'month' ? 'year' : 'month';
+  renderHeader();
+  renderGraph();
+}
+
+function shiftGraphNav(delta) {
+  if (state.graphPeriod === 'year') {
+    state.curYear += delta;
+    state.selectedDate = null;
+    renderHeader();
+    renderGraph();
+  } else {
+    shiftMonth(delta);
+  }
+}
+
+function jumpGraphToMonth(y, m) {
+  state.curYear = y;
+  state.curMonth = m;
+  state.graphPeriod = 'month';
+  state.selectedDate = null;
+  renderHeader();
+  renderGraph();
+}
+
+function buildGraphDeltaBadge(cur, prev, isExp) {
+  if (!prev || prev <= 0) return '';
+  const diff = cur - prev;
+  const pct = Math.round((diff / prev) * 100);
+  if (diff === 0) return `<span class="graph-badge neutral">先月と同額</span>`;
+  const up = diff > 0;
+  const good = isExp ? !up : up;
+  const sign = up ? '+' : '';
+  const arrow = up ? '↗' : '↘';
+  return `<span class="graph-badge ${good ? 'good' : 'warn'}">先月比 ${arrow} ${sign}${diff.toLocaleString()}円 (${sign}${pct}%)</span>`;
+}
+
+function buildGraphDonutSvg(entries, total) {
+  const r = 74, C = 2 * Math.PI * r;
+  if (total <= 0 || entries.length === 0) {
+    return `<svg viewBox="0 0 210 210"><circle cx="105" cy="105" r="${r}" fill="none" stroke="#E5E7EB" stroke-width="30"/></svg>`;
+  }
+  let offset = 0;
+  const segs = entries.map(([cat, val]) => {
+    const len = (val / total) * C;
+    const seg = `<circle cx="105" cy="105" r="${r}" fill="none" stroke="${esc(getCatColor(cat))}" stroke-width="30" stroke-dasharray="${len.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 105 105)" data-cat="${esc(cat)}" style="cursor:pointer;" onclick="openGraphCatDetail(this.dataset.cat)"/>`;
+    offset += len;
+    return seg;
+  }).join('');
+  return `<svg viewBox="0 0 210 210">${segs}</svg>`;
+}
+
+function buildSingleTrendChart(items, activeKey, avgVal, barColor) {
+  const compact = items.length > 6;
+  const maxVal = Math.max(1, ...items.map(d => d.val), avgVal || 0);
+  const barAreaH = 112;
+  const maxBarH = compact ? 98 : 88;
+  const avgPx = avgVal > 0 ? Math.min(maxBarH, Math.round((avgVal / maxVal) * maxBarH)) : 0;
+
+  const barsHtml = items.map(d => {
+    const isAct = `${d.y}-${d.m}` === activeKey;
+    const h = d.val > 0 ? Math.max(4, Math.round((d.val / maxVal) * maxBarH)) : 2;
+    const fill = d.val > 0 ? (isAct ? barColor : 'var(--primary-soft-border)') : 'var(--border)';
+    const valHtml = compact ? '' : `<div class="trend-bar-val ${isAct ? 'active' : ''}">${d.val > 0 ? formatCompactYen(d.val) : ''}</div>`;
+    return `<div class="trend-bar-slot" onclick="jumpGraphToMonth(${d.y}, ${d.m})">${valHtml}<div class="trend-bar" style="height:${h}px; background:${fill};"></div></div>`;
+  }).join('');
+
+  const xAxisHtml = items.map(d => {
+    const isAct = `${d.y}-${d.m}` === activeKey;
+    const lbl = compact ? `${d.m}` : `${d.m}月`;
+    return `<div class="trend-xlabel ${isAct ? 'active' : ''}" onclick="jumpGraphToMonth(${d.y}, ${d.m})">${lbl}</div>`;
+  }).join('');
+
+  const avgLineHtml = avgPx > 0 ? `<div class="trend-avg-line" style="bottom:${avgPx}px;"></div>` : '';
+  const peakVal = Math.max(0, ...items.map(d => d.val));
+
+  return `
+    <div class="trend-stage">
+      <div class="trend-bars-layer ${compact ? 'compact' : ''}">
+        ${avgLineHtml}
+        ${barsHtml}
+      </div>
+      <div class="trend-xaxis ${compact ? 'compact' : ''}">${xAxisHtml}</div>
+    </div>
+    <div class="trend-foot">
+      <span>点線：平均 <b style="color:var(--text);">${Math.round(avgVal).toLocaleString()}円</b>${compact && peakVal > 0 ? ` ／ 最大 ${formatCompactYen(peakVal)}` : ''}</span>
+      <span>${compact ? '単位：月・' : ''}棒タップでその月へ</span>
+    </div>`;
+}
 
 function renderGraph() {
-  const list = getMonthConfirmedTx().filter(t => t.type === state.graphType);
-  const sums = {}; let total = 0;
-  list.forEach(t => { sums[t.category] = (sums[t.category] || 0) + t.amount; total += t.amount; });
-  const entries = Object.entries(sums).sort((a, b) => b[1] - a[1]);
-  document.getElementById('graphTotal').textContent = `${state.graphType}合計：${total.toLocaleString()}円`;
+  const body = document.getElementById('graphBody');
+  if (!body) return;
+  [['gModeExp', '支出'], ['gModeInc', '収入'], ['gModeBal', '収支']].forEach(([id, mode]) => {
+    const btn = document.getElementById(id);
+    if (btn) btn.classList.toggle('active', state.graphType === mode);
+  });
 
-  const canvas = document.getElementById('pieCanvas'), ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const cx = 240, cy = 240, r = 200;
-  if (total === 0) {
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = '#E5E7EB'; ctx.fill();
+  if (state.graphType === '収支') {
+    renderGraphBalanceView(body);
   } else {
-    let start = -Math.PI / 2;
-    entries.forEach(([cat, val]) => {
-      const slice = (val / total) * Math.PI * 2;
-      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, start, start + slice); ctx.closePath();
-      ctx.fillStyle = getCatColor(cat); ctx.fill(); start += slice;
-    });
+    renderGraphTypeView(body, state.graphType);
   }
-  ctx.beginPath(); ctx.arc(cx, cy, 105, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+}
 
-  document.getElementById('graphLegend').innerHTML = entries.map(([cat, val]) => `
-    <div class="legend-item">
-      <div class="tx-left"><span class="cat-dot" style="background:${getCatColor(cat)}"></span><span>${esc(cat)}</span></div>
-      <div><b>${val.toLocaleString()}円</b> <span style="color:var(--sub);font-size:12px;">(${((val / total) * 100).toFixed(1)}%)</span></div>
-    </div>`).join('') || `<div style="text-align:center;color:var(--sub);padding:20px;">データがありません</div>`;
+function renderGraphTypeView(body, type) {
+  const isExp = type === '支出';
+  const isYear = state.graphPeriod === 'year';
+  const curList = isYear ? getConfirmedTxForYear(state.curYear, type) : getConfirmedTxForMonth(state.curYear, state.curMonth, type);
+  const total = sumTxAmount(curList);
+
+  let prevTotal = 0;
+  const prevCatMap = {};
+  if (!isYear) {
+    const prev = shiftYearMonth(state.curYear, state.curMonth, -1);
+    const prevList = getConfirmedTxForMonth(prev.y, prev.m, type);
+    prevTotal = sumTxAmount(prevList);
+    prevList.forEach(t => { prevCatMap[t.category] = (prevCatMap[t.category] || 0) + (Number(t.amount) || 0); });
+  }
+
+  const sums = {};
+  curList.forEach(t => { sums[t.category] = (sums[t.category] || 0) + (Number(t.amount) || 0); });
+  const entries = Object.entries(sums).sort((a, b) => b[1] - a[1]);
+
+  const monthsSpec = isYear
+    ? Array.from({ length: 12 }, (_, i) => ({ y: state.curYear, m: i + 1 }))
+    : getRecentMonths(state.curYear, state.curMonth, 6);
+  const trendItems = monthsSpec.map(ym => ({
+    y: ym.y,
+    m: ym.m,
+    val: sumTxAmount(getConfirmedTxForMonth(ym.y, ym.m, type))
+  }));
+  const nonZeroMonths = trendItems.filter(d => d.val > 0);
+  const avgVal = nonZeroMonths.length > 0
+    ? nonZeroMonths.reduce((a, b) => a + b.val, 0) / nonZeroMonths.length
+    : 0;
+
+  let badgeHtml = '';
+  if (isYear) {
+    const activeCnt = nonZeroMonths.length;
+    if (activeCnt > 0) {
+      badgeHtml = `<span class="graph-badge neutral">月平均${activeCnt < 12 ? `（${activeCnt}ヶ月）` : ''} ${Math.round(total / activeCnt).toLocaleString()}円</span>`;
+    }
+  } else {
+    badgeHtml = buildGraphDeltaBadge(total, prevTotal, isExp);
+  }
+
+  const card1 = `
+    <div class="card graph-summary-card">
+      <div class="graph-total-lbl">${isYear ? `${state.curYear}年の${type}合計` : `${state.curMonth}月の${type}合計`}</div>
+      <div class="graph-total-val">${total.toLocaleString()}<span>円</span></div>
+      <div class="graph-delta-wrap">${badgeHtml}</div>
+      <div class="graph-donut-box">${buildGraphDonutSvg(entries, total)}</div>
+    </div>`;
+
+  const activeKey = isYear ? '' : `${state.curYear}-${state.curMonth}`;
+  const barColor = isExp ? 'var(--primary-2)' : 'var(--blue)';
+  const card2 = `
+    <div class="card trend-card">
+      <div class="trend-head">
+        <span class="trend-title">${isYear ? `${state.curYear}年 月別${type}推移` : `直近6ヶ月の${type}推移`}</span>
+        <span class="trend-meta">${type}トレンド</span>
+      </div>
+      ${buildSingleTrendChart(trendItems, activeKey, avgVal, barColor)}
+    </div>`;
+
+  const catRows = entries.map(([cat, val]) => {
+    const pct = total > 0 ? ((val / total) * 100).toFixed(1) : '0.0';
+    let subRight = `<div class="graph-cat-delta" style="color:var(--sub);">詳細 ▷</div>`;
+    if (!isYear && prevTotal > 0) {
+      const diff = val - (prevCatMap[cat] || 0);
+      if (diff !== 0) {
+        const up = diff > 0;
+        const good = isExp ? !up : up;
+        subRight = `<div class="graph-cat-delta" style="color:${good ? '#059669' : '#E11D48'};">${up ? '+' : ''}${diff.toLocaleString()}円</div>`;
+      }
+    }
+    return `
+      <div class="graph-cat-row" data-cat="${esc(cat)}" onclick="openGraphCatDetail(this.dataset.cat)">
+        <div class="graph-cat-left">
+          <div class="graph-cat-top">
+            <span class="cat-dot" style="background:${esc(getCatColor(cat))};"></span>
+            <span class="graph-cat-name">${esc(cat)}</span>
+            <span class="graph-cat-pct">${pct}%</span>
+          </div>
+          <div class="graph-cat-track"><div class="graph-cat-fill" style="width:${pct}%; background:${esc(getCatColor(cat))};"></div></div>
+        </div>
+        <div class="graph-cat-right">
+          <div class="graph-cat-amt">${val.toLocaleString()}円</div>
+          ${subRight}
+        </div>
+      </div>`;
+  }).join('');
+
+  const card3 = `
+    <div class="card">
+      <div class="graph-sec-head">
+        <span class="trend-title">カテゴリー内訳</span>
+        <span style="font-size:11.5px; font-weight:700; color:var(--primary); white-space:nowrap;">タップで明細＆推移</span>
+      </div>
+      ${catRows || '<div style="text-align:center;color:var(--sub);padding:26px;font-size:13.5px;">データがありません</div>'}
+    </div>`;
+
+  body.innerHTML = card1 + card2 + card3;
+}
+
+function renderGraphBalanceView(body) {
+  const isYear = state.graphPeriod === 'year';
+  const incList = isYear ? getConfirmedTxForYear(state.curYear, '収入') : getConfirmedTxForMonth(state.curYear, state.curMonth, '収入');
+  const expList = isYear ? getConfirmedTxForYear(state.curYear, '支出') : getConfirmedTxForMonth(state.curYear, state.curMonth, '支出');
+  const inc = sumTxAmount(incList);
+  const exp = sumTxAmount(expList);
+  const net = inc - exp;
+  const saveRate = inc > 0 ? Math.round((net / inc) * 100) : 0;
+  const expPct = inc > 0 ? Math.min(100, Math.round((exp / inc) * 100)) : (exp > 0 ? 100 : 0);
+
+  const card1 = `
+    <div class="card" style="padding:18px 16px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <div style="min-width:0;">
+          <div class="graph-total-lbl">${isYear ? `${state.curYear}年の年間収支` : `${state.curMonth}月の収支バランス`}</div>
+          <div class="graph-total-val" style="font-size:clamp(22px, 6.2vw, 28px); color:${net >= 0 ? '#059669' : '#E11D48'};">
+            ${net >= 0 ? '+' : ''}${net.toLocaleString()}<span>円</span>
+          </div>
+        </div>
+        <div class="bal-rate-pill" style="background:${net >= 0 ? '#E7F9F1' : '#FFEBF0'}; color:${net >= 0 ? '#059669' : '#E11D48'};">
+          <div style="font-size:10px; font-weight:700;">貯蓄率</div>
+          <div style="font-size:15px; font-weight:800; font-variant-numeric:tabular-nums;">${inc > 0 ? `${saveRate}%` : '—'}</div>
+        </div>
+      </div>
+      <div class="bal-kpi-grid">
+        <div class="bal-kpi-box">
+          <div class="bal-kpi-lbl">収入</div>
+          <div class="bal-kpi-val" style="color:var(--blue);">${inc.toLocaleString()}円</div>
+        </div>
+        <div class="bal-kpi-box">
+          <div class="bal-kpi-lbl">支出</div>
+          <div class="bal-kpi-val" style="color:var(--text);">${exp.toLocaleString()}円</div>
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--sub);">
+          <span>収入に対する支出割合</span>
+          <b style="font-variant-numeric:tabular-nums; color:var(--text);">${inc > 0 ? `${expPct}%` : '—'}</b>
+        </div>
+        <div class="bal-bar-track"><div class="bal-bar-fill" style="width:${expPct}%; background:${expPct > 90 ? '#E11D48' : 'var(--primary-2)'};"></div></div>
+      </div>
+    </div>`;
+
+  const monthsSpec = isYear
+    ? Array.from({ length: 12 }, (_, i) => ({ y: state.curYear, m: i + 1 }))
+    : getRecentMonths(state.curYear, state.curMonth, 6);
+  const pairs = monthsSpec.map(ym => ({
+    y: ym.y,
+    m: ym.m,
+    inc: sumTxAmount(getConfirmedTxForMonth(ym.y, ym.m, '収入')),
+    exp: sumTxAmount(getConfirmedTxForMonth(ym.y, ym.m, '支出'))
+  }));
+  const compact = pairs.length > 6;
+  const maxPair = Math.max(1, ...pairs.map(p => Math.max(p.inc, p.exp)));
+  const activeKey = isYear ? '' : `${state.curYear}-${state.curMonth}`;
+
+  const pairBarsHtml = pairs.map(p => {
+    const isAct = `${p.y}-${p.m}` === activeKey;
+    const hi = p.inc > 0 ? Math.max(4, Math.round((p.inc / maxPair) * 96)) : 2;
+    const he = p.exp > 0 ? Math.max(4, Math.round((p.exp / maxPair) * 96)) : 2;
+    return `<div class="trend-bar-slot" onclick="jumpGraphToMonth(${p.y}, ${p.m})">
+      <div class="trend-pair">
+        <div class="pbar" style="height:${hi}px; background:#60A5FA; opacity:${isAct ? 1 : 0.72};"></div>
+        <div class="pbar" style="height:${he}px; background:${isAct ? 'var(--primary-2)' : '#F87171'}; opacity:${isAct ? 1 : 0.84};"></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const pairXHtml = pairs.map(p => {
+    const isAct = `${p.y}-${p.m}` === activeKey;
+    const lbl = compact ? `${p.m}` : `${p.m}月`;
+    return `<div class="trend-xlabel ${isAct ? 'active' : ''}" onclick="jumpGraphToMonth(${p.y}, ${p.m})">${lbl}</div>`;
+  }).join('');
+
+  const card2 = `
+    <div class="card trend-card">
+      <div class="trend-head">
+        <span class="trend-title">月別 収入 vs 支出</span>
+        <span class="trend-meta">
+          <span style="color:#60A5FA;">●</span> 収入　<span style="color:#F87171;">●</span> 支出
+        </span>
+      </div>
+      <div class="trend-stage" style="padding-top:6px;">
+        <div class="trend-bars-layer ${compact ? 'compact' : ''}">${pairBarsHtml}</div>
+        <div class="trend-xaxis ${compact ? 'compact' : ''}">${pairXHtml}</div>
+      </div>
+      <div class="trend-foot">
+        <span>${compact ? '単位：月' : '直近6ヶ月'}</span>
+        <span>棒タップでその月へ</span>
+      </div>
+    </div>`;
+
+  const listRows = [...pairs].reverse().map(p => {
+    const d = p.inc - p.exp;
+    return `
+      <div class="graph-cat-row" style="padding:11px 16px;" onclick="jumpGraphToMonth(${p.y}, ${p.m})">
+        <span style="font-size:13px; font-weight:700; color:var(--text); white-space:nowrap; font-variant-numeric:tabular-nums;">${p.y}年${p.m}月</span>
+        <div class="graph-cat-right">
+          <span style="font-size:13.5px; font-weight:800; color:${d >= 0 ? '#059669' : '#E11D48'};">${d >= 0 ? '+' : ''}${d.toLocaleString()}円</span>
+          <span style="font-size:11px; color:var(--sub); margin-left:6px;">(支 ${p.exp.toLocaleString()})</span>
+        </div>
+      </div>`;
+  }).join('');
+
+  const card3 = `
+    <div class="card">
+      <div class="graph-sec-head"><span class="trend-title">月別 収支一覧</span><span class="trend-meta">タップで月間表示</span></div>
+      ${listRows}
+    </div>`;
+
+  body.innerHTML = card1 + card2 + card3;
+}
+
+function openGraphCatDetail(catName) {
+  const type = state.graphType === '収入' ? '収入' : '支出';
+  const isYear = state.graphPeriod === 'year';
+  const color = getCatColor(catName);
+  document.getElementById('graphCatDot').style.background = color;
+  document.getElementById('graphCatTitle').textContent = `${catName}（${isYear ? `${state.curYear}年` : `${state.curMonth}月`}）`;
+
+  const curList = (isYear ? getConfirmedTxForYear(state.curYear, type) : getConfirmedTxForMonth(state.curYear, state.curMonth, type))
+    .filter(t => t.category === catName)
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  const total = sumTxAmount(curList);
+
+  const monthsSpec = isYear
+    ? Array.from({ length: 12 }, (_, i) => ({ y: state.curYear, m: i + 1 }))
+    : getRecentMonths(state.curYear, state.curMonth, 6);
+  const miniItems = monthsSpec.map(ym => ({
+    y: ym.y,
+    m: ym.m,
+    val: sumTxAmount(getConfirmedTxForMonth(ym.y, ym.m, type).filter(t => t.category === catName))
+  }));
+  const nonZero = miniItems.filter(d => d.val > 0);
+  const avgVal = nonZero.length > 0 ? nonZero.reduce((a, b) => a + b.val, 0) / nonZero.length : 0;
+  const activeKey = isYear ? '' : `${state.curYear}-${state.curMonth}`;
+
+  const txRows = curList.map(t => `
+    <div class="graph-cat-row" style="padding:11px 16px;" onclick="closeModal('graphCatModal'); openEditModal('${esc(t.id)}');">
+      <div class="graph-cat-left" style="gap:2px;">
+        <div class="graph-cat-name">${esc(t.memo || t.category)}</div>
+        <div style="font-size:11.5px; color:var(--sub); font-variant-numeric:tabular-nums;">${esc(t.date)}</div>
+      </div>
+      <div class="graph-cat-right">
+        <div class="graph-cat-amt">${t.amount.toLocaleString()}円</div>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('graphCatBody').innerHTML = `
+    <div class="card trend-card">
+      <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:6px;">
+        <span style="font-size:12px; font-weight:700; color:var(--sub);">合計（${curList.length}件）</span>
+        <span style="font-size:20px; font-weight:800; color:var(--text); font-variant-numeric:tabular-nums;">${total.toLocaleString()}円</span>
+      </div>
+      <div class="trend-title" style="margin-bottom:4px;">このカテゴリーの月別推移</div>
+      ${buildSingleTrendChart(miniItems, activeKey, avgVal, color)}
+    </div>
+    <div class="card">
+      <div class="graph-sec-head"><span class="trend-title">明細一覧</span><span class="trend-meta">タップで編集</span></div>
+      ${txRows || '<div style="text-align:center;color:var(--sub);padding:20px;font-size:13px;">明細がありません</div>'}
+    </div>`;
+
+  document.getElementById('graphCatModal').classList.add('open');
 }
 
 async function saveConfig() {
