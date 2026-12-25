@@ -181,6 +181,7 @@
   .pending-card.dup { border-color: var(--warn-border); background: #FFFDF5; }
   .pending-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
   .dup-detail { font-size: 11px; font-weight: 600; color: #9A3412; background: #FFEDD5; padding: 2px 7px; border-radius: 6px; word-break: break-word; }
+  .learned-badge { font-size: 11px; font-weight: 700; color: var(--primary); background: var(--primary-light); padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
   .pending-receipt-bar { margin-top: 8px; display: flex; }
   .btn-receipt {
     border: 1px solid #C7D2FE; background: var(--primary-light); color: var(--primary);
@@ -560,7 +561,7 @@
 </div>
 
 <script>
-const APP_VERSION = 'v1.2.1';
+const APP_VERSION = 'v1.3.0';
 const APP_UPDATED = '2026-12-25';
 const CACHE_SCHEMA_VERSION = 2;
 const ERROR_LOG_KEY = 'kakeibo_error_log';
@@ -1619,6 +1620,63 @@ function onPendingTypeChange(selEl) {
   const card = selEl.closest('.pending-card');
   const catSel = card.querySelector('.p-cat');
   catSel.innerHTML = buildCatOptions(selEl.value, null);
+  const badge = card.querySelector('.learned-badge');
+  if (badge) badge.remove();
+}
+
+function normalizeMerchantKey(rawMemo) {
+  const clean = splitDupMemo(rawMemo).cleanMemo;
+  return String(clean || '')
+    .replace(/[！-～]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .replace(/\u3000/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+function inferLearnedCategory(type, rawMemo, aiCategory) {
+  const fallback = String(aiCategory || '');
+  const key = normalizeMerchantKey(rawMemo);
+  if (!key) return { category: fallback, corrected: false };
+
+  const validCats = new Set(state.categories.filter(c => c.type === type).map(c => c.name));
+  if (validCats.size === 0) return { category: fallback, corrected: false };
+
+  const exactStats = {};
+  const partialStats = {};
+
+  const record = (map, cat, dateStr) => {
+    if (!map[cat]) map[cat] = { count: 0, latest: '' };
+    map[cat].count++;
+    if (dateStr > map[cat].latest) map[cat].latest = dateStr;
+  };
+
+  for (const tx of state.transactions) {
+    if (!tx || tx.status !== '確定' || tx.type !== type) continue;
+    if (!validCats.has(tx.category)) continue;
+    const txKey = normalizeMerchantKey(tx.memo);
+    if (!txKey) continue;
+    const d = String(tx.date || '');
+    if (txKey === key) {
+      record(exactStats, tx.category, d);
+    } else if (Math.min(key.length, txKey.length) >= 3 && (key.includes(txKey) || txKey.includes(key))) {
+      record(partialStats, tx.category, d);
+    }
+  }
+
+  const pickBest = map => {
+    const entries = Object.entries(map);
+    if (entries.length === 0) return '';
+    entries.sort((a, b) => {
+      if (b[1].count !== a[1].count) return b[1].count - a[1].count;
+      return b[1].latest.localeCompare(a[1].latest);
+    });
+    return entries[0][0];
+  };
+
+  const learned = pickBest(exactStats) || pickBest(partialStats);
+  if (!learned) return { category: fallback, corrected: false };
+  return { category: learned, corrected: learned !== fallback };
 }
 
 function splitDupMemo(rawMemo) {
@@ -1659,6 +1717,8 @@ function openPendingModal() {
     const { cleanMemo, dupDetail } = splitDupMemo(t.memo);
     const isDup = Boolean(t.duplicate || dupDetail);
     const receiptId = state.txReceiptMap[t.id] || '';
+    const learned = inferLearnedCategory(t.type, cleanMemo, t.category);
+    const selectedCat = learned.category;
     return `
     <div class="pending-card ${isDup?'dup':''}" data-id="${esc(t.id)}">
       <div class="pending-card-head">
@@ -1668,6 +1728,7 @@ function openPendingModal() {
             ${isDup
               ? `<span style="color:#E65100;">⚠️ 重複疑い</span>${dupDetail ? `<span class="dup-detail">${esc(dupDetail)}</span>` : ''}`
               : '確定対象'}
+            ${learned.corrected ? `<span class="learned-badge">✨ 履歴から自動補正</span>` : ''}
           </label>
         </div>
         <button onclick="rejectSinglePending('${esc(t.id)}')" style="border:none;background:none;color:var(--red);font-size:13px;flex-shrink:0;padding:2px 0;">🗑 却下</button>
@@ -1681,7 +1742,7 @@ function openPendingModal() {
         </select>
       </div>
       <div class="pending-row">
-        <select class="p-cat" style="flex:1.15; min-width:0;">${buildCatOptions(t.type, t.category)}</select>
+        <select class="p-cat" style="flex:1.15; min-width:0;">${buildCatOptions(t.type, selectedCat)}</select>
         <div class="p-amt-wrap">
           <input type="number" inputmode="numeric" class="p-amt" value="${t.amount}">
           <span>円</span>
