@@ -58,6 +58,13 @@
     border-bottom: 1.5px solid #C7D2FE; align-items: center; gap: 8px;
   }
   #aiProgressBanner.show { display: flex; }
+  #aiRetryBanner {
+    display: none; background: #FFF3E0; color: #B26A00;
+    padding: 10px 14px; font-size: 13px; font-weight: 700;
+    border-bottom: 1.5px solid var(--warn-border); align-items: center;
+    justify-content: space-between; gap: 8px; cursor: pointer;
+  }
+  #aiRetryBanner.show { display: flex; }
   .ai-spinner {
     width: 14px; height: 14px; border: 2px solid #C7D2FE; border-top-color: var(--primary);
     border-radius: 50%; flex-shrink: 0; animation: aiSpin 0.8s linear infinite;
@@ -131,11 +138,46 @@
   .pending-card.dup { border-color: var(--warn-border); background: #FFFDF5; }
   .pending-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
   .dup-detail { font-size: 11px; font-weight: 600; color: #9A3412; background: #FFEDD5; padding: 2px 7px; border-radius: 6px; word-break: break-word; }
+  .pending-receipt-bar { margin-top: 8px; display: flex; }
+  .btn-receipt {
+    border: 1px solid #C7D2FE; background: var(--primary-light); color: var(--primary);
+    border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
   .pending-row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
   .pending-row input, .pending-row select { border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 15px; background: #fff; color: var(--text); min-width: 0; height: 38px; }
   .p-amt-wrap { flex: 0.85; min-width: 112px; display: flex; align-items: center; gap: 4px; }
   .p-amt-wrap input { width: 100%; text-align: right; font-weight: 700; }
   .p-amt-wrap span { font-size: 13px; color: var(--sub); font-weight: 700; flex-shrink: 0; }
+
+  .receipt-modal {
+    display: none; position: fixed; inset: 0; background: rgba(15, 20, 30, 0.94);
+    z-index: 70; flex-direction: column;
+    padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
+  }
+  .receipt-modal.open { display: flex; }
+  .receipt-modal-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 12px 16px; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.14);
+    flex-shrink: 0;
+  }
+  .receipt-modal-actions { display: flex; align-items: center; gap: 8px; }
+  .receipt-modal-btn {
+    border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.12);
+    color: #fff; border-radius: 8px; padding: 6px 11px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .receipt-modal-body {
+    flex: 1; overflow: auto; -webkit-overflow-scrolling: touch;
+    display: flex; align-items: center; justify-content: center; padding: 14px;
+  }
+  .receipt-modal-body.zoomed { align-items: flex-start; justify-content: flex-start; }
+  .receipt-modal-body img {
+    max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px;
+    transition: width 0.15s ease; cursor: zoom-in;
+  }
+  .receipt-modal-body.zoomed img {
+    width: 185%; max-width: none; max-height: none; cursor: zoom-out;
+  }
 
   #toast { position: fixed; top: calc(66px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); background: rgba(31,36,48,0.92); color: #fff; padding: 10px 18px; border-radius: 16px; font-size: 13px; font-weight: 600; z-index: 100; display: none; max-width: 90vw; width: max-content; text-align: center; word-break: break-word; }
   #loader { display: none; position: fixed; inset: 0; background: rgba(255,255,255,0.65); z-index: 90; align-items: center; justify-content: center; font-weight: 700; color: var(--primary); }
@@ -147,6 +189,7 @@
 <div id="loader">通信中...</div>
 <header id="appHeader"></header>
 <div id="aiProgressBanner"></div>
+<div id="aiRetryBanner" onclick="retryFailedReceipts()"></div>
 <div id="installGuide">
   ✅ 初期設定が完了しました！<br>
   画面下の共有ボタン（□↑）から「ホーム画面に追加」を押して、アプリとしてお使いください。
@@ -252,11 +295,26 @@
   </div>
 </div>
 
+<!-- 原本レシート拡大表示モーダル -->
+<div id="receiptViewerModal" class="receipt-modal" onclick="if(event.target===this)closeReceiptViewer()">
+  <div class="receipt-modal-head">
+    <span style="font-weight:700; font-size:15px;">🧾 原本レシート</span>
+    <div class="receipt-modal-actions">
+      <button type="button" id="receiptZoomBtn" class="receipt-modal-btn" onclick="toggleReceiptZoom()">🔍 拡大</button>
+      <button type="button" class="receipt-modal-btn" onclick="closeReceiptViewer()">✕ 閉じる</button>
+    </div>
+  </div>
+  <div id="receiptViewerBody" class="receipt-modal-body" onclick="if(event.target===this)closeReceiptViewer()">
+    <img id="receiptViewerImg" alt="原本レシート画像" onclick="toggleReceiptZoom()">
+  </div>
+</div>
+
 <script>
 let state = {
   tab: 'input', inputType: '支出', graphType: '支出',
   curYear: new Date().getFullYear(), curMonth: new Date().getMonth() + 1,
-  selectedDate: null, searchOpen: false, transactions: [], categories: []
+  selectedDate: null, searchOpen: false, transactions: [], categories: [],
+  syncedOnce: false, txReceiptMap: {}, pendingUploadCount: 0, failedUploadCount: 0
 };
 
 const getConfig = () => ({
@@ -304,7 +362,7 @@ function applySetupHash() {
   }
 }
 
-window.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', async () => {
   applySetupHash();
   document.getElementById('inDate').value = toDateStr(new Date());
 
@@ -322,11 +380,30 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   renderAll();
+  await cleanupExpiredReceipts();
+  await refreshReceiptIndex();
+
   if (cfg.url && cfg.token) {
-    syncData(true);
+    const ok = await syncData(true);
+    if (ok) {
+      await cleanupResolvedReceipts([]);
+    }
+    if (state.pendingUploadCount > 0 && navigator.onLine !== false) {
+      processReceiptQueue();
+    }
   } else {
     switchTab('settings');
     toast('最初に自分のGAS URLと合言葉を設定してください');
+  }
+});
+
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'visible') return;
+  const cfg = getConfig();
+  if (!cfg.url || !cfg.token) return;
+  await refreshReceiptIndex();
+  if (!receiptQueue.running && state.pendingUploadCount > 0 && navigator.onLine !== false) {
+    processReceiptQueue();
   }
 });
 
@@ -353,10 +430,13 @@ async function syncData(silent = false) {
     const data = await callApi('get_init', {}, silent);
     state.transactions = data.transactions || [];
     state.categories = data.categories || [];
+    state.syncedOnce = true;
     saveCache();
     renderAll();
+    return true;
   } catch (e) {
-    toast('同期失敗: ' + e.message);
+    if (!silent) toast('同期失敗: ' + e.message);
+    return false;
   }
 }
 
@@ -421,29 +501,192 @@ async function saveManualTx() {
   } catch (e) { toast('登録エラー: ' + e.message); }
 }
 
-const aiQueue = {
-  files: [],
-  running: false,
-  processed: 0,
-  total: 0,
-  extractedCount: 0,
-  failCount: 0
+const RECEIPT_DB_NAME = 'kakeibo_receipts_db';
+const RECEIPT_STORE = 'receipts';
+const RECEIPT_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+let receiptDbPromise = null;
+
+function openReceiptDb() {
+  if (!window.indexedDB) return Promise.resolve(null);
+  if (receiptDbPromise) return receiptDbPromise;
+  receiptDbPromise = new Promise(resolve => {
+    try {
+      const req = indexedDB.open(RECEIPT_DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(RECEIPT_STORE)) {
+          db.createObjectStore(RECEIPT_STORE, { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = () => {
+        const db = req.result;
+        db.onclose = () => { receiptDbPromise = null; };
+        resolve(db);
+      };
+      req.onerror = () => {
+        receiptDbPromise = null;
+        resolve(null);
+      };
+    } catch (_) {
+      receiptDbPromise = null;
+      resolve(null);
+    }
+  });
+  return receiptDbPromise;
+}
+
+async function idbGetAllReceipts() {
+  const db = await openReceiptDb();
+  if (!db) return [];
+  return new Promise(resolve => {
+    try {
+      const tx = db.transaction(RECEIPT_STORE, 'readonly');
+      const req = tx.objectStore(RECEIPT_STORE).getAll();
+      req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+      req.onerror = () => resolve([]);
+    } catch (_) {
+      resolve([]);
+    }
+  });
+}
+
+async function idbGetReceipt(id) {
+  const db = await openReceiptDb();
+  if (!db) return null;
+  return new Promise(resolve => {
+    try {
+      const tx = db.transaction(RECEIPT_STORE, 'readonly');
+      const req = tx.objectStore(RECEIPT_STORE).get(id);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    } catch (_) {
+      resolve(null);
+    }
+  });
+}
+
+async function idbPutReceipt(rec) {
+  const db = await openReceiptDb();
+  if (!db) return false;
+  return new Promise(resolve => {
+    try {
+      const tx = db.transaction(RECEIPT_STORE, 'readwrite');
+      tx.objectStore(RECEIPT_STORE).put(rec);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch (_) {
+      resolve(false);
+    }
+  });
+}
+
+async function idbDeleteReceipt(id) {
+  const db = await openReceiptDb();
+  if (!db) return false;
+  return new Promise(resolve => {
+    try {
+      const tx = db.transaction(RECEIPT_STORE, 'readwrite');
+      tx.objectStore(RECEIPT_STORE).delete(id);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch (_) {
+      resolve(false);
+    }
+  });
+}
+
+async function cleanupExpiredReceipts() {
+  const all = await idbGetAllReceipts();
+  const now = Date.now();
+  for (const rec of all) {
+    if (!rec || !rec.id) continue;
+    if (now - (rec.createdAt || 0) > RECEIPT_TTL_MS) {
+      await idbDeleteReceipt(rec.id);
+    }
+  }
+}
+
+async function cleanupResolvedReceipts(resolvedIds = []) {
+  const resolvedSet = new Set(resolvedIds);
+  const activePendingIds = state.syncedOnce
+    ? new Set(state.transactions.filter(t => t.status === '未確認').map(t => t.id))
+    : null;
+  const all = await idbGetAllReceipts();
+  let changed = false;
+
+  for (const rec of all) {
+    if (rec.status !== 'linked') continue;
+    const prevIds = Array.isArray(rec.txIds) ? rec.txIds : [];
+    const remain = prevIds.filter(id => {
+      if (resolvedSet.has(id)) return false;
+      if (activePendingIds && !activePendingIds.has(id)) return false;
+      return true;
+    });
+    if (remain.length === 0) {
+      await idbDeleteReceipt(rec.id);
+      changed = true;
+    } else if (remain.length !== prevIds.length) {
+      rec.txIds = remain;
+      await idbPutReceipt(rec);
+      changed = true;
+    }
+  }
+  if (changed || resolvedIds.length > 0) {
+    await refreshReceiptIndex();
+  }
+}
+
+async function refreshReceiptIndex() {
+  const all = await idbGetAllReceipts();
+  const map = {};
+  let pendingUpload = 0;
+  let failedUpload = 0;
+
+  for (const rec of all) {
+    if (rec.status === 'pending') pendingUpload++;
+    else if (rec.status === 'failed') failedUpload++;
+    else if (rec.status === 'linked' && Array.isArray(rec.txIds)) {
+      rec.txIds.forEach(txId => { map[txId] = rec.id; });
+    }
+  }
+  state.txReceiptMap = map;
+  state.pendingUploadCount = pendingUpload;
+  state.failedUploadCount = failedUpload;
+  renderAiRetryBanner();
+}
+
+const receiptQueue = {
+  saving: false,
+  running: false
 };
 
-function renderAiProgressBanner(currentNum = null, total = null) {
+function renderAiProgressBanner(text = '') {
   const el = document.getElementById('aiProgressBanner');
-  if (!aiQueue.running) {
+  if (!text) {
     el.classList.remove('show');
     el.innerHTML = '';
     return;
   }
-  const cur = currentNum || Math.min(aiQueue.processed + 1, aiQueue.total);
-  const tot = total || aiQueue.total;
-  el.innerHTML = `<span class="ai-spinner"></span><span>AI解析中 (${cur}/${tot}枚目)... 画面操作を続けられます</span>`;
+  el.innerHTML = `<span class="ai-spinner"></span><span>${esc(text)}</span>`;
   el.classList.add('show');
 }
 
-function resizeImageFile(file, maxW = 1024, quality = 0.75) {
+function renderAiRetryBanner() {
+  const el = document.getElementById('aiRetryBanner');
+  const unsent = state.pendingUploadCount + state.failedUploadCount;
+  if (receiptQueue.running || receiptQueue.saving || unsent === 0) {
+    el.classList.remove('show');
+    el.innerHTML = '';
+    return;
+  }
+  const label = state.failedUploadCount > 0
+    ? `⚠️ 未送信のレシートが ${unsent} 件あります`
+    : `📥 送信待ちのレシートが ${unsent} 件あります`;
+  el.innerHTML = `<span>${label}</span><span style="flex-shrink:0;">タップで再送 ▷</span>`;
+  el.classList.add('show');
+}
+
+function resizeImageFile(file, maxSide = 1024, quality = 0.7) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('画像の読み込みに失敗しました'));
@@ -452,7 +695,7 @@ function resizeImageFile(file, maxW = 1024, quality = 0.75) {
       img.onerror = () => reject(new Error('画像形式を読み込めませんでした'));
       img.onload = () => {
         try {
-          const scale = Math.min(1, maxW / img.width);
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
           const canvas = document.createElement('canvas');
           canvas.width = Math.max(1, Math.round(img.width * scale));
           canvas.height = Math.max(1, Math.round(img.height * scale));
@@ -471,7 +714,7 @@ function resizeImageFile(file, maxW = 1024, quality = 0.75) {
   });
 }
 
-function handleImageUpload(input) {
+async function handleImageUpload(input) {
   const picked = Array.from(input.files || []).filter(f => f && f.size > 0);
   input.value = '';
   if (picked.length === 0) return;
@@ -482,61 +725,204 @@ function handleImageUpload(input) {
     return;
   }
 
-  aiQueue.files.push(...picked);
-  aiQueue.total += picked.length;
+  receiptQueue.saving = true;
+  renderAiRetryBanner();
+  let savedCount = 0;
+  let readErrCount = 0;
 
-  if (!aiQueue.running) {
-    processAiQueue();
-  } else {
-    renderAiProgressBanner();
-    toast(`${picked.length}枚をAI解析に追加しました`);
+  try {
+    for (let i = 0; i < picked.length; i++) {
+      renderAiProgressBanner(
+        picked.length > 1
+          ? `一時保存中 (${i + 1}/${picked.length}枚目)...`
+          : 'レシートを軽量化して一時保存中...'
+      );
+      try {
+        const dataUrl = await resizeImageFile(picked[i], 1024, 0.7);
+        const rec = {
+          id: `rcpt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          dataUrl,
+          status: 'pending',
+          txIds: [],
+          createdAt: Date.now(),
+          lastError: ''
+        };
+        const ok = await idbPutReceipt(rec);
+        if (ok) savedCount++;
+        else readErrCount++;
+      } catch (_) {
+        readErrCount++;
+      }
+    }
+  } finally {
+    receiptQueue.saving = false;
+    if (!receiptQueue.running) renderAiProgressBanner('');
+  }
+
+  await refreshReceiptIndex();
+
+  if (savedCount > 0) {
+    toast(
+      savedCount === 1
+        ? '一時保存しました（このまま閉じてもOK）'
+        : `${savedCount}枚を一時保存しました（このまま閉じてもOK）`
+    );
+    if (!receiptQueue.running && navigator.onLine !== false) {
+      processReceiptQueue();
+    }
+  } else if (readErrCount > 0) {
+    toast('画像の保存に失敗しました');
   }
 }
 
-async function processAiQueue() {
-  aiQueue.running = true;
-  aiQueue.processed = 0;
-  aiQueue.extractedCount = 0;
-  aiQueue.failCount = 0;
+async function retryFailedReceipts() {
+  if (receiptQueue.running || receiptQueue.saving) return;
+  const all = await idbGetAllReceipts();
+  for (const rec of all) {
+    if (rec.status === 'failed') {
+      rec.status = 'pending';
+      rec.lastError = '';
+      await idbPutReceipt(rec);
+    }
+  }
+  await refreshReceiptIndex();
+  if (state.pendingUploadCount > 0) {
+    processReceiptQueue();
+  }
+}
+
+async function processReceiptQueue() {
+  if (receiptQueue.running) return;
+  const cfg = getConfig();
+  if (!cfg.url || !cfg.token) return;
+
+  receiptQueue.running = true;
+  renderAiRetryBanner();
+
+  let processed = 0;
+  let extractedTotal = 0;
+  let failedTotal = 0;
+  let interrupted = false;
   let lastError = '';
 
   try {
-    while (aiQueue.files.length > 0) {
-      const file = aiQueue.files.shift();
-      const currentNum = aiQueue.processed + 1;
-      renderAiProgressBanner(currentNum, aiQueue.total);
-      try {
-        const imageBase64 = await resizeImageFile(file);
-        const res = await callApi('analyze_image', { imageBase64, mimeType: 'image/jpeg' }, true);
-        if (res && typeof res.count === 'number') {
-          aiQueue.extractedCount += res.count;
-        }
-      } catch (err) {
-        aiQueue.failCount++;
-        lastError = err && err.message ? err.message : String(err);
-      }
-      aiQueue.processed++;
-    }
-
-    if (aiQueue.extractedCount > 0 || aiQueue.failCount < aiQueue.total) {
+    if (!state.syncedOnce) {
       await syncData(true);
     }
 
-    if (aiQueue.extractedCount > 0 && aiQueue.failCount === 0) {
-      toast(`AI解析完了：${aiQueue.extractedCount}件を読み取りました！`);
-    } else if (aiQueue.extractedCount > 0 && aiQueue.failCount > 0) {
-      toast(`AI解析完了：${aiQueue.extractedCount}件読取（${aiQueue.failCount}枚エラー）`);
-    } else if (aiQueue.failCount > 0) {
-      toast(`AI解析エラー（${aiQueue.failCount}枚失敗）: ${lastError}`);
-    } else {
-      toast('明細を読み取れませんでした');
+    while (true) {
+      if (navigator.onLine === false) {
+        interrupted = true;
+        break;
+      }
+
+      const all = await idbGetAllReceipts();
+      const pendingList = all
+        .filter(r => r.status === 'pending')
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+      if (pendingList.length === 0) break;
+
+      const rec = pendingList[0];
+      const totalInFlight = processed + pendingList.length;
+      renderAiProgressBanner(`AI解析中 (${processed + 1}/${totalInFlight}枚目)... このまま閉じてもOK`);
+
+      const beforeIds = new Set(state.transactions.map(t => t.id));
+
+      try {
+        const res = await callApi('analyze_image', { imageBase64: rec.dataUrl, mimeType: 'image/jpeg' }, true);
+        const synced = await syncData(true);
+
+        const explicitIds = Array.isArray(res && res.ids)
+          ? res.ids
+          : Array.isArray(res && res.items)
+            ? res.items.map(it => it && it.id).filter(Boolean)
+            : [];
+        const diffIds = synced
+          ? state.transactions
+              .filter(t => t.status === '未確認' && !beforeIds.has(t.id))
+              .map(t => t.id)
+          : [];
+        const linkedIds = Array.from(new Set([...explicitIds, ...diffIds]));
+        const count = typeof (res && res.count) === 'number' ? res.count : linkedIds.length;
+
+        if (linkedIds.length > 0) {
+          rec.status = 'linked';
+          rec.txIds = linkedIds;
+          rec.lastError = '';
+          await idbPutReceipt(rec);
+          extractedTotal += count || linkedIds.length;
+        } else if (count > 0) {
+          extractedTotal += count;
+          await idbDeleteReceipt(rec.id);
+        } else {
+          await idbDeleteReceipt(rec.id);
+        }
+        processed++;
+      } catch (err) {
+        if (document.visibilityState === 'hidden' || navigator.onLine === false) {
+          interrupted = true;
+          break;
+        }
+        rec.status = 'failed';
+        rec.lastError = err && err.message ? err.message : String(err);
+        await idbPutReceipt(rec);
+        failedTotal++;
+        lastError = rec.lastError;
+        processed++;
+      }
+
+      await refreshReceiptIndex();
+    }
+
+    if (!interrupted && processed > 0) {
+      if (extractedTotal > 0 && failedTotal === 0) {
+        toast(`AI解析完了：${extractedTotal}件を読み取りました！`);
+      } else if (extractedTotal > 0 && failedTotal > 0) {
+        toast(`AI解析完了：${extractedTotal}件読取（未送信${failedTotal}件あり）`);
+      } else if (failedTotal > 0) {
+        toast(`送信エラー（未送信${failedTotal}件）: ${lastError}`);
+      } else {
+        toast('明細を読み取れませんでした');
+      }
     }
   } finally {
-    aiQueue.running = false;
-    aiQueue.total = 0;
-    aiQueue.processed = 0;
-    renderAiProgressBanner();
+    receiptQueue.running = false;
+    renderAiProgressBanner('');
+    await refreshReceiptIndex();
+    if (!interrupted && state.pendingUploadCount > 0 && navigator.onLine !== false) {
+      processReceiptQueue();
+    }
   }
+}
+
+async function openReceiptViewer(receiptId) {
+  const rec = await idbGetReceipt(receiptId);
+  if (!rec || !rec.dataUrl) {
+    toast('レシート画像が見つかりませんでした');
+    return;
+  }
+  const img = document.getElementById('receiptViewerImg');
+  const body = document.getElementById('receiptViewerBody');
+  const btn = document.getElementById('receiptZoomBtn');
+  img.src = rec.dataUrl;
+  body.classList.remove('zoomed');
+  btn.textContent = '🔍 拡大';
+  body.scrollTop = 0;
+  body.scrollLeft = 0;
+  document.getElementById('receiptViewerModal').classList.add('open');
+}
+
+function toggleReceiptZoom() {
+  const body = document.getElementById('receiptViewerBody');
+  const btn = document.getElementById('receiptZoomBtn');
+  const zoomed = body.classList.toggle('zoomed');
+  btn.textContent = zoomed ? '🔍 元に戻す' : '🔍 拡大';
+}
+
+function closeReceiptViewer() {
+  document.getElementById('receiptViewerModal').classList.remove('open');
+  document.getElementById('receiptViewerImg').removeAttribute('src');
 }
 
 function renderPendingBanner() {
@@ -596,6 +982,7 @@ function openPendingModal() {
   body.innerHTML = pending.map(t => {
     const { cleanMemo, dupDetail } = splitDupMemo(t.memo);
     const isDup = Boolean(t.duplicate || dupDetail);
+    const receiptId = state.txReceiptMap[t.id] || '';
     return `
     <div class="pending-card ${isDup?'dup':''}" data-id="${t.id}">
       <div class="pending-card-head">
@@ -609,6 +996,7 @@ function openPendingModal() {
         </div>
         <button onclick="rejectSinglePending('${t.id}')" style="border:none;background:none;color:var(--red);font-size:13px;flex-shrink:0;padding:2px 0;">🗑 却下</button>
       </div>
+      ${receiptId ? `<div class="pending-receipt-bar"><button type="button" class="btn-receipt" onclick="openReceiptViewer('${esc(receiptId)}')">🧾 レシートを見る</button></div>` : ''}
       <div class="pending-row">
         <input type="date" class="p-date" value="${t.date}" style="flex:1; min-width:165px;">
         <select class="p-type" style="width:88px; flex-shrink:0;" onchange="onPendingTypeChange(this)">
@@ -632,9 +1020,16 @@ function openPendingModal() {
 }
 
 async function rejectSinglePending(id) {
-  await callApi('delete_tx', { id });
-  state.transactions = state.transactions.filter(t => t.id !== id);
-  saveCache(); renderAll(); openPendingModal();
+  try {
+    await callApi('delete_tx', { id });
+    state.transactions = state.transactions.filter(t => t.id !== id);
+    saveCache();
+    await cleanupResolvedReceipts([id]);
+    renderAll();
+    openPendingModal();
+  } catch (e) {
+    toast('却下エラー: ' + e.message);
+  }
 }
 
 async function submitPendingBatch() {
@@ -651,7 +1046,10 @@ async function submitPendingBatch() {
   if (items.length === 0) return toast('確定する行にチェックを入れてください');
   try {
     await callApi('approve_batch', { items });
-    closeModal('pendingModal'); await syncData(true); toast(`${items.length}件を家計簿へ確定しました`);
+    closeModal('pendingModal');
+    await syncData(true);
+    await cleanupResolvedReceipts(items.map(i => i.id));
+    toast(`${items.length}件を家計簿へ確定しました`);
   } catch (e) { toast('確定エラー: ' + e.message); }
 }
 
@@ -752,7 +1150,9 @@ async function submitDeleteTx() {
   const id = document.getElementById('edId').value;
   await callApi('delete_tx', { id });
   state.transactions = state.transactions.filter(t => t.id !== id);
-  saveCache(); closeModal('editModal'); renderAll(); toast('削除しました');
+  saveCache();
+  await cleanupResolvedReceipts([id]);
+  closeModal('editModal'); renderAll(); toast('削除しました');
 }
 
 function toggleGraphType() { state.graphType = (state.graphType === '支出') ? '収入' : '支出'; renderHeader(); renderGraph(); }
