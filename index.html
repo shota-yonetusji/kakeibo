@@ -398,7 +398,7 @@
   </div>
   <button class="btn-primary" onclick="saveManualTx()">保存</button>
   <input type="file" id="aiFileInput" accept="image/*" multiple style="display:none" onchange="handleImageUpload(this)">
-  <button class="btn-sub" onclick="document.getElementById('aiFileInput').click()">📷 レシート・明細画像からAI読み取り（複数選択可）</button>
+  <button class="btn-sub" onclick="document.getElementById('aiFileInput').click()">📷 レシート・明細をAI読み取り（複数可）</button>
 </section>
 
 <!-- 2. カレンダータブ -->
@@ -560,7 +560,7 @@
 </div>
 
 <script>
-const APP_VERSION = 'v1.2.0';
+const APP_VERSION = 'v1.2.1';
 const APP_UPDATED = '2026-12-25';
 const CACHE_SCHEMA_VERSION = 2;
 const ERROR_LOG_KEY = 'kakeibo_error_log';
@@ -576,6 +576,37 @@ const getConfig = () => ({
   url: localStorage.getItem('kakeibo_gas_url') || '',
   token: localStorage.getItem('kakeibo_token') || ''
 });
+
+function normalizeDateStr(raw) {
+  const s = String(raw || '').trim().replace(/\//g, '-');
+  const m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) {
+    return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+  }
+  return s.slice(0, 10);
+}
+
+function normalizeTx(t) {
+  if (!t || typeof t !== 'object') return null;
+  const id = String(t.id || '').trim();
+  if (!id) return null;
+  return {
+    ...t,
+    id,
+    status: String(t.status || '確定'),
+    date: normalizeDateStr(t.date),
+    type: t.type === '収入' ? '収入' : '支出',
+    amount: Math.round(Number(t.amount)) || 0,
+    category: String(t.category || ''),
+    memo: t.memo == null ? '' : String(t.memo),
+    duplicate: Boolean(t.duplicate)
+  };
+}
+
+function normalizeTxList(list) {
+  if (!Array.isArray(list)) return [];
+  return list.map(normalizeTx).filter(Boolean);
+}
 
 function saveCache() {
   try {
@@ -709,7 +740,7 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   const parsed = loadCacheSafe();
   if (parsed) {
-    state.transactions = applyOutboxOverlay(parsed.transactions || []);
+    state.transactions = applyOutboxOverlay(normalizeTxList(parsed.transactions || []));
     state.categories = parsed.categories || [];
   } else {
     state.transactions = applyOutboxOverlay([]);
@@ -1005,8 +1036,8 @@ async function callApi(action, payload = {}, silent = false, timeoutMs = null) {
 async function syncData(silent = false) {
   try {
     const data = await callApi('get_init', {}, silent);
-    const nextTxs = applyOutboxOverlay(data.transactions || []);
-    const nextCats = data.categories || [];
+    const nextTxs = applyOutboxOverlay(normalizeTxList(data.transactions || []));
+    const nextCats = Array.isArray(data.categories) ? data.categories : [];
     const nextSnap = JSON.stringify({ transactions: nextTxs, categories: nextCats });
     state.transactions = nextTxs;
     state.categories = nextCats;
@@ -1576,10 +1607,12 @@ function renderPendingBanner() {
 }
 
 function buildCatOptions(type, selected) {
-  return state.categories
-    .filter(c => c.type === type)
-    .map(c => `<option value="${esc(c.name)}" ${c.name === selected ? 'selected' : ''}>${esc(c.name)}</option>`)
-    .join('');
+  const list = state.categories.filter(c => c.type === type);
+  const options = list.map(c => `<option value="${esc(c.name)}" ${c.name === selected ? 'selected' : ''}>${esc(c.name)}</option>`);
+  if (selected && !list.some(c => c.name === selected)) {
+    options.unshift(`<option value="${esc(selected)}" selected>${esc(selected)}</option>`);
+  }
+  return options.join('');
 }
 
 function onPendingTypeChange(selEl) {
@@ -1627,7 +1660,7 @@ function openPendingModal() {
     const isDup = Boolean(t.duplicate || dupDetail);
     const receiptId = state.txReceiptMap[t.id] || '';
     return `
-    <div class="pending-card ${isDup?'dup':''}" data-id="${t.id}">
+    <div class="pending-card ${isDup?'dup':''}" data-id="${esc(t.id)}">
       <div class="pending-card-head">
         <div style="min-width:0; flex:1;">
           <label style="display:flex; align-items:center; gap:6px; font-weight:700; font-size:13px; flex-wrap:wrap;">
@@ -1637,7 +1670,7 @@ function openPendingModal() {
               : '確定対象'}
           </label>
         </div>
-        <button onclick="rejectSinglePending('${t.id}')" style="border:none;background:none;color:var(--red);font-size:13px;flex-shrink:0;padding:2px 0;">🗑 却下</button>
+        <button onclick="rejectSinglePending('${esc(t.id)}')" style="border:none;background:none;color:var(--red);font-size:13px;flex-shrink:0;padding:2px 0;">🗑 却下</button>
       </div>
       ${receiptId ? `<div class="pending-receipt-bar"><button type="button" class="btn-receipt" onclick="openReceiptViewer('${esc(receiptId)}')">🧾 レシートを見る</button></div>` : ''}
       <div class="pending-row">
@@ -1755,9 +1788,9 @@ function renderCalendar() {
   document.getElementById('calendarGrid').innerHTML = html;
 
   const kw = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-  let list = kw ? state.transactions.filter(t => t.status === '確定' && (t.category.toLowerCase().includes(kw) || t.memo.toLowerCase().includes(kw)))
+  let list = kw ? state.transactions.filter(t => t.status === '確定' && (String(t.category || '').toLowerCase().includes(kw) || String(t.memo || '').toLowerCase().includes(kw)))
     : (state.selectedDate ? monthTx.filter(t => t.date === state.selectedDate) : monthTx);
-  list.sort((a, b) => b.date.localeCompare(a.date));
+  list.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
 
   const grouped = {}; list.forEach(t => { (grouped[t.date] = grouped[t.date] || []).push(t); });
   const area = document.getElementById('txListArea'), dates = Object.keys(grouped);
@@ -1765,7 +1798,8 @@ function renderCalendar() {
 
   const wdays = ['日','月','火','水','木','金','土'];
   area.innerHTML = dates.map(ds => {
-    const dt = new Date(ds + 'T00:00:00'), label = `${dt.getMonth()+1}月${dt.getDate()}日(${wdays[dt.getDay()]})`;
+    const dt = new Date(ds + 'T00:00:00');
+    const label = Number.isNaN(dt.getTime()) ? esc(ds || '日付不明') : `${dt.getMonth()+1}月${dt.getDate()}日(${wdays[dt.getDay()]})`;
     let dayExp = 0, dayInc = 0;
     grouped[ds].forEach(t => { if (t.type === '収入') dayInc += t.amount; else dayExp += t.amount; });
     const sumParts = [];
@@ -1983,14 +2017,20 @@ function renderGraph() {
     </div>`).join('') || `<div style="text-align:center;color:var(--sub);padding:20px;">データがありません</div>`;
 }
 
-function saveConfig() {
+async function saveConfig() {
   const url = document.getElementById('cfgUrl').value.trim();
   const token = document.getElementById('cfgToken').value.trim();
   if (!url || !token) return toast('URLと合言葉の両方を入力してください');
+  if (!/^https:\/\/.+/.test(url)) return toast('GAS URLは https:// から始まる正しいURLを入力してください');
   localStorage.setItem('kakeibo_gas_url', url);
   localStorage.setItem('kakeibo_token', token);
   localStorage.removeItem('kakeibo_cache');
-  syncData().then(() => { toast('連携完了しました'); switchTab('calendar'); });
+  lastRenderedSnapshot = '';
+  const ok = await syncData(false);
+  if (ok) {
+    showCenterHud('連携完了しました');
+    switchTab('calendar');
+  }
 }
 
 function copySelfSetupLink() {
@@ -2056,8 +2096,12 @@ function renderMaintenanceStatus() {
   const failedSync = syncList.filter(op => op.status === 'failed').length;
   const errCount = loadErrorLogs().length;
   statusEl.innerHTML =
-    `バージョン：<b>${APP_VERSION}</b>（${APP_UPDATED}）<br>` +
-    `未同期データ：${syncList.length}件 ／ 未送信レシート：${state.pendingUploadCount + state.failedUploadCount}件 ／ 記録エラー：${errCount}件`;
+    `<div>バージョン：<b>${APP_VERSION}</b>（${APP_UPDATED}）</div>` +
+    `<div style="display:flex; flex-wrap:wrap; gap:2px 10px; margin-top:2px;">` +
+      `<span style="white-space:nowrap;">未同期：${syncList.length}件</span>` +
+      `<span style="white-space:nowrap;">未送信レシート：${state.pendingUploadCount + state.failedUploadCount}件</span>` +
+      `<span style="white-space:nowrap;">記録エラー：${errCount}件</span>` +
+    `</div>`;
   if (discardBtn) {
     const totalFailed = failedSync + state.failedUploadCount;
     discardBtn.style.display = totalFailed > 0 ? 'block' : 'none';
@@ -2304,6 +2348,17 @@ function initCalcPadHandlers() {
     if (t.closest && t.closest('#calcPadWrap')) return;
     closeCalcPad(true);
   });
+
+  // select や date ピッカーをタップした際にも重ならないよう先に電卓を閉じる
+  document.addEventListener('pointerdown', e => {
+    if (!activeCalcInput) return;
+    const t = e.target;
+    if (!t || t === activeCalcInput) return;
+    if (t.closest && t.closest('#calcPadWrap')) return;
+    if (t.tagName === 'SELECT' || (t.tagName === 'INPUT' && t.id !== 'inAmount' && t.id !== 'edAmount')) {
+      closeCalcPad(true);
+    }
+  }, { passive: true });
 }
 
 function openCalcPad(inputEl) {
@@ -2316,6 +2371,11 @@ function openCalcPad(inputEl) {
   const sheet = inputEl.closest && inputEl.closest('.modal-sheet');
   if (sheet) sheet.classList.add('calc-open');
   updateCalcPreview();
+  setTimeout(() => {
+    if (activeCalcInput === inputEl && inputEl.scrollIntoView) {
+      inputEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, 80);
 }
 
 function closeCalcPad(evaluateFirst = true) {
@@ -2393,7 +2453,7 @@ function calcPress(key) {
   if (key === '=') {
     if (!val) return;
     const norm = normalizeCalcExpr(val);
-    if (/\/0(?![0-9.])/.test(norm)) {
+    if (/\/0+(?:\.0+)?(?![0-9.])/.test(norm)) {
       toast('0では割れません');
       return;
     }
@@ -2406,6 +2466,8 @@ function calcPress(key) {
     updateCalcPreview();
     return;
   }
+
+  if (val.length >= 30) return;
 
   const isOp = ['+', '-', '×', '÷'].includes(key);
   if (isOp) {
