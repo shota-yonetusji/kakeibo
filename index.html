@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#2D52CC">
 <meta name="apple-mobile-web-app-title" content="家計簿">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=1">
+<link rel="icon" type="image/png" href="./icon.png?v=1">
 <title>家計簿</title>
 <script data-init="theme">
 (function(){
@@ -572,17 +574,6 @@
 <!-- 4. 設定タブ -->
 <section id="view-settings" class="view">
   <div class="card" style="padding:14px;">
-    <div style="font-weight:700; margin-bottom:10px;">🔌 マイ家計簿DB 連携設定（端末内のみ保存）</div>
-    <div style="font-size:12px; color:var(--sub); margin-bottom:4px;">自分のスプレッドシートのGAS URL</div>
-    <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:8px; margin-bottom:10px; font-size:13px;">
-    <div style="font-size:12px; color:var(--sub); margin-bottom:4px;">自分の合言葉（MY_TOKEN）</div>
-    <input type="password" id="cfgToken" placeholder="自分で決めた合言葉" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:8px; margin-bottom:12px; font-size:13px;">
-    <button class="btn-primary" style="width:100%; margin:0 0 8px;" onclick="saveConfig()">設定を保存して同期</button>
-    <button class="btn-sub" style="width:100%; margin:0;" onclick="copySelfSetupLink()">📱 スマホ引き継ぎ用リンクをコピー</button>
-    <div style="font-size:11px; color:var(--sub); margin-top:6px;">※PCでURLを入れたあと、このリンクを自分のLINEメモ等へ送ってiPhoneのSafariで開くと入力不要で設定できます。</div>
-  </div>
-
-  <div class="card" style="padding:14px;">
     <div style="font-weight:700; margin-bottom:10px;">🏷️ カテゴリー追加・管理</div>
     <div style="display:flex; gap:8px; margin-bottom:10px; align-items:center;">
       <select id="newCatType" style="padding:8px; border:1px solid var(--border); border-radius:10px; height:40px;"><option value="支出">支出</option><option value="収入">収入</option></select>
@@ -595,6 +586,23 @@
   </div>
 
   <div class="card" style="padding:16px;">
+    <div style="font-weight:700; margin-bottom:4px;">🎨 テーマカラー設定（端末ごとに保存）</div>
+    <div style="font-size:12px; color:var(--sub);">お好みのカラーを選ぶと即座に着せ替えできます。</div>
+    <div id="themePickerGrid" class="theme-grid"></div>
+  </div>
+
+  <div class="card" style="padding:14px;">
+    <div style="font-weight:700; margin-bottom:10px;">🔌 マイ家計簿DB 連携設定（端末内のみ保存）</div>
+    <div style="font-size:12px; color:var(--sub); margin-bottom:4px;">自分のスプレッドシートのGAS URL</div>
+    <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:8px; margin-bottom:10px; font-size:13px;">
+    <div style="font-size:12px; color:var(--sub); margin-bottom:4px;">自分の合言葉（MY_TOKEN）</div>
+    <input type="password" id="cfgToken" placeholder="自分で決めた合言葉" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:8px; margin-bottom:12px; font-size:13px;">
+    <button class="btn-primary" style="width:100%; margin:0 0 8px;" onclick="saveConfig()">設定を保存して同期</button>
+    <button class="btn-sub" style="width:100%; margin:0;" onclick="copySelfSetupLink()">📱 スマホ引き継ぎ用リンクをコピー</button>
+    <div style="font-size:11px; color:var(--sub); margin-top:6px;">※PCでURLを入れたあと、このリンクを自分のLINEメモ等へ送ってiPhoneのSafariで開くと入力不要で設定できます。</div>
+  </div>
+
+  <div class="card" style="padding:16px;">
     <div style="font-weight:700; margin-bottom:6px;">🩺 メンテナンス・サポート</div>
     <div id="maintStatusText" style="font-size:12px; color:var(--sub); line-height:1.6; margin-bottom:10px;"></div>
     <button class="btn-sub" style="width:100%; margin:0 0 8px;" onclick="reloadLatestApp()">🔄 最新版を読み込む</button>
@@ -602,12 +610,6 @@
     <button id="discardFailedBtn" class="btn-sub" style="width:100%; margin:0 0 8px; color:var(--red); border-color:var(--red); display:none;" onclick="discardFailedItems()">🗑 失敗した未送信データを破棄</button>
     <button class="btn-sub" style="width:100%; margin:0;" onclick="copyDiagnosticReport()">📋 不具合報告用ログをコピー</button>
     <div style="font-size:11px; color:var(--sub); margin-top:6px;">※ログにはURL・合言葉・金額・メモ等の個人情報は一切含まれません。</div>
-  </div>
-
-  <div class="card" style="padding:16px;">
-    <div style="font-weight:700; margin-bottom:4px;">🎨 テーマカラー設定（端末ごとに保存）</div>
-    <div style="font-size:12px; color:var(--sub);">お好みのカラーを選ぶと即座に着せ替えできます。</div>
-    <div id="themePickerGrid" class="theme-grid"></div>
   </div>
 </section>
 
@@ -729,7 +731,7 @@
 </div>
 
 <script>
-const APP_VERSION = 'v1.4.2';
+const APP_VERSION = 'v1.4.3';
 const APP_UPDATED = '2026-12-25';
 const CACHE_SCHEMA_VERSION = 2;
 const ERROR_LOG_KEY = 'kakeibo_error_log';
