@@ -422,8 +422,29 @@
   .cat-color-hint {
     text-align: center; font-size: 11.5px; color: var(--sub); padding: 0 16px 8px;
   }
+  .cat-manage-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 9px 0; border-bottom: 1px solid var(--border);
+  }
+  .cat-manage-row:last-child { border-bottom: none; }
+  .cat-manage-main {
+    display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; cursor: pointer;
+    font-size: 14px; font-weight: 500; color: var(--text);
+  }
+  .cat-manage-main span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cat-manage-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .cat-act-btn {
+    border: 1px solid var(--primary-soft-border); background: var(--primary-light); color: var(--primary);
+    border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .cat-act-btn.danger { border-color: transparent; background: transparent; color: var(--red); padding: 4px 6px; font-weight: 600; }
+  .cat-type-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    background: var(--primary-light); color: var(--primary); font-size: 12.5px; font-weight: 700;
+  }
 
   .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 50; align-items: flex-end; justify-content: center; }
+  #catColorModal { z-index: 60; }
   .modal-bg.open { display: flex; }
   .modal-sheet { background: var(--bg); width: 100%; max-width: 540px; max-height: 88vh; border-radius: 20px 20px 0 0; overflow-y: auto; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
   .modal-head { background: #fff; padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 5; font-weight: 700; }
@@ -691,7 +712,7 @@
     <div style="display:flex; gap:8px; margin-bottom:10px; align-items:center;">
       <select id="newCatType" style="padding:8px; border:1px solid var(--border); border-radius:10px; height:40px;"><option value="支出">支出</option><option value="収入">収入</option></select>
       <input type="text" id="newCatName" placeholder="カテゴリー名" style="flex:1; min-width:0; padding:8px 10px; border:1px solid var(--border); border-radius:10px; height:40px;">
-      <button type="button" id="catColorBtn" class="cat-color-btn" style="background:#3F51B5;" onclick="openCatColorModal()" title="色を選択" aria-label="カテゴリーの色を選択"></button>
+      <button type="button" id="catColorBtn" class="cat-color-btn" style="background:#3F51B5;" onclick="openCatColorModal('new')" title="色を選択" aria-label="カテゴリーの色を選択"></button>
       <input type="hidden" id="newCatColor" value="#3F51B5">
     </div>
     <button class="btn-sub" style="width:100%; margin:0;" onclick="addNewCategory()">カテゴリーを追加</button>
@@ -834,6 +855,29 @@
   </div>
 </div>
 
+<!-- カテゴリー編集モーダル -->
+<div id="catEditModal" class="modal-bg" onclick="if(event.target===this)closeModal('catEditModal')">
+  <div class="modal-sheet">
+    <div class="modal-head"><span>カテゴリーの編集</span><button onclick="closeModal('catEditModal')" style="border:none;background:none;font-size:18px;cursor:pointer;">✕</button></div>
+    <input type="hidden" id="edCatId">
+    <input type="hidden" id="edCatType">
+    <input type="hidden" id="edCatColor">
+    <div class="card">
+      <div class="form-row"><label>種別</label><span id="edCatTypeBadge" class="cat-type-pill">支出</span></div>
+      <div class="form-row"><label>カテゴリー名</label><input type="text" id="edCatName" placeholder="カテゴリー名"></div>
+      <div class="form-row" style="border:none;">
+        <label>表示カラー</label>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-size:12px; color:var(--sub);">タップして変更</span>
+          <button type="button" id="edCatColorBtn" class="cat-color-btn" style="background:#3F51B5;" onclick="openCatColorModal('edit')" title="色を選択" aria-label="カテゴリーの色を変更"></button>
+        </div>
+      </div>
+    </div>
+    <div style="padding:0 18px 4px; font-size:11.5px; color:var(--sub); line-height:1.5;">※名前を変更すると、このカテゴリーを使っている過去の明細も自動で新しい名前に切り替わります。</div>
+    <button class="btn-primary" onclick="submitEditCategory()">変更を保存</button>
+  </div>
+</div>
+
 <!-- カテゴリー色選択モーダル -->
 <div id="catColorModal" class="modal-bg" onclick="if(event.target===this)closeModal('catColorModal')">
   <div class="modal-sheet">
@@ -894,7 +938,7 @@
 </div>
 
 <script>
-const APP_VERSION = 'v1.6.1';
+const APP_VERSION = 'v1.7.0';
 const APP_UPDATED = '2026-12-25';
 const CACHE_SCHEMA_VERSION = 2;
 const ERROR_LOG_KEY = 'kakeibo_error_log';
@@ -2983,9 +3027,15 @@ function copySelfSetupLink() {
 
 function renderSettingsCats() {
   document.getElementById('catManageList').innerHTML = state.categories.map(c => `
-    <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border);">
-      <div class="tx-left"><span class="cat-dot" style="background:${c.color}"></span><span>[${c.type}] ${esc(c.name)}</span></div>
-      <button onclick="removeCategory('${c.id}')" style="border:none;background:none;color:var(--red);font-size:12px;">削除</button>
+    <div class="cat-manage-row">
+      <div class="cat-manage-main" onclick="openCatEditModal('${esc(c.id)}')">
+        <span class="cat-dot" style="background:${esc(c.color)}"></span>
+        <span>[${esc(c.type)}] ${esc(c.name)}</span>
+      </div>
+      <div class="cat-manage-actions">
+        <button type="button" class="cat-act-btn" onclick="openCatEditModal('${esc(c.id)}')">編集</button>
+        <button type="button" class="cat-act-btn danger" onclick="removeCategory('${esc(c.id)}')">削除</button>
+      </div>
     </div>`).join('');
 }
 
@@ -2995,11 +3045,13 @@ const CAT_PRESET_COLORS = [
   '#8E24AA', '#9CCC65', '#FBC02D', '#FF7043',
   '#5C6BC0', '#26C6DA', '#546E7A', '#9E9E9E'
 ];
+let colorPickerTarget = 'new';
 
-function setSelectedCatColor(hex) {
+function setSelectedCatColor(hex, target = 'new') {
   const col = String(hex || '#3F51B5').toUpperCase();
-  const input = document.getElementById('newCatColor');
-  const btn = document.getElementById('catColorBtn');
+  const isEdit = target === 'edit';
+  const input = document.getElementById(isEdit ? 'edCatColor' : 'newCatColor');
+  const btn = document.getElementById(isEdit ? 'edCatColorBtn' : 'catColorBtn');
   if (input) input.value = col;
   if (btn) btn.style.background = col;
 }
@@ -3007,12 +3059,15 @@ function setSelectedCatColor(hex) {
 function pickNextUnusedCatColor() {
   const used = new Set(state.categories.map(c => String(c.color || '').toUpperCase()));
   const unused = CAT_PRESET_COLORS.find(c => !used.has(c.toUpperCase()));
-  if (unused) setSelectedCatColor(unused);
+  if (unused) setSelectedCatColor(unused, 'new');
 }
 
-function openCatColorModal() {
-  const cur = String(document.getElementById('newCatColor').value || '#3F51B5').toUpperCase();
-  const used = new Set(state.categories.map(c => String(c.color || '').toUpperCase()));
+function openCatColorModal(target = 'new') {
+  colorPickerTarget = target === 'edit' ? 'edit' : 'new';
+  const curId = colorPickerTarget === 'edit' ? 'edCatColor' : 'newCatColor';
+  const cur = String(document.getElementById(curId).value || '#3F51B5').toUpperCase();
+  const editingId = colorPickerTarget === 'edit' ? document.getElementById('edCatId').value : '';
+  const used = new Set(state.categories.filter(c => c.id !== editingId).map(c => String(c.color || '').toUpperCase()));
   const checkSvg = opacity => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="opacity:${opacity}; filter:drop-shadow(0 1px 2px rgba(0,0,0,0.28));"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
 
   const tiles = CAT_PRESET_COLORS.map(hex => {
@@ -3031,13 +3086,93 @@ function openCatColorModal() {
 }
 
 function selectPresetCatColor(hex) {
-  setSelectedCatColor(hex);
+  setSelectedCatColor(hex, colorPickerTarget);
   closeModal('catColorModal');
 }
 
 function onCustomCatColorPicked(hex) {
-  setSelectedCatColor(hex);
+  setSelectedCatColor(hex, colorPickerTarget);
   closeModal('catColorModal');
+}
+
+function openCatEditModal(id) {
+  const cat = state.categories.find(c => c.id === id);
+  if (!cat) return;
+  document.getElementById('edCatId').value = cat.id;
+  document.getElementById('edCatType').value = cat.type;
+  document.getElementById('edCatTypeBadge').textContent = cat.type;
+  document.getElementById('edCatName').value = cat.name;
+  setSelectedCatColor(cat.color || '#3F51B5', 'edit');
+  document.getElementById('catEditModal').classList.add('open');
+}
+
+function applyLocalCategoryUpdate(id, newName, newColor) {
+  const cat = state.categories.find(c => c.id === id);
+  if (!cat) return { oldName: '', renamedCount: 0 };
+  const oldName = cat.name;
+  const catType = cat.type;
+  cat.name = newName;
+  cat.color = newColor;
+
+  let renamedCount = 0;
+  if (oldName && oldName !== newName) {
+    state.transactions.forEach(t => {
+      if (t && t.type === catType && t.category === oldName) {
+        t.category = newName;
+        renamedCount++;
+      }
+    });
+    const outbox = loadSyncOutbox();
+    let outboxChanged = false;
+    outbox.forEach(op => {
+      if (op.payload && op.payload.tx && op.payload.tx.type === catType && op.payload.tx.category === oldName) {
+        op.payload.tx.category = newName;
+        outboxChanged = true;
+      }
+      if (op.payload && Array.isArray(op.payload.items)) {
+        op.payload.items.forEach(it => {
+          if (it && it.type === catType && it.category === oldName) {
+            it.category = newName;
+            outboxChanged = true;
+          }
+        });
+      }
+    });
+    if (outboxChanged) saveSyncOutbox(outbox);
+  }
+  return { oldName, renamedCount };
+}
+
+async function submitEditCategory() {
+  if (!canRunAction('submitEditCategory', 600)) return;
+  const id = document.getElementById('edCatId').value;
+  const name = document.getElementById('edCatName').value.trim();
+  const color = document.getElementById('edCatColor').value;
+  const cat = state.categories.find(c => c.id === id);
+  if (!cat) return closeModal('catEditModal');
+  if (!name) return toast('カテゴリー名を入力してください');
+  if (state.categories.some(c => c.id !== id && c.type === cat.type && c.name === name)) {
+    return toast('同じ名前のカテゴリーがすでにあります');
+  }
+  if (name === cat.name && String(color).toUpperCase() === String(cat.color || '').toUpperCase()) {
+    return closeModal('catEditModal');
+  }
+  try {
+    await callApi('update_category', { category: { id, name, color } });
+    applyLocalCategoryUpdate(id, name, color);
+    saveCache();
+    lastRenderedSnapshot = '';
+    closeModal('catEditModal');
+    renderAll();
+    showCenterHud('更新しました');
+  } catch (e) {
+    const msg = e && e.message ? e.message : String(e);
+    if (msg.includes('不明なアクション')) {
+      toast('個人用GASを最新版へ更新すると編集できるようになります');
+    } else {
+      toast('カテゴリー更新エラー: ' + msg);
+    }
+  }
 }
 
 async function addNewCategory() {
