@@ -91,9 +91,12 @@
   .pending-banner b { color: #B26A00; font-size: 14px; }
   .pending-banner span { font-size: 12px; color: #795548; font-weight: 700; }
 
-  .amount-box { background: #fff; padding: 16px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; }
-  .amount-box input { width: 100%; border: none; outline: none; font-size: 30px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
-  .amount-box span { font-size: 18px; color: var(--sub); font-weight: 700; }
+  .amount-box { background: #fff; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+  .amount-box-main { display: flex; align-items: center; }
+  .amount-box input { width: 100%; border: none; outline: none; font-size: 30px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; background: transparent; }
+  .amount-box span { font-size: 18px; color: var(--sub); font-weight: 700; flex-shrink: 0; }
+  .calc-inline-preview { display: none; font-size: 12.5px; font-weight: 700; color: var(--primary); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .calc-inline-preview.show { display: block; }
   .form-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border); background: #fff; }
   .form-row label { font-size: 15px; font-weight: 500; color: var(--text); width: 100px; flex-shrink: 0; }
   .form-row input, .form-row select { flex: 1; border: none; outline: none; font-size: 15px; text-align: right; background: transparent; color: var(--text); }
@@ -280,6 +283,83 @@
   .ios-dialog-cancel { color: var(--primary); font-weight: 600; border-right: 1px solid #E5E7EB !important; }
   .ios-dialog-ok { color: var(--primary); font-weight: 700; }
   .ios-dialog-ok.danger { color: var(--red); }
+
+  /* iOS風 カスタム電卓キーパッド */
+  body.calc-open { padding-bottom: calc(340px + env(safe-area-inset-bottom)); }
+  .modal-sheet.calc-open { padding-bottom: calc(330px + env(safe-area-inset-bottom)); }
+  #calcPadWrap {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 65;
+    transform: translateY(108%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  #calcPadWrap.open {
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .calc-top-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 0 14px 10px;
+    pointer-events: none;
+  }
+  .calc-pill {
+    pointer-events: auto;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    backdrop-filter: saturate(180%) blur(18px);
+    color: var(--primary);
+    border-radius: 999px; padding: 8px 18px;
+    font-size: 14.5px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+    touch-action: manipulation;
+    flex-shrink: 0;
+  }
+  .calc-pill:active { transform: scale(0.96); }
+  .calc-pill.done { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .calc-preview-pill {
+    pointer-events: none;
+    display: none; max-width: 52vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    background: rgba(31, 36, 48, 0.86); color: #fff;
+    border-radius: 999px; padding: 6px 13px;
+    font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .calc-preview-pill.show { display: inline-block; }
+  .calc-sheet {
+    background: rgba(232, 235, 241, 0.92);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    backdrop-filter: saturate(180%) blur(24px);
+    border-top: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 22px 22px 0 0;
+    padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+    box-shadow: 0 -6px 28px rgba(15, 23, 42, 0.14);
+  }
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(4, 52px);
+    gap: 8px;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  .calc-key {
+    border: none; border-radius: 12px;
+    background: #FFFFFF; color: #111827;
+    font-size: 22px; font-weight: 500; font-family: inherit;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; user-select: none; -webkit-user-select: none;
+    touch-action: manipulation;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.13);
+    transition: transform 0.06s ease, filter 0.08s ease;
+  }
+  .calc-key:active { transform: scale(0.95); filter: brightness(0.92); }
+  .calc-key.op { background: #AEB4BE; color: #1F2430; font-size: 22px; font-weight: 600; }
+  .calc-key.eq { background: #AEB4BE; color: #1F2430; font-size: 23px; font-weight: 700; }
+  .calc-key.ac {
+    grid-column: 5; grid-row: 2 / span 3;
+    background: #AEB4BE; color: #1F2430; font-size: 16px; font-weight: 700;
+  }
+  .calc-key.dot { font-size: 24px; font-weight: 700; color: var(--sub); }
 </style>
 </head>
 <body>
@@ -306,8 +386,11 @@
   <div id="pendingBannerArea"></div>
   <div class="card">
     <div class="amount-box">
-      <input type="number" id="inAmount" inputmode="numeric" placeholder="金額">
-      <span>円</span>
+      <div class="amount-box-main">
+        <input type="text" id="inAmount" inputmode="none" autocomplete="off" placeholder="金額" onclick="openCalcPad(this)" onfocus="openCalcPad(this)">
+        <span>円</span>
+      </div>
+      <div id="inAmountPreview" class="calc-inline-preview"></div>
     </div>
     <div class="form-row"><label>カテゴリー</label><select id="inCategory"></select></div>
     <div class="form-row"><label>メモ</label><input type="text" id="inMemo" placeholder="品目やお店"></div>
@@ -391,7 +474,7 @@
     <input type="hidden" id="edId">
     <div class="card">
       <div class="form-row"><label>収支</label><select id="edType" onchange="populateCatSelect('edCategory', this.value)"><option value="支出">支出</option><option value="収入">収入</option></select></div>
-      <div class="form-row"><label>金額</label><input type="number" id="edAmount" inputmode="numeric"></div>
+      <div class="form-row"><label>金額</label><input type="text" id="edAmount" inputmode="none" autocomplete="off" placeholder="金額" onclick="openCalcPad(this)" onfocus="openCalcPad(this)"></div>
       <div class="form-row"><label>カテゴリー</label><select id="edCategory"></select></div>
       <div class="form-row"><label>メモ</label><input type="text" id="edMemo"></div>
       <div class="form-row" style="border:none;"><label>日付</label><input type="date" id="edDate"></div>
@@ -440,8 +523,44 @@
   </div>
 </div>
 
+<!-- iOS風 カスタム電卓キーパッド -->
+<div id="calcPadWrap" aria-hidden="true">
+  <div class="calc-top-bar">
+    <button type="button" class="calc-pill" onclick="closeCalcPad(true)">閉じる</button>
+    <div id="calcPreviewPill" class="calc-preview-pill"></div>
+    <button type="button" class="calc-pill done" onclick="closeCalcPad(true)">完了</button>
+  </div>
+  <div class="calc-sheet">
+    <div class="calc-grid">
+      <button type="button" class="calc-key" onclick="calcPress('1')">1</button>
+      <button type="button" class="calc-key" onclick="calcPress('2')">2</button>
+      <button type="button" class="calc-key" onclick="calcPress('3')">3</button>
+      <button type="button" class="calc-key op" onclick="calcPress('-')">−</button>
+      <button type="button" class="calc-key op" onclick="calcPress('÷')">÷</button>
+
+      <button type="button" class="calc-key" onclick="calcPress('4')">4</button>
+      <button type="button" class="calc-key" onclick="calcPress('5')">5</button>
+      <button type="button" class="calc-key" onclick="calcPress('6')">6</button>
+      <button type="button" class="calc-key op" onclick="calcPress('+')">+</button>
+      <button type="button" class="calc-key ac" onclick="calcPress('AC')">AC</button>
+
+      <button type="button" class="calc-key" onclick="calcPress('7')">7</button>
+      <button type="button" class="calc-key" onclick="calcPress('8')">8</button>
+      <button type="button" class="calc-key" onclick="calcPress('9')">9</button>
+      <button type="button" class="calc-key eq" onclick="calcPress('=')">=</button>
+
+      <button type="button" class="calc-key dot" onclick="calcPress('.')">.</button>
+      <button type="button" class="calc-key" onclick="calcPress('0')">0</button>
+      <button type="button" class="calc-key" aria-label="1文字削除" onclick="calcPress('BS')">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 6H9l-6 6 6 6h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2z"></path><line x1="18" y1="9" x2="12" y2="15"></line><line x1="12" y1="9" x2="18" y2="15"></line></svg>
+      </button>
+      <button type="button" class="calc-key op" onclick="calcPress('×')">×</button>
+    </div>
+  </div>
+</div>
+
 <script>
-const APP_VERSION = 'v1.1.0';
+const APP_VERSION = 'v1.2.0';
 const APP_UPDATED = '2026-12-25';
 const CACHE_SCHEMA_VERSION = 2;
 const ERROR_LOG_KEY = 'kakeibo_error_log';
@@ -582,6 +701,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   applySetupHash();
   document.getElementById('inDate').value = toDateStr(new Date());
   initTxSwipeHandlers();
+  initCalcPadHandlers();
 
   const cfg = getConfig();
   document.getElementById('cfgUrl').value = cfg.url;
@@ -904,6 +1024,7 @@ async function syncData(silent = false) {
 }
 
 function switchTab(tab) {
+  closeCalcPad(true);
   state.tab = tab;
   document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
   document.getElementById('view-' + tab).classList.add('active');
@@ -955,7 +1076,8 @@ function populateCatSelect(selectId, type, selectedVal = null) {
 
 function saveManualTx() {
   if (!canRunAction('saveManualTx', 500)) return;
-  const amount = Math.round(Number(document.getElementById('inAmount').value));
+  closeCalcPad(true);
+  const amount = parseAmountInput(document.getElementById('inAmount').value);
   const category = document.getElementById('inCategory').value;
   const memo = document.getElementById('inMemo').value.trim();
   const date = document.getElementById('inDate').value;
@@ -972,6 +1094,7 @@ function saveManualTx() {
   lastRenderedSnapshot = '';
   document.getElementById('inAmount').value = '';
   document.getElementById('inMemo').value = '';
+  updateCalcPreview();
   renderCalendar();
   renderGraph();
   showCenterHud('保存しました');
@@ -1773,7 +1896,8 @@ function openEditModal(id) {
 
 function submitEditTx() {
   if (!canRunAction('submitEditTx', 500)) return;
-  const amount = Math.round(Number(document.getElementById('edAmount').value));
+  closeCalcPad(true);
+  const amount = parseAmountInput(document.getElementById('edAmount').value);
   const tx = {
     id: document.getElementById('edId').value, status: '確定',
     type: document.getElementById('edType').value, amount,
@@ -2052,10 +2176,277 @@ function showCenterHud(label = '保存しました') {
   centerHudTimer = setTimeout(() => hud.classList.remove('show'), 1050);
 }
 
+/* ===== カスタム電卓キーパッド（四則演算対応・eval不使用） ===== */
+let activeCalcInput = null;
+
+function normalizeCalcExpr(raw) {
+  return String(raw || '')
+    .replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .replace(/[＋]/g, '+')
+    .replace(/[－−―]/g, '-')
+    .replace(/[×＊xX]/g, '*')
+    .replace(/[÷／]/g, '/')
+    .replace(/[．。]/g, '.')
+    .replace(/[,，\s円¥￥]/g, '');
+}
+
+function evalCalcExpr(raw) {
+  let s = normalizeCalcExpr(raw);
+  if (!s) return null;
+  // 末尾の未完演算子（例: "500+"）は安全に無視して計算
+  while (s.length > 0 && /[+\-*/.]$/.test(s)) {
+    s = s.slice(0, -1);
+  }
+  if (!s || /[^0-9+\-*/.]/.test(s)) return null;
+
+  // トークン化
+  const tokens = [];
+  let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if ('+-*/'.includes(ch)) {
+      // 先頭または演算子直後の単項マイナス・プラス
+      if ((ch === '-' || ch === '+') && (tokens.length === 0 || typeof tokens[tokens.length - 1] === 'string')) {
+        let numStr = ch;
+        i++;
+        let dotSeen = false;
+        while (i < s.length && (/[0-9]/.test(s[i]) || (s[i] === '.' && !dotSeen))) {
+          if (s[i] === '.') dotSeen = true;
+          numStr += s[i++];
+        }
+        const n = Number(numStr);
+        if (!Number.isFinite(n)) return null;
+        tokens.push(n);
+      } else {
+        tokens.push(ch);
+        i++;
+      }
+    } else {
+      let numStr = '';
+      let dotSeen = false;
+      while (i < s.length && (/[0-9]/.test(s[i]) || (s[i] === '.' && !dotSeen))) {
+        if (s[i] === '.') dotSeen = true;
+        numStr += s[i++];
+      }
+      if (!numStr || numStr === '.') return null;
+      const n = Number(numStr);
+      if (!Number.isFinite(n)) return null;
+      tokens.push(n);
+    }
+  }
+  if (tokens.length === 0 || typeof tokens[0] !== 'number') return null;
+
+  // 乗算・除算を先に評価
+  const md = [tokens[0]];
+  for (let j = 1; j < tokens.length; j += 2) {
+    const op = tokens[j];
+    const rhs = tokens[j + 1];
+    if (typeof op !== 'string' || typeof rhs !== 'number') return null;
+    if (op === '*' || op === '/') {
+      const lhs = md.pop();
+      if (op === '/' && rhs === 0) return null;
+      const val = op === '*' ? lhs * rhs : lhs / rhs;
+      if (!Number.isFinite(val)) return null;
+      md.push(val);
+    } else {
+      md.push(op, rhs);
+    }
+  }
+
+  // 加算・減算を評価
+  let total = md[0];
+  for (let j = 1; j < md.length; j += 2) {
+    const op = md[j];
+    const rhs = md[j + 1];
+    if (op === '+') total += rhs;
+    else if (op === '-') total -= rhs;
+    else return null;
+  }
+  if (!Number.isFinite(total)) return null;
+  return Math.round(total);
+}
+
+function parseAmountInput(raw) {
+  const val = evalCalcExpr(raw);
+  return val === null ? NaN : val;
+}
+
+function hasCalcOperator(raw) {
+  const s = normalizeCalcExpr(raw);
+  return /[0-9][+\-*/]/.test(s);
+}
+
+function initCalcPadHandlers() {
+  const isTouch = ('ontouchstart' in window) && (navigator.maxTouchPoints > 0);
+  ['inAmount', 'edAmount'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    // タッチ端末ではOS標準キーボードを確実に抑止
+    if (isTouch) el.setAttribute('readonly', 'readonly');
+    el.addEventListener('input', () => updateCalcPreview());
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        calcPress('=');
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeCalcPad(true);
+      }
+    });
+  });
+
+  // 金額欄以外の入力要素へ移ったら自動で電卓を閉じる
+  document.addEventListener('focusin', e => {
+    if (!activeCalcInput) return;
+    const t = e.target;
+    if (!t || t === activeCalcInput) return;
+    if (t.id === 'inAmount' || t.id === 'edAmount') return;
+    if (t.closest && t.closest('#calcPadWrap')) return;
+    closeCalcPad(true);
+  });
+}
+
+function openCalcPad(inputEl) {
+  if (!inputEl) return;
+  activeCalcInput = inputEl;
+  const wrap = document.getElementById('calcPadWrap');
+  wrap.classList.add('open');
+  wrap.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('calc-open');
+  const sheet = inputEl.closest && inputEl.closest('.modal-sheet');
+  if (sheet) sheet.classList.add('calc-open');
+  updateCalcPreview();
+}
+
+function closeCalcPad(evaluateFirst = true) {
+  if (evaluateFirst && activeCalcInput && hasCalcOperator(activeCalcInput.value)) {
+    const result = evalCalcExpr(activeCalcInput.value);
+    if (result !== null) {
+      activeCalcInput.value = result > 0 ? String(result) : '';
+    }
+  }
+  const wrap = document.getElementById('calcPadWrap');
+  if (wrap) {
+    wrap.classList.remove('open');
+    wrap.setAttribute('aria-hidden', 'true');
+  }
+  document.body.classList.remove('calc-open');
+  document.querySelectorAll('.modal-sheet.calc-open').forEach(el => el.classList.remove('calc-open'));
+  activeCalcInput = null;
+  updateCalcPreview();
+}
+
+function updateCalcPreview() {
+  const pill = document.getElementById('calcPreviewPill');
+  const inlinePrev = document.getElementById('inAmountPreview');
+  const target = activeCalcInput || document.getElementById('inAmount');
+
+  if (inlinePrev) {
+    const inVal = document.getElementById('inAmount').value;
+    if (hasCalcOperator(inVal)) {
+      const r = evalCalcExpr(inVal);
+      if (r !== null) {
+        inlinePrev.textContent = `= ${r.toLocaleString()}円`;
+        inlinePrev.classList.add('show');
+      } else {
+        inlinePrev.textContent = '';
+        inlinePrev.classList.remove('show');
+      }
+    } else {
+      inlinePrev.textContent = '';
+      inlinePrev.classList.remove('show');
+    }
+  }
+
+  if (pill) {
+    if (activeCalcInput && hasCalcOperator(target.value)) {
+      const r = evalCalcExpr(target.value);
+      if (r !== null) {
+        pill.textContent = `${target.value} = ${r.toLocaleString()}円`;
+        pill.classList.add('show');
+      } else {
+        pill.textContent = target.value;
+        pill.classList.add('show');
+      }
+    } else {
+      pill.textContent = '';
+      pill.classList.remove('show');
+    }
+  }
+}
+
+function calcPress(key) {
+  const input = activeCalcInput || document.getElementById('inAmount');
+  if (!input) return;
+  let val = String(input.value || '');
+
+  if (key === 'AC') {
+    input.value = '';
+    updateCalcPreview();
+    return;
+  }
+  if (key === 'BS') {
+    input.value = val.slice(0, -1);
+    updateCalcPreview();
+    return;
+  }
+  if (key === '=') {
+    if (!val) return;
+    const norm = normalizeCalcExpr(val);
+    if (/\/0(?![0-9.])/.test(norm)) {
+      toast('0では割れません');
+      return;
+    }
+    const result = evalCalcExpr(val);
+    if (result === null) {
+      toast('計算式を確認してください');
+      return;
+    }
+    input.value = String(result);
+    updateCalcPreview();
+    return;
+  }
+
+  const isOp = ['+', '-', '×', '÷'].includes(key);
+  if (isOp) {
+    if (!val) return;
+    if (/[+\-×÷]$/.test(val)) {
+      input.value = val.slice(0, -1) + key;
+    } else if (val.endsWith('.')) {
+      input.value = val.slice(0, -1) + key;
+    } else {
+      input.value = val + key;
+    }
+    updateCalcPreview();
+    return;
+  }
+
+  if (key === '.') {
+    const lastSegment = val.split(/[+\-×÷]/).pop() || '';
+    if (lastSegment.includes('.')) return;
+    input.value = lastSegment === '' ? `${val}0.` : `${val}.`;
+    updateCalcPreview();
+    return;
+  }
+
+  // 数字 0-9
+  const lastSegment = val.split(/[+\-×÷]/).pop() || '';
+  if (lastSegment === '0' && key === '0') return;
+  if (lastSegment === '0' && key !== '0') {
+    input.value = val.slice(0, -1) + key;
+  } else {
+    input.value = val + key;
+  }
+  updateCalcPreview();
+}
+
 function getCatColor(name) { const f = state.categories.find(c => c.name === name); return f ? f.color : '#9E9E9E'; }
 function toDateStr(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeModal(id) {
+  if (id === 'editModal') closeCalcPad(false);
+  document.getElementById(id).classList.remove('open');
+}
 function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(t._timer); t._timer = setTimeout(() => t.style.display = 'none', 2800); }
 </script>
 </body>
