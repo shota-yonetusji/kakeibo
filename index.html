@@ -157,14 +157,15 @@
   }
   .receipt-modal.open { display: flex; }
   .receipt-modal-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 12px 16px; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.14);
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 12px 12px; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.14);
     flex-shrink: 0;
   }
-  .receipt-modal-actions { display: flex; align-items: center; gap: 8px; }
+  .receipt-modal-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .receipt-modal-btn {
     border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.12);
-    color: #fff; border-radius: 8px; padding: 6px 11px; font-size: 13px; font-weight: 700; cursor: pointer;
+    color: #fff; border-radius: 8px; padding: 6px 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+    white-space: nowrap;
   }
   .receipt-modal-body {
     flex: 1; overflow: auto; -webkit-overflow-scrolling: touch;
@@ -298,8 +299,9 @@
 <!-- 原本レシート拡大表示モーダル -->
 <div id="receiptViewerModal" class="receipt-modal" onclick="if(event.target===this)closeReceiptViewer()">
   <div class="receipt-modal-head">
-    <span style="font-weight:700; font-size:15px;">🧾 原本レシート</span>
+    <span style="font-weight:700; font-size:14px; white-space:nowrap;">🧾 レシート</span>
     <div class="receipt-modal-actions">
+      <button type="button" class="receipt-modal-btn" onclick="saveCurrentReceipt()">💾 保存</button>
       <button type="button" id="receiptZoomBtn" class="receipt-modal-btn" onclick="toggleReceiptZoom()">🔍 拡大</button>
       <button type="button" class="receipt-modal-btn" onclick="closeReceiptViewer()">✕ 閉じる</button>
     </div>
@@ -896,12 +898,24 @@ async function processReceiptQueue() {
   }
 }
 
+let currentReceiptViewer = { id: '', dataUrl: '', createdAt: 0 };
+
+function dataUrlToBlob(dataUrl) {
+  const parts = String(dataUrl).split(',');
+  const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/jpeg';
+  const bin = atob(parts[1] || '');
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: mime });
+}
+
 async function openReceiptViewer(receiptId) {
   const rec = await idbGetReceipt(receiptId);
   if (!rec || !rec.dataUrl) {
     toast('レシート画像が見つかりませんでした');
     return;
   }
+  currentReceiptViewer = { id: rec.id, dataUrl: rec.dataUrl, createdAt: rec.createdAt || Date.now() };
   const img = document.getElementById('receiptViewerImg');
   const body = document.getElementById('receiptViewerBody');
   const btn = document.getElementById('receiptZoomBtn');
@@ -913,14 +927,44 @@ async function openReceiptViewer(receiptId) {
   document.getElementById('receiptViewerModal').classList.add('open');
 }
 
+async function saveCurrentReceipt() {
+  if (!currentReceiptViewer.dataUrl) return toast('画像が読み込まれていません');
+  try {
+    const blob = dataUrlToBlob(currentReceiptViewer.dataUrl);
+    const d = new Date(currentReceiptViewer.createdAt || Date.now());
+    const pad = n => String(n).padStart(2, '0');
+    const filename = `receipt_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.jpg`;
+    const file = new File([blob], filename, { type: 'image/jpeg' });
+
+    if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+      await navigator.share({ files: [file] });
+      return;
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('レシート画像をダウンロードしました');
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    toast('保存に失敗しました（画像を長押し→「写真に保存」もお試しください）');
+  }
+}
+
 function toggleReceiptZoom() {
   const body = document.getElementById('receiptViewerBody');
   const btn = document.getElementById('receiptZoomBtn');
   const zoomed = body.classList.toggle('zoomed');
-  btn.textContent = zoomed ? '🔍 元に戻す' : '🔍 拡大';
+  btn.textContent = zoomed ? '🔍 戻す' : '🔍 拡大';
 }
 
 function closeReceiptViewer() {
+  currentReceiptViewer = { id: '', dataUrl: '', createdAt: 0 };
   document.getElementById('receiptViewerModal').classList.remove('open');
   document.getElementById('receiptViewerImg').removeAttribute('src');
 }
