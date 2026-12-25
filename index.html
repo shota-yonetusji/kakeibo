@@ -147,14 +147,25 @@
   .view { display: none; }
   .view.active { display: block; }
   .card { background: var(--card); margin: 12px; border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; }
+  .ui-ico { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+  .inline-row { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+  .card-heading {
+    display: flex; align-items: center; gap: 8px;
+    font-weight: 700; font-size: 14.5px; color: var(--text); line-height: 1.3;
+  }
+  .card-heading-ico {
+    width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
+    background: var(--primary-light); color: var(--primary);
+    display: inline-flex; align-items: center; justify-content: center;
+  }
   .pending-banner {
     margin: 12px; padding: 13px 16px; border-radius: 20px;
     background: var(--card); border: 1.5px solid var(--primary-soft-border);
-    display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer;
     box-shadow: var(--shadow);
   }
-  .pending-banner b { color: var(--text); font-size: 13.5px; }
-  .pending-banner span { font-size: 12px; color: var(--primary); font-weight: 700; }
+  .pending-banner b { color: var(--text); font-size: 13.5px; display: inline-flex; align-items: center; gap: 7px; }
+  .pending-banner span { font-size: 12px; color: var(--primary); font-weight: 700; flex-shrink: 0; }
 
   .amount-box { background: #fff; padding: 16px 20px; border-bottom: 1px solid var(--border); }
   .amount-box-main { display: flex; align-items: center; }
@@ -420,7 +431,7 @@
   .pending-card.dup { border-color: var(--warn-border); background: #FFFDF5; }
   .pending-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
   .dup-detail { font-size: 11px; font-weight: 600; color: #9A3412; background: #FFEDD5; padding: 2px 7px; border-radius: 6px; word-break: break-word; }
-  .learned-badge { font-size: 11px; font-weight: 700; color: var(--primary); background: var(--primary-light); padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
+  .learned-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; color: var(--primary); background: var(--primary-light); padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
   .pending-receipt-bar { margin-top: 8px; display: flex; }
   .btn-receipt {
     border: 1px solid var(--primary-soft-border); background: var(--primary-light); color: var(--primary);
@@ -448,7 +459,7 @@
   .receipt-modal-btn {
     border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.12);
     color: #fff; border-radius: 8px; padding: 6px 9px; font-size: 12px; font-weight: 700; cursor: pointer;
-    white-space: nowrap;
+    white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
   }
   .receipt-modal-body {
     flex: 1; overflow: auto; -webkit-overflow-scrolling: touch;
@@ -617,8 +628,8 @@
 <div id="aiRetryBanner" onclick="retryFailedReceipts()"></div>
 <div id="syncRetryBanner" onclick="retrySyncOutbox()"></div>
 <div id="installGuide">
-  ✅ 初期設定が完了しました！<br>
-  画面下の共有ボタン（□↑）から「ホーム画面に追加」を押して、アプリとしてお使いください。
+  <div class="inline-row"><svg class="ui-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg><span>初期設定が完了しました！</span></div>
+  <div>画面下の共有ボタン（□↑）から「ホーム画面に追加」を押して、アプリとしてお使いください。</div>
 </div>
 
 <!-- 1. 入力タブ -->
@@ -673,7 +684,10 @@
 <!-- 4. 設定タブ -->
 <section id="view-settings" class="view">
   <div class="card" style="padding:14px;">
-    <div style="font-weight:700; margin-bottom:10px;">🏷️ カテゴリー追加・管理</div>
+    <div class="card-heading" style="margin-bottom:10px;">
+      <span class="card-heading-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg></span>
+      <span>カテゴリー追加・管理</span>
+    </div>
     <div style="display:flex; gap:8px; margin-bottom:10px; align-items:center;">
       <select id="newCatType" style="padding:8px; border:1px solid var(--border); border-radius:10px; height:40px;"><option value="支出">支出</option><option value="収入">収入</option></select>
       <input type="text" id="newCatName" placeholder="カテゴリー名" style="flex:1; min-width:0; padding:8px 10px; border:1px solid var(--border); border-radius:10px; height:40px;">
@@ -685,29 +699,53 @@
   </div>
 
   <div class="card" style="padding:16px;">
-    <div style="font-weight:700; margin-bottom:4px;">🎨 テーマカラー設定（端末ごとに保存）</div>
+    <div class="card-heading" style="margin-bottom:6px;">
+      <span class="card-heading-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".75" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r=".75" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r=".75" fill="currentColor"></circle><circle cx="6.5" cy="12.5" r=".75" fill="currentColor"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.12-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.56-2.5 5.56-5.55C21.97 6.01 17.46 2 12 2z"></path></svg></span>
+      <span>テーマカラー設定（端末ごとに保存）</span>
+    </div>
     <div style="font-size:12px; color:var(--sub);">お好みのカラーを選ぶと即座に着せ替えできます。</div>
     <div id="themePickerGrid" class="theme-grid"></div>
   </div>
 
   <div class="card" style="padding:14px;">
-    <div style="font-weight:700; margin-bottom:10px;">🔌 マイ家計簿DB 連携設定（端末内保存）</div>
+    <div class="card-heading" style="margin-bottom:10px;">
+      <span class="card-heading-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg></span>
+      <span>マイ家計簿DB 連携設定（端末内保存）</span>
+    </div>
     <div style="font-size:12px; color:var(--sub); margin-bottom:4px;">自分のスプレッドシートのGAS URL</div>
     <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:8px; margin-bottom:10px; font-size:13px;">
     <div style="font-size:12px; color:var(--sub); margin-bottom:4px;">自分の合言葉（MY_TOKEN）</div>
     <input type="password" id="cfgToken" placeholder="自分で決めた合言葉" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:8px; margin-bottom:12px; font-size:13px;">
     <button class="btn-primary" style="width:100%; margin:0 0 8px;" onclick="saveConfig()">設定を保存して同期</button>
-    <button class="btn-sub" style="width:100%; margin:0;" onclick="copySelfSetupLink()">📱 スマホ引き継ぎ用リンクをコピー</button>
+    <button class="btn-sub" style="width:100%; margin:0;" onclick="copySelfSetupLink()">
+      <svg class="ui-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+      <span>スマホ引き継ぎ用リンクをコピー</span>
+    </button>
     <div style="font-size:11px; color:var(--sub); margin-top:6px;">※PCでURLを入れたあと、このリンクを自分のLINEメモ等へ送ってiPhoneのSafariで開くと入力不要で設定できます。</div>
   </div>
 
   <div class="card" style="padding:16px;">
-    <div style="font-weight:700; margin-bottom:6px;">🩺 メンテナンス・サポート</div>
+    <div class="card-heading" style="margin-bottom:8px;">
+      <span class="card-heading-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg></span>
+      <span>メンテナンス・サポート</span>
+    </div>
     <div id="maintStatusText" style="font-size:12px; color:var(--sub); line-height:1.6; margin-bottom:10px;"></div>
-    <button class="btn-sub" style="width:100%; margin:0 0 8px;" onclick="reloadLatestApp()">🔄 最新版を読み込む</button>
-    <button class="btn-sub" style="width:100%; margin:0 0 8px;" onclick="resetCacheAndSync()">🧹 キャッシュをクリアして再同期</button>
-    <button id="discardFailedBtn" class="btn-sub" style="width:100%; margin:0 0 8px; color:var(--red); border-color:var(--red); display:none;" onclick="discardFailedItems()">🗑 失敗した未送信データを破棄</button>
-    <button class="btn-sub" style="width:100%; margin:0;" onclick="copyDiagnosticReport()">📋 不具合報告用ログをコピー</button>
+    <button class="btn-sub" style="width:100%; margin:0 0 8px;" onclick="reloadLatestApp()">
+      <svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+      <span>最新版を読み込む</span>
+    </button>
+    <button class="btn-sub" style="width:100%; margin:0 0 8px;" onclick="resetCacheAndSync()">
+      <svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+      <span>キャッシュをクリアして再同期</span>
+    </button>
+    <button id="discardFailedBtn" class="btn-sub" style="width:100%; margin:0 0 8px; color:var(--red); border-color:var(--red); display:none;" onclick="discardFailedItems()">
+      <svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+      <span>失敗した未送信データを破棄</span>
+    </button>
+    <button class="btn-sub" style="width:100%; margin:0;" onclick="copyDiagnosticReport()">
+      <svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+      <span>不具合報告用ログをコピー</span>
+    </button>
     <div style="font-size:11px; color:var(--sub); margin-top:6px;">※ログにはURL・合言葉・金額・メモ等の個人情報は一切含まれません。</div>
   </div>
 </section>
@@ -758,11 +796,23 @@
 <!-- 原本レシート拡大表示モーダル -->
 <div id="receiptViewerModal" class="receipt-modal" onclick="if(event.target===this)closeReceiptViewer()">
   <div class="receipt-modal-head">
-    <span style="font-weight:700; font-size:14px; white-space:nowrap;">🧾 レシート</span>
+    <span class="inline-row" style="font-weight:700; font-size:14px; white-space:nowrap;">
+      <svg class="ui-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"></path><line x1="8" y1="8" x2="16" y2="8"></line><line x1="8" y1="12" x2="16" y2="12"></line><line x1="8" y1="16" x2="12" y2="16"></line></svg>
+      <span>レシート</span>
+    </span>
     <div class="receipt-modal-actions">
-      <button type="button" class="receipt-modal-btn" onclick="saveCurrentReceipt()">💾 保存</button>
-      <button type="button" id="receiptZoomBtn" class="receipt-modal-btn" onclick="toggleReceiptZoom()">🔍 拡大</button>
-      <button type="button" class="receipt-modal-btn" onclick="closeReceiptViewer()">✕ 閉じる</button>
+      <button type="button" class="receipt-modal-btn" onclick="saveCurrentReceipt()">
+        <svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        <span>保存</span>
+      </button>
+      <button type="button" id="receiptZoomBtn" class="receipt-modal-btn" onclick="toggleReceiptZoom()">
+        <svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+        <span>拡大</span>
+      </button>
+      <button type="button" class="receipt-modal-btn" onclick="closeReceiptViewer()">
+        <svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        <span>閉じる</span>
+      </button>
     </div>
   </div>
   <div id="receiptViewerBody" class="receipt-modal-body" onclick="if(event.target===this)closeReceiptViewer()">
@@ -844,10 +894,28 @@
 </div>
 
 <script>
-const APP_VERSION = 'v1.6.0';
+const APP_VERSION = 'v1.6.1';
 const APP_UPDATED = '2026-12-25';
 const CACHE_SCHEMA_VERSION = 2;
 const ERROR_LOG_KEY = 'kakeibo_error_log';
+
+const UI_ICON_PATHS = {
+  alert: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>',
+  bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line>',
+  cloud: '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>',
+  receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"></path><line x1="8" y1="8" x2="16" y2="8"></line><line x1="8" y1="12" x2="16" y2="12"></line><line x1="8" y1="16" x2="12" y2="16"></line>',
+  sparkles: '<path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path>',
+  trash: '<polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>',
+  uploadCloud: '<polyline points="16 16 12 12 8 16"></polyline><line x1="12" y1="12" x2="12" y2="21"></line><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"></path>',
+  zoomIn: '<circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line>',
+  zoomOut: '<circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="8" y1="11" x2="14" y2="11"></line>'
+};
+function uiIcon(name, size = 15, extraStyle = '') {
+  const path = UI_ICON_PATHS[name] || '';
+  const st = extraStyle ? ` style="${extraStyle}"` : '';
+  return `<svg class="ui-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"${st}>${path}</svg>`;
+}
 const THEME_STORAGE_KEY = 'kakeibo_theme';
 const APP_THEMES = [
   { id: 'lavender', name: 'ソフトラベンダー', swatch: 'linear-gradient(135deg,#8466FF,#6242F5)', meta: '#6242F5' },
@@ -1213,7 +1281,7 @@ function renderSyncRetryBanner() {
     return;
   }
   const hasFailed = list.some(op => op.status === 'failed');
-  el.innerHTML = `<span>${hasFailed ? '⚠️' : '☁️'} 未同期のデータが ${unsynced} 件あります</span><span style="flex-shrink:0;">タップで再同期 ▷</span>`;
+  el.innerHTML = `<span class="inline-row">${uiIcon(hasFailed ? 'alert' : 'cloud', 15)}<span>未同期のデータが ${unsynced} 件あります</span></span><span style="flex-shrink:0;">タップで再同期 ▷</span>`;
   el.classList.add('show');
 }
 
@@ -1704,10 +1772,11 @@ function renderAiRetryBanner() {
     el.innerHTML = '';
     return;
   }
-  const label = state.failedUploadCount > 0
-    ? `⚠️ 未送信のレシートが ${unsent} 件あります`
-    : `📥 送信待ちのレシートが ${unsent} 件あります`;
-  el.innerHTML = `<span>${label}</span><span style="flex-shrink:0;">タップで再送 ▷</span>`;
+  const isFailed = state.failedUploadCount > 0;
+  const label = isFailed
+    ? `未送信のレシートが ${unsent} 件あります`
+    : `送信待ちのレシートが ${unsent} 件あります`;
+  el.innerHTML = `<span class="inline-row">${uiIcon(isFailed ? 'alert' : 'uploadCloud', 15)}<span>${label}</span></span><span style="flex-shrink:0;">タップで再送 ▷</span>`;
   el.classList.add('show');
 }
 
@@ -1944,7 +2013,7 @@ async function openReceiptViewer(receiptId) {
   const btn = document.getElementById('receiptZoomBtn');
   img.src = rec.dataUrl;
   body.classList.remove('zoomed');
-  btn.textContent = '🔍 拡大';
+  btn.innerHTML = `${uiIcon('zoomIn', 14)}<span>拡大</span>`;
   body.scrollTop = 0;
   body.scrollLeft = 0;
   document.getElementById('receiptViewerModal').classList.add('open');
@@ -1983,7 +2052,7 @@ function toggleReceiptZoom() {
   const body = document.getElementById('receiptViewerBody');
   const btn = document.getElementById('receiptZoomBtn');
   const zoomed = body.classList.toggle('zoomed');
-  btn.textContent = zoomed ? '🔍 戻す' : '🔍 拡大';
+  btn.innerHTML = zoomed ? `${uiIcon('zoomOut', 14)}<span>戻す</span>` : `${uiIcon('zoomIn', 14)}<span>拡大</span>`;
 }
 
 function closeReceiptViewer() {
@@ -1996,7 +2065,7 @@ function renderPendingBanner() {
   const pending = state.transactions.filter(t => t.status === '未確認');
   const area = document.getElementById('pendingBannerArea');
   if (pending.length === 0) { area.innerHTML = ''; return; }
-  area.innerHTML = `<div class="pending-banner" onclick="openPendingModal()"><b>🔔 AI未確認の明細が ${pending.length} 件あります</b><span>確認して確定 ▷</span></div>`;
+  area.innerHTML = `<div class="pending-banner" onclick="openPendingModal()"><b>${uiIcon('bell', 16, 'color:var(--primary);')}<span>AI未確認の明細が ${pending.length} 件あります</span></b><span>確認して確定 ▷</span></div>`;
 }
 
 function buildCatOptions(type, selected) {
@@ -2118,14 +2187,14 @@ function openPendingModal() {
           <label style="display:flex; align-items:center; gap:6px; font-weight:700; font-size:13px; flex-wrap:wrap;">
             <input type="checkbox" class="p-chk" ${isDup?'':'checked'}>
             ${isDup
-              ? `<span style="color:#E65100;">⚠️ 重複疑い</span>${dupDetail ? `<span class="dup-detail">${esc(dupDetail)}</span>` : ''}`
+              ? `<span class="inline-row" style="color:#E65100; gap:4px;">${uiIcon('alert', 14)}<span>重複疑い</span></span>${dupDetail ? `<span class="dup-detail">${esc(dupDetail)}</span>` : ''}`
               : '確定対象'}
-            ${learned.corrected ? `<span class="learned-badge">✨ 履歴から自動補正</span>` : ''}
+            ${learned.corrected ? `<span class="learned-badge">${uiIcon('sparkles', 12)}<span>履歴から自動補正</span></span>` : ''}
           </label>
         </div>
-        <button onclick="rejectSinglePending('${esc(t.id)}')" style="border:none;background:none;color:var(--red);font-size:13px;flex-shrink:0;padding:2px 0;">🗑 却下</button>
+        <button onclick="rejectSinglePending('${esc(t.id)}')" class="inline-row" style="border:none;background:none;color:var(--red);font-size:13px;font-weight:600;flex-shrink:0;padding:2px 0;gap:3px;cursor:pointer;">${uiIcon('trash', 14)}<span>却下</span></button>
       </div>
-      ${receiptId ? `<div class="pending-receipt-bar"><button type="button" class="btn-receipt" onclick="openReceiptViewer('${esc(receiptId)}')">🧾 レシートを見る</button></div>` : ''}
+      ${receiptId ? `<div class="pending-receipt-bar"><button type="button" class="btn-receipt" onclick="openReceiptViewer('${esc(receiptId)}')">${uiIcon('receipt', 14)}<span>レシートを見る</span></button></div>` : ''}
       <div class="pending-row">
         <input type="date" class="p-date" value="${t.date}" style="flex:1; min-width:165px;">
         <select class="p-type" style="width:88px; flex-shrink:0;" onchange="onPendingTypeChange(this)">
@@ -2258,7 +2327,7 @@ function renderCalendar() {
   if (!kw && state.selectedDate) {
     const selDt = new Date(state.selectedDate + 'T00:00:00');
     const selLbl = Number.isNaN(selDt.getTime()) ? esc(state.selectedDate) : `${selDt.getMonth()+1}月${selDt.getDate()}日`;
-    filterBarHtml = `<div class="cal-filter-bar"><span>📅 ${selLbl}の明細のみ表示中</span><button type="button" onclick="clearCalDayFilter()">すべて表示</button></div>`;
+    filterBarHtml = `<div class="cal-filter-bar"><span class="inline-row">${uiIcon('calendar', 14)}<span>${selLbl}の明細のみ表示中</span></span><button type="button" onclick="clearCalDayFilter()">すべて表示</button></div>`;
   }
   if (dates.length === 0) {
     area.innerHTML = `${filterBarHtml}<div style="text-align:center;color:var(--sub);padding:32px;font-size:14px;">明細がありません</div>`;
@@ -3024,9 +3093,9 @@ function renderMaintenanceStatus() {
     `</div>`;
   if (discardBtn) {
     const totalFailed = failedSync + state.failedUploadCount;
-    discardBtn.style.display = totalFailed > 0 ? 'block' : 'none';
+    discardBtn.style.display = totalFailed > 0 ? 'flex' : 'none';
     if (totalFailed > 0) {
-      discardBtn.textContent = `🗑 失敗した未送信データを破棄（${totalFailed}件）`;
+      discardBtn.innerHTML = `${uiIcon('trash', 15)}<span>失敗した未送信データを破棄（${totalFailed}件）</span>`;
     }
   }
 }
