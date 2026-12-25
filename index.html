@@ -364,6 +364,16 @@
     <button class="btn-sub" style="width:100%; margin:0;" onclick="addNewCategory()">カテゴリーを追加</button>
     <div id="catManageList" style="margin-top:14px;"></div>
   </div>
+
+  <div class="card" style="padding:14px;">
+    <div style="font-weight:700; margin-bottom:6px;">🩺 メンテナンス・サポート</div>
+    <div id="maintStatusText" style="font-size:12px; color:var(--sub); line-height:1.6; margin-bottom:10px;"></div>
+    <button class="btn-sub" style="width:100%; margin:0 0 8px;" onclick="reloadLatestApp()">🔄 最新版を読み込む</button>
+    <button class="btn-sub" style="width:100%; margin:0 0 8px;" onclick="resetCacheAndSync()">🧹 キャッシュをクリアして再同期</button>
+    <button id="discardFailedBtn" class="btn-sub" style="width:100%; margin:0 0 8px; color:var(--red); border-color:var(--red); display:none;" onclick="discardFailedItems()">🗑 失敗した未送信データを破棄</button>
+    <button class="btn-sub" style="width:100%; margin:0;" onclick="copyDiagnosticReport()">📋 不具合報告用ログをコピー</button>
+    <div style="font-size:11px; color:var(--sub); margin-top:6px;">※ログにはURL・合言葉・金額・メモ等の個人情報は一切含まれません。</div>
+  </div>
 </section>
 
 <!-- 下部ナビ -->
@@ -431,6 +441,11 @@
 </div>
 
 <script>
+const APP_VERSION = 'v1.1.0';
+const APP_UPDATED = '2026-12-25';
+const CACHE_SCHEMA_VERSION = 2;
+const ERROR_LOG_KEY = 'kakeibo_error_log';
+
 let state = {
   tab: 'input', inputType: '支出', graphType: '支出',
   curYear: new Date().getFullYear(), curMonth: new Date().getMonth() + 1,
@@ -444,10 +459,87 @@ const getConfig = () => ({
 });
 
 function saveCache() {
-  localStorage.setItem('kakeibo_cache', JSON.stringify({
-    transactions: state.transactions,
-    categories: state.categories
-  }));
+  try {
+    localStorage.setItem('kakeibo_cache', JSON.stringify({
+      schemaVersion: CACHE_SCHEMA_VERSION,
+      savedAt: Date.now(),
+      transactions: state.transactions,
+      categories: state.categories
+    }));
+  } catch (err) {
+    recordErrorLog('cache_save', err && err.message ? err.message : 'QuotaExceeded');
+  }
+}
+
+function loadCacheSafe() {
+  try {
+    const raw = localStorage.getItem('kakeibo_cache');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || parsed.schemaVersion !== CACHE_SCHEMA_VERSION || !Array.isArray(parsed.transactions) || !Array.isArray(parsed.categories)) {
+      localStorage.removeItem('kakeibo_cache');
+      return null;
+    }
+    return parsed;
+  } catch (_) {
+    try { localStorage.removeItem('kakeibo_cache'); } catch (__) {}
+    return null;
+  }
+}
+
+function sanitizeDiagnosticText(str) {
+  let s = String(str || '');
+  const cfg = getConfig();
+  if (cfg.url) s = s.split(cfg.url).join('[GAS_URL]');
+  if (cfg.token) s = s.split(cfg.token).join('[TOKEN]');
+  s = s.replace(/https?:\/\/[^\s"'<>]+/g, '[URL]');
+  s = s.replace(/#setup=[^\s"'<>]+/g, '#setup=[REDACTED]');
+  return s.slice(0, 180);
+}
+
+function loadErrorLogs() {
+  try {
+    const raw = localStorage.getItem(ERROR_LOG_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function recordErrorLog(scope, message) {
+  try {
+    const logs = loadErrorLogs();
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const ts = `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    logs.push({
+      ts,
+      ver: APP_VERSION,
+      scope: String(scope || 'app').slice(0, 32),
+      msg: sanitizeDiagnosticText(message)
+    });
+    while (logs.length > 15) logs.shift();
+    localStorage.setItem(ERROR_LOG_KEY, JSON.stringify(logs));
+    renderMaintenanceStatus();
+  } catch (_) {}
+}
+
+window.addEventListener('error', e => {
+  recordErrorLog('js_error', e && e.message ? e.message : 'Unknown error');
+});
+
+window.addEventListener('unhandledrejection', e => {
+  const reason = e && e.reason ? (e.reason.message || String(e.reason)) : 'Unhandled rejection';
+  recordErrorLog('promise', reason);
+});
+
+const actionCooldowns = {};
+function canRunAction(key, ms = 500) {
+  const now = Date.now();
+  if (actionCooldowns[key] && now - actionCooldowns[key] < ms) return false;
+  actionCooldowns[key] = now;
+  return true;
 }
 
 function encodeSetup(obj) {
@@ -469,13 +561,16 @@ function applySetupHash() {
     const data = decodeSetup(location.hash.slice(7));
     if (!data.url || !data.token) return false;
     const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+    const isIosBrowser = !isStandalone && /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
     if (!isStandalone || !localStorage.getItem('kakeibo_gas_url')) {
       localStorage.setItem('kakeibo_gas_url', data.url);
       localStorage.setItem('kakeibo_token', data.token);
       localStorage.removeItem('kakeibo_cache');
     }
-    if (!isStandalone) {
+    if (isIosBrowser) {
       document.getElementById('installGuide').style.display = 'block';
+    } else if (window.history && history.replaceState) {
+      history.replaceState(null, '', location.pathname + location.search);
     }
     return true;
   } catch (_) {
@@ -492,13 +587,10 @@ window.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('cfgUrl').value = cfg.url;
   document.getElementById('cfgToken').value = cfg.token;
 
-  const cached = localStorage.getItem('kakeibo_cache');
-  if (cached) {
-    try {
-      const parsed = JSON.parse(cached);
-      state.transactions = applyOutboxOverlay(parsed.transactions || []);
-      state.categories = parsed.categories || [];
-    } catch (_) {}
+  const parsed = loadCacheSafe();
+  if (parsed) {
+    state.transactions = applyOutboxOverlay(parsed.transactions || []);
+    state.categories = parsed.categories || [];
   } else {
     state.transactions = applyOutboxOverlay([]);
   }
@@ -506,6 +598,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   // 0.1秒でキャッシュから即描画
   renderAll();
   renderSyncRetryBanner();
+  renderMaintenanceStatus();
 
   await cleanupExpiredReceipts();
   await refreshReceiptIndex();
@@ -560,8 +653,11 @@ function loadSyncOutbox() {
 function saveSyncOutbox(list) {
   try {
     localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(list));
-  } catch (_) {}
+  } catch (err) {
+    recordErrorLog('sync_queue', err && err.message ? err.message : 'Storage error');
+  }
   renderSyncRetryBanner();
+  renderMaintenanceStatus();
 }
 
 function getPendingSyncOpsCount() {
@@ -751,20 +847,37 @@ async function manualSync() {
   await syncData(false);
 }
 
-async function callApi(action, payload = {}, silent = false) {
+async function callApi(action, payload = {}, silent = false, timeoutMs = null) {
   const cfg = getConfig();
   if (!cfg.url || !cfg.token) { toast('設定タブでURLと合言葉を入力してください'); throw new Error('Not configured'); }
   if (!silent) document.getElementById('loader').style.display = 'flex';
+  const limit = timeoutMs || (action === 'analyze_image' ? 60000 : 30000);
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), limit) : null;
   try {
     const res = await fetch(cfg.url, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ token: cfg.token, action, ...payload })
+      body: JSON.stringify({ token: cfg.token, action, ...payload }),
+      signal: controller ? controller.signal : undefined
     });
+    if (!res.ok) {
+      throw new Error(`サーバーエラー (HTTP ${res.status})`);
+    }
     const json = await res.json();
     if (!json.ok) throw new Error(json.error || 'APIエラー');
     return json.data;
+  } catch (err) {
+    let wrapped = err;
+    if (err && err.name === 'AbortError') {
+      wrapped = new Error('通信がタイムアウトしました（電波の良い場所で再試行してください）');
+    } else if (err instanceof TypeError) {
+      wrapped = new Error('通信できませんでした（オフラインまたは電波不安定）');
+    }
+    recordErrorLog(`api:${action}`, wrapped && wrapped.message ? wrapped.message : String(wrapped));
+    throw wrapped;
   } finally {
+    if (timer) clearTimeout(timer);
     if (!silent) document.getElementById('loader').style.display = 'none';
   }
 }
@@ -798,7 +911,10 @@ function switchTab(tab) {
   renderHeader();
   if (tab === 'calendar') renderCalendar();
   if (tab === 'graph') renderGraph();
-  if (tab === 'settings') renderSettingsCats();
+  if (tab === 'settings') {
+    renderSettingsCats();
+    renderMaintenanceStatus();
+  }
 }
 
 function renderHeader() {
@@ -829,17 +945,23 @@ function setInputType(t) { state.inputType = t; renderHeader(); populateCatSelec
 function populateCatSelect(selectId, type, selectedVal = null) {
   const sel = document.getElementById(selectId);
   const list = state.categories.filter(c => c.type === type);
-  sel.innerHTML = list.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
-  if (selectedVal && list.some(c => c.name === selectedVal)) sel.value = selectedVal;
+  const options = list.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`);
+  if (selectedVal && !list.some(c => c.name === selectedVal)) {
+    options.unshift(`<option value="${esc(selectedVal)}">${esc(selectedVal)}（旧カテゴリー）</option>`);
+  }
+  sel.innerHTML = options.join('');
+  if (selectedVal) sel.value = selectedVal;
 }
 
 function saveManualTx() {
-  const amount = Number(document.getElementById('inAmount').value);
+  if (!canRunAction('saveManualTx', 500)) return;
+  const amount = Math.round(Number(document.getElementById('inAmount').value));
   const category = document.getElementById('inCategory').value;
   const memo = document.getElementById('inMemo').value.trim();
   const date = document.getElementById('inDate').value;
-  if (!amount || amount <= 0) return toast('金額を入力してください');
+  if (!Number.isFinite(amount) || amount <= 0) return toast('金額を1円以上で入力してください');
   if (!date) return toast('日付を選択してください');
+  if (!category) return toast('カテゴリーを選択してください');
   const cfg = getConfig();
   if (!cfg.url || !cfg.token) return toast('設定タブでURLと合言葉を入力してください');
 
@@ -1008,6 +1130,7 @@ async function refreshReceiptIndex() {
   state.pendingUploadCount = pendingUpload;
   state.failedUploadCount = failedUpload;
   renderAiRetryBanner();
+  renderMaintenanceStatus();
 }
 
 const receiptQueue = {
@@ -1427,16 +1550,23 @@ async function rejectSinglePending(id) {
 }
 
 async function submitPendingBatch() {
+  if (!canRunAction('submitPendingBatch', 600)) return;
   const items = [];
+  let invalidMsg = '';
   document.querySelectorAll('#pendingListBody .pending-card').forEach(card => {
     if (!card.querySelector('.p-chk').checked) return;
+    const date = card.querySelector('.p-date').value;
+    const amount = Math.round(Number(card.querySelector('.p-amt').value));
+    if (!date) { invalidMsg = '日付が空の明細があります'; return; }
+    if (!Number.isFinite(amount) || amount <= 0) { invalidMsg = '金額が0円以下の明細があります（不要ならチェックを外してください）'; return; }
     items.push({
       id: card.dataset.id, status: '確定',
-      date: card.querySelector('.p-date').value, type: card.querySelector('.p-type').value,
-      amount: Number(card.querySelector('.p-amt').value) || 0,
+      date, type: card.querySelector('.p-type').value,
+      amount,
       category: card.querySelector('.p-cat').value, memo: card.querySelector('.p-memo').value.trim()
     });
   });
+  if (invalidMsg) return toast(invalidMsg);
   if (items.length === 0) return toast('確定する行にチェックを入れてください');
 
   items.forEach(item => {
@@ -1642,13 +1772,15 @@ function openEditModal(id) {
 }
 
 function submitEditTx() {
+  if (!canRunAction('submitEditTx', 500)) return;
+  const amount = Math.round(Number(document.getElementById('edAmount').value));
   const tx = {
     id: document.getElementById('edId').value, status: '確定',
-    type: document.getElementById('edType').value, amount: Number(document.getElementById('edAmount').value) || 0,
+    type: document.getElementById('edType').value, amount,
     category: document.getElementById('edCategory').value, memo: document.getElementById('edMemo').value.trim(),
     date: document.getElementById('edDate').value
   };
-  if (!tx.amount || tx.amount <= 0) return toast('金額を入力してください');
+  if (!Number.isFinite(tx.amount) || tx.amount <= 0) return toast('金額を1円以上で入力してください');
   if (!tx.date) return toast('日付を選択してください');
 
   const idx = state.transactions.findIndex(t => t.id === tx.id);
@@ -1757,26 +1889,135 @@ function renderSettingsCats() {
 }
 
 async function addNewCategory() {
+  if (!canRunAction('addNewCategory', 600)) return;
   const type = document.getElementById('newCatType').value;
   const name = document.getElementById('newCatName').value.trim();
   const color = document.getElementById('newCatColor').value;
   if (!name) return toast('カテゴリー名を入力してください');
-  const added = await callApi('add_category', { category: { type, name, color } });
-  state.categories.push(added); document.getElementById('newCatName').value = '';
-  saveCache(); renderAll(); toast('追加しました');
+  if (state.categories.some(c => c.type === type && c.name === name)) {
+    return toast('同じ名前のカテゴリーがすでにあります');
+  }
+  try {
+    const added = await callApi('add_category', { category: { type, name, color } });
+    state.categories.push(added); document.getElementById('newCatName').value = '';
+    saveCache(); renderAll(); showCenterHud('追加しました');
+  } catch (e) {
+    toast('カテゴリー追加エラー: ' + e.message);
+  }
 }
 
 async function removeCategory(id) {
   const ok = await showIosConfirm({
     title: '削除してよろしいですか？',
-    message: 'このカテゴリーを削除します。',
+    message: 'このカテゴリーを削除します（過去の明細データは消えません）。',
     okText: '削除',
     danger: true
   });
   if (!ok) return;
-  await callApi('delete_category', { id });
-  state.categories = state.categories.filter(c => c.id !== id);
-  saveCache(); renderAll();
+  try {
+    await callApi('delete_category', { id });
+    state.categories = state.categories.filter(c => c.id !== id);
+    saveCache(); renderAll(); toast('カテゴリーを削除しました');
+  } catch (e) {
+    toast('カテゴリー削除エラー: ' + e.message);
+  }
+}
+
+/* ===== メンテナンス・診断サポート機能 ===== */
+function renderMaintenanceStatus() {
+  const statusEl = document.getElementById('maintStatusText');
+  const discardBtn = document.getElementById('discardFailedBtn');
+  if (!statusEl) return;
+  const syncList = loadSyncOutbox();
+  const failedSync = syncList.filter(op => op.status === 'failed').length;
+  const errCount = loadErrorLogs().length;
+  statusEl.innerHTML =
+    `バージョン：<b>${APP_VERSION}</b>（${APP_UPDATED}）<br>` +
+    `未同期データ：${syncList.length}件 ／ 未送信レシート：${state.pendingUploadCount + state.failedUploadCount}件 ／ 記録エラー：${errCount}件`;
+  if (discardBtn) {
+    const totalFailed = failedSync + state.failedUploadCount;
+    discardBtn.style.display = totalFailed > 0 ? 'block' : 'none';
+    if (totalFailed > 0) {
+      discardBtn.textContent = `🗑 失敗した未送信データを破棄（${totalFailed}件）`;
+    }
+  }
+}
+
+function reloadLatestApp() {
+  const url = `${location.origin}${location.pathname}?v=${Date.now()}`;
+  location.replace(url);
+}
+
+async function resetCacheAndSync() {
+  const ok = await showIosConfirm({
+    title: 'キャッシュを再同期しますか？',
+    message: '設定（URLと合言葉）は消えません。表示データだけ最新状態へ取り直します。',
+    okText: '再同期',
+    danger: false
+  });
+  if (!ok) return;
+  try { localStorage.removeItem('kakeibo_cache'); } catch (_) {}
+  lastRenderedSnapshot = '';
+  const synced = await syncData(false);
+  if (synced) showCenterHud('同期しました');
+}
+
+async function discardFailedItems() {
+  const failedSync = loadSyncOutbox().filter(op => op.status === 'failed').length;
+  const totalFailed = failedSync + state.failedUploadCount;
+  if (totalFailed === 0) return toast('破棄対象のエラーデータはありません');
+  const ok = await showIosConfirm({
+    title: '失敗した未送信を破棄しますか？',
+    message: `送信エラーで止まっている ${totalFailed} 件を端末から削除します（スプレッドシート上の確定データは消えません）。`,
+    okText: '破棄する',
+    danger: true
+  });
+  if (!ok) return;
+
+  const remainingOps = loadSyncOutbox().filter(op => op.status !== 'failed');
+  saveSyncOutbox(remainingOps);
+
+  const allReceipts = await idbGetAllReceipts();
+  for (const rec of allReceipts) {
+    if (rec.status === 'failed') {
+      await idbDeleteReceipt(rec.id);
+    }
+  }
+  await refreshReceiptIndex();
+  await syncData(true);
+  toast('失敗データを破棄しました');
+}
+
+function buildDiagnosticReport() {
+  const isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  const ua = navigator.userAgent || '';
+  const device = /iPhone/i.test(ua) ? 'iPhone' : /iPad/i.test(ua) ? 'iPad' : /Android/i.test(ua) ? 'Android' : 'PC';
+  const syncList = loadSyncOutbox();
+  const logs = loadErrorLogs();
+  const lines = [
+    `[家計簿アプリ 診断ログ]`,
+    `Version: ${APP_VERSION} (${APP_UPDATED})`,
+    `Env: ${device} / ${isStandalone ? 'PWA' : 'Browser'} / Online:${navigator.onLine !== false}`,
+    `Queue: Unsynced=${syncList.length} (Failed=${syncList.filter(o => o.status === 'failed').length}), ReceiptsPending=${state.pendingUploadCount}, ReceiptsFailed=${state.failedUploadCount}`,
+    `RecentErrors (${logs.length}):`
+  ];
+  if (logs.length === 0) {
+    lines.push('  (なし)');
+  } else {
+    logs.slice(-10).forEach(l => lines.push(`  - [${l.ts}] ${l.scope}: ${l.msg}`));
+  }
+  return lines.join('\n');
+}
+
+function copyDiagnosticReport() {
+  const text = buildDiagnosticReport();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => toast('不具合報告用ログをコピーしました'))
+      .catch(() => prompt('このログをコピーして共有してください', text));
+  } else {
+    prompt('このログをコピーして共有してください', text);
+  }
 }
 
 let iosConfirmResolver = null;
