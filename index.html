@@ -13,11 +13,11 @@
   :root {
     --primary: #2D52CC;
     --primary-light: #EEF2FF;
-    --bg: #F5F6FA;
+    --bg: #F4F5F9;
     --card: #FFFFFF;
     --text: #1F2430;
     --sub: #6B7280;
-    --border: #E5E7EB;
+    --border: #ECEEF3;
     --red: #E53935;
     --blue: #1E88E5;
     --warn-bg: #FFF8E1;
@@ -29,10 +29,11 @@
   }
   body {
     margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
     background: var(--bg); color: var(--text);
     min-height: 100vh; min-height: 100dvh;
     padding-top: calc(56px + env(safe-area-inset-top));
-    padding-bottom: calc(90px + env(safe-area-inset-bottom));
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
   header {
     background-color: var(--primary); color: #fff;
@@ -65,6 +66,13 @@
     justify-content: space-between; gap: 8px; cursor: pointer;
   }
   #aiRetryBanner.show { display: flex; }
+  #syncRetryBanner {
+    display: none; background: #FFF8E1; color: #9A5B00;
+    padding: 9px 14px; font-size: 12.5px; font-weight: 700;
+    border-bottom: 1px solid #FDE68A; align-items: center;
+    justify-content: space-between; gap: 8px; cursor: pointer;
+  }
+  #syncRetryBanner.show { display: flex; }
   .ai-spinner {
     width: 14px; height: 14px; border: 2px solid #C7D2FE; border-top-color: var(--primary);
     border-radius: 50%; flex-shrink: 0; animation: aiSpin 0.8s linear infinite;
@@ -73,61 +81,93 @@
 
   .view { display: none; }
   .view.active { display: block; }
-  .card { background: var(--card); margin: 12px; border-radius: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); overflow: hidden; }
+  .card { background: var(--card); margin: 12px; border-radius: 16px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); overflow: hidden; }
   .pending-banner {
-    margin: 12px; padding: 12px 14px; border-radius: 12px;
+    margin: 12px; padding: 12px 14px; border-radius: 14px;
     background: var(--warn-bg); border: 1.5px solid var(--warn-border);
     display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(255, 179, 0, 0.10);
   }
   .pending-banner b { color: #B26A00; font-size: 14px; }
   .pending-banner span { font-size: 12px; color: #795548; font-weight: 700; }
 
-  .amount-box { background: #fff; padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; }
-  .amount-box input { width: 100%; border: none; outline: none; font-size: 28px; font-weight: 700; color: var(--text); }
+  .amount-box { background: #fff; padding: 16px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; }
+  .amount-box input { width: 100%; border: none; outline: none; font-size: 30px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
   .amount-box span { font-size: 18px; color: var(--sub); font-weight: 700; }
-  .form-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); background: #fff; }
-  .form-row label { font-size: 15px; color: var(--text); width: 100px; flex-shrink: 0; }
+  .form-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border); background: #fff; }
+  .form-row label { font-size: 15px; font-weight: 500; color: var(--text); width: 100px; flex-shrink: 0; }
   .form-row input, .form-row select { flex: 1; border: none; outline: none; font-size: 15px; text-align: right; background: transparent; color: var(--text); }
-  .btn-primary { display: block; width: calc(100% - 32px); margin: 20px 16px 10px; background: var(--primary); color: #fff; border: none; border-radius: 26px; padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer; }
-  .btn-sub { display: block; width: calc(100% - 32px); margin: 8px 16px; background: #fff; color: var(--primary); border: 1.5px solid var(--primary); border-radius: 26px; padding: 11px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .btn-primary { display: block; width: calc(100% - 32px); margin: 18px 16px 10px; background: var(--primary); color: #fff; border: none; border-radius: 26px; padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(45, 82, 204, 0.24); transition: transform 0.1s ease, opacity 0.15s ease; }
+  .btn-primary:active { transform: scale(0.985); opacity: 0.92; }
+  .btn-sub { display: block; width: calc(100% - 32px); margin: 8px 16px; background: #fff; color: var(--primary); border: 1.5px solid var(--primary); border-radius: 26px; padding: 11px; font-size: 14px; font-weight: 700; cursor: pointer; transition: transform 0.1s ease, background 0.15s ease; }
+  .btn-sub:active { transform: scale(0.985); background: var(--primary-light); }
 
   .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); background: #fff; border-bottom: 1px solid var(--border); }
-  .cal-head { text-align: center; font-size: 12px; padding: 6px 0; border-bottom: 1px solid var(--border); font-weight: 600; color: var(--sub); }
+  .cal-head { text-align: center; font-size: 11.5px; padding: 7px 0; border-bottom: 1px solid var(--border); font-weight: 700; color: var(--sub); }
   .cal-head.sun { color: var(--red); }
   .cal-head.sat { color: var(--blue); }
-  .cal-cell { min-height: 54px; border-right: 1px solid #F0F1F5; border-bottom: 1px solid #F0F1F5; padding: 4px 3px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; }
+  .cal-cell { min-height: 54px; border-right: 1px solid #F2F3F7; border-bottom: 1px solid #F2F3F7; padding: 4px 3px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; }
   .cal-cell.other { color: #C4C9D4; background: #FAFAFC; }
   .cal-cell.selected { background: var(--primary-light); }
-  .cal-day { font-size: 12px; font-weight: 600; }
-  .cal-day.today { background: var(--primary); color: #fff; border-radius: 4px; padding: 1px 5px; display: inline-block; width: fit-content; }
-  .cal-sum { font-size: 10px; text-align: right; font-weight: 700; line-height: 1.2; word-break: break-all; }
+  .cal-day { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .cal-day.today { background: var(--primary); color: #fff; border-radius: 5px; padding: 1px 5px; display: inline-block; width: fit-content; }
+  .cal-sum { font-size: 10px; text-align: right; font-weight: 700; line-height: 1.2; word-break: break-all; font-variant-numeric: tabular-nums; }
   .cal-sum.exp { color: var(--red); }
   .cal-sum.inc { color: var(--blue); }
 
-  .summary-bar { display: grid; grid-template-columns: repeat(3, 1fr); background: #fff; padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: center; }
-  .summary-bar .lbl { font-size: 11px; color: var(--sub); }
-  .summary-bar .val { font-size: 16px; font-weight: 700; margin-top: 2px; }
+  .summary-bar { display: grid; grid-template-columns: repeat(3, 1fr); background: #fff; padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: center; }
+  .summary-bar .lbl { font-size: 11px; font-weight: 600; color: var(--sub); }
+  .summary-bar .val { font-size: 16px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
 
-  .day-header { padding: 7px 14px; font-size: 13px; color: var(--sub); font-weight: 600; background: #EFEFF4; border-bottom: 1px solid var(--border); }
-  .tx-item { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; background: #fff; border-bottom: 1px solid var(--border); cursor: pointer; }
-  .tx-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .day-header {
+    padding: 8px 16px; font-size: 12.5px; color: var(--sub); font-weight: 700;
+    background: #EFEFF4; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .day-header .day-sum { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tx-swipe-wrap {
+    position: relative; overflow: hidden; background: var(--red);
+    border-bottom: 1px solid var(--border);
+  }
+  .tx-swipe-del {
+    position: absolute; top: 0; right: 0; bottom: 0; width: 78px;
+    border: none; background: var(--red); color: #fff;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tx-item {
+    position: relative; z-index: 1;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; background: #fff; cursor: pointer;
+    transform: translateX(0);
+    transition: transform 0.22s cubic-bezier(0.25, 1, 0.5, 1);
+    will-change: transform;
+  }
+  .tx-item.dragging { transition: none; }
+  .tx-item:active { background: #F8FAFC; }
+  .tx-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
   .cat-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-  .tx-title { font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tx-amt { font-size: 16px; font-weight: 700; flex-shrink: 0; margin-left: 10px; }
+  .tx-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .tx-cat { font-size: 15px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
+  .tx-memo { font-size: 12px; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
+  .tx-amt { font-size: 16px; font-weight: 700; flex-shrink: 0; margin-left: 12px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
   .tx-amt.inc { color: var(--blue); }
 
   .chart-wrap { padding: 20px; text-align: center; background: #fff; }
   .chart-wrap canvas { max-width: 240px; max-height: 240px; }
-  .legend-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); background: #fff; }
+  .legend-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); background: #fff; font-variant-numeric: tabular-nums; }
 
   nav.bottom-nav {
-    position: fixed; left: 16px; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom));
-    background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
-    border-radius: 32px; box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    position: fixed; left: 14px; right: 14px; bottom: calc(12px + env(safe-area-inset-bottom));
+    background: rgba(255,255,255,0.84);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    border: 1px solid rgba(255,255,255,0.75);
+    border-radius: 32px; box-shadow: 0 8px 28px rgba(15, 23, 42, 0.11);
     display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px; z-index: 30;
   }
-  nav.bottom-nav button { border: none; background: transparent; padding: 6px 0; border-radius: 26px; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--sub); font-size: 11px; font-weight: 600; cursor: pointer; }
-  nav.bottom-nav button.active { background: #EAEEF8; color: var(--primary); }
+  nav.bottom-nav button { border: none; background: transparent; padding: 6px 0; border-radius: 26px; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--sub); font-size: 11px; font-weight: 600; cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
+  nav.bottom-nav button.active { background: rgba(45, 82, 204, 0.11); color: var(--primary); }
   nav.bottom-nav button .ico { font-size: 18px; }
 
   .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 50; align-items: flex-end; justify-content: center; }
@@ -182,15 +222,80 @@
 
   #toast { position: fixed; top: calc(66px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); background: rgba(31,36,48,0.92); color: #fff; padding: 10px 18px; border-radius: 16px; font-size: 13px; font-weight: 600; z-index: 100; display: none; max-width: 90vw; width: max-content; text-align: center; word-break: break-word; }
   #loader { display: none; position: fixed; inset: 0; background: rgba(255,255,255,0.65); z-index: 90; align-items: center; justify-content: center; font-weight: 700; color: var(--primary); }
+
+  /* iOS風 中央フロート保存HUD（操作をブロックしない） */
+  #centerHud {
+    position: fixed; top: 50%; left: 50%;
+    transform: translate(-50%, -50%) scale(0.92);
+    opacity: 0; pointer-events: none; z-index: 110;
+    background: rgba(255, 255, 255, 0.94);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-radius: 20px; padding: 18px 28px;
+    box-shadow: 0 12px 36px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #centerHud.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .hud-check {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(45, 82, 204, 0.11); color: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hud-label { font-size: 14.5px; font-weight: 700; color: var(--text); white-space: nowrap; }
+
+  /* iOS風 丸角確認ポップアップ */
+  .ios-dialog-bg {
+    display: none; position: fixed; inset: 0; z-index: 80;
+    background: rgba(15, 20, 30, 0.42);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    align-items: center; justify-content: center; padding: 24px;
+  }
+  .ios-dialog-bg.open { display: flex; }
+  .ios-dialog-card {
+    width: 286px; max-width: 86vw;
+    background: rgba(255, 255, 255, 0.96);
+    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+    border-radius: 18px; overflow: hidden;
+    box-shadow: 0 18px 44px rgba(15, 23, 42, 0.22);
+    text-align: center;
+    animation: iosDialogIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes iosDialogIn {
+    from { opacity: 0; transform: scale(1.06); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  .ios-dialog-body { padding: 20px 18px 18px; }
+  .ios-dialog-title { font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.4; }
+  .ios-dialog-msg { font-size: 13px; color: var(--sub); margin-top: 6px; line-height: 1.45; word-break: break-word; }
+  .ios-dialog-actions { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #E5E7EB; }
+  .ios-dialog-actions button {
+    border: none; background: transparent; padding: 13px 8px;
+    font-size: 15.5px; cursor: pointer;
+  }
+  .ios-dialog-actions button:active { background: rgba(15, 23, 42, 0.05); }
+  .ios-dialog-cancel { color: var(--primary); font-weight: 600; border-right: 1px solid #E5E7EB !important; }
+  .ios-dialog-ok { color: var(--primary); font-weight: 700; }
+  .ios-dialog-ok.danger { color: var(--red); }
 </style>
 </head>
 <body>
 
 <div id="toast"></div>
+<div id="centerHud" aria-live="polite">
+  <div class="hud-check">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+  </div>
+  <div id="centerHudLabel" class="hud-label">保存しました</div>
+</div>
 <div id="loader">通信中...</div>
 <header id="appHeader"></header>
 <div id="aiProgressBanner"></div>
 <div id="aiRetryBanner" onclick="retryFailedReceipts()"></div>
+<div id="syncRetryBanner" onclick="retrySyncOutbox()"></div>
 <div id="installGuide">
   ✅ 初期設定が完了しました！<br>
   画面下の共有ボタン（□↑）から「ホーム画面に追加」を押して、アプリとしてお使いください。
@@ -282,7 +387,7 @@
       <div class="form-row" style="border:none;"><label>日付</label><input type="date" id="edDate"></div>
     </div>
     <button class="btn-primary" onclick="submitEditTx()">更新する</button>
-    <button class="btn-sub" style="color:var(--red); border-color:var(--red);" onclick="submitDeleteTx()">この明細を削除</button>
+    <button class="btn-sub" style="color:var(--red); border-color:var(--red);" onclick="submitDeleteTx()">この収支を削除</button>
   </div>
 </div>
 
@@ -308,6 +413,20 @@
   </div>
   <div id="receiptViewerBody" class="receipt-modal-body" onclick="if(event.target===this)closeReceiptViewer()">
     <img id="receiptViewerImg" alt="原本レシート画像" onclick="toggleReceiptZoom()">
+  </div>
+</div>
+
+<!-- iOS風 確認ポップアップ -->
+<div id="iosConfirmModal" class="ios-dialog-bg" onclick="if(event.target===this)resolveIosConfirm(false)">
+  <div class="ios-dialog-card" role="dialog" aria-modal="true">
+    <div class="ios-dialog-body">
+      <div id="iosConfirmTitle" class="ios-dialog-title">削除してよろしいですか？</div>
+      <div id="iosConfirmMsg" class="ios-dialog-msg"></div>
+    </div>
+    <div class="ios-dialog-actions">
+      <button type="button" class="ios-dialog-cancel" onclick="resolveIosConfirm(false)">キャンセル</button>
+      <button type="button" id="iosConfirmOkBtn" class="ios-dialog-ok danger" onclick="resolveIosConfirm(true)">削除</button>
+    </div>
   </div>
 </div>
 
@@ -367,6 +486,7 @@ function applySetupHash() {
 window.addEventListener('DOMContentLoaded', async () => {
   applySetupHash();
   document.getElementById('inDate').value = toDateStr(new Date());
+  initTxSwipeHandlers();
 
   const cfg = getConfig();
   document.getElementById('cfgUrl').value = cfg.url;
@@ -376,16 +496,24 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (cached) {
     try {
       const parsed = JSON.parse(cached);
-      state.transactions = parsed.transactions || [];
+      state.transactions = applyOutboxOverlay(parsed.transactions || []);
       state.categories = parsed.categories || [];
     } catch (_) {}
+  } else {
+    state.transactions = applyOutboxOverlay([]);
   }
 
+  // 0.1秒でキャッシュから即描画
   renderAll();
+  renderSyncRetryBanner();
+
   await cleanupExpiredReceipts();
   await refreshReceiptIndex();
 
   if (cfg.url && cfg.token) {
+    if (getPendingSyncOpsCount() > 0 && navigator.onLine !== false) {
+      await flushSyncOutbox();
+    }
     const ok = await syncData(true);
     if (ok) {
       await cleanupResolvedReceipts([]);
@@ -403,11 +531,225 @@ document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState !== 'visible') return;
   const cfg = getConfig();
   if (!cfg.url || !cfg.token) return;
+  renderSyncRetryBanner();
+  if (!syncOutboxRunning && getPendingSyncOpsCount() > 0 && navigator.onLine !== false) {
+    await flushSyncOutbox();
+  }
   await refreshReceiptIndex();
   if (!receiptQueue.running && state.pendingUploadCount > 0 && navigator.onLine !== false) {
     processReceiptQueue();
   }
 });
+
+/* ===== 未同期アウトボックス（楽観的UIの安全な裏送信） ===== */
+const SYNC_QUEUE_KEY = 'kakeibo_sync_queue';
+let syncOutboxRunning = false;
+let inFlightSyncOpId = null;
+let lastRenderedSnapshot = '';
+
+function loadSyncOutbox() {
+  try {
+    const raw = localStorage.getItem(SYNC_QUEUE_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveSyncOutbox(list) {
+  try {
+    localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(list));
+  } catch (_) {}
+  renderSyncRetryBanner();
+}
+
+function getPendingSyncOpsCount() {
+  return loadSyncOutbox().filter(op => op.status === 'pending').length;
+}
+
+function renderSyncRetryBanner() {
+  const el = document.getElementById('syncRetryBanner');
+  if (!el) return;
+  const list = loadSyncOutbox();
+  const unsynced = list.length;
+  if (syncOutboxRunning || unsynced === 0) {
+    el.classList.remove('show');
+    el.innerHTML = '';
+    return;
+  }
+  const hasFailed = list.some(op => op.status === 'failed');
+  el.innerHTML = `<span>${hasFailed ? '⚠️' : '☁️'} 未同期のデータが ${unsynced} 件あります</span><span style="flex-shrink:0;">タップで再同期 ▷</span>`;
+  el.classList.add('show');
+}
+
+function applyOutboxOverlay(baseTxs) {
+  let list = Array.isArray(baseTxs) ? baseTxs.map(t => ({ ...t })) : [];
+  const ops = loadSyncOutbox();
+  for (const op of ops) {
+    if (op.action === 'add_tx' && op.payload && op.payload.tx) {
+      const id = op.tempId || op.payload.tx.id;
+      if (id && !list.some(t => t.id === id)) {
+        list.push({ ...op.payload.tx, id });
+      }
+    } else if (op.action === 'update_tx' && op.payload && op.payload.tx) {
+      const tx = op.payload.tx;
+      const idx = list.findIndex(t => t.id === tx.id);
+      if (idx >= 0) list[idx] = { ...list[idx], ...tx };
+    } else if (op.action === 'delete_tx' && op.payload && op.payload.id) {
+      list = list.filter(t => t.id !== op.payload.id);
+    } else if (op.action === 'approve_batch' && op.payload && Array.isArray(op.payload.items)) {
+      op.payload.items.forEach(item => {
+        const idx = list.findIndex(t => t.id === item.id);
+        if (idx >= 0) list[idx] = { ...list[idx], ...item, status: '確定' };
+      });
+    }
+  }
+  return list;
+}
+
+function enqueueSyncOp(op) {
+  const list = loadSyncOutbox();
+
+  if (op.action === 'delete_tx' && op.payload && op.payload.id) {
+    const targetId = op.payload.id;
+    const unsentAddIdx = list.findIndex(o => o.action === 'add_tx' && o.tempId === targetId && o.opId !== inFlightSyncOpId);
+    if (unsentAddIdx >= 0) {
+      const filtered = list.filter(o =>
+        !(o.action === 'add_tx' && o.tempId === targetId && o.opId !== inFlightSyncOpId) &&
+        !(o.action === 'update_tx' && o.payload && o.payload.tx && o.payload.tx.id === targetId && o.opId !== inFlightSyncOpId)
+      );
+      saveSyncOutbox(filtered);
+      return;
+    }
+  } else if (op.action === 'update_tx' && op.payload && op.payload.tx) {
+    const tx = op.payload.tx;
+    const unsentAdd = list.find(o => o.action === 'add_tx' && o.tempId === tx.id && o.opId !== inFlightSyncOpId);
+    if (unsentAdd && unsentAdd.payload && unsentAdd.payload.tx) {
+      unsentAdd.payload.tx = { ...unsentAdd.payload.tx, ...tx };
+      delete unsentAdd.payload.tx.id;
+      unsentAdd.status = 'pending';
+      saveSyncOutbox(list);
+      if (!syncOutboxRunning && navigator.onLine !== false) flushSyncOutbox();
+      return;
+    }
+    const existingUpd = list.find(o => o.action === 'update_tx' && o.payload && o.payload.tx && o.payload.tx.id === tx.id && o.opId !== inFlightSyncOpId);
+    if (existingUpd) {
+      existingUpd.payload.tx = { ...tx };
+      existingUpd.status = 'pending';
+      saveSyncOutbox(list);
+      if (!syncOutboxRunning && navigator.onLine !== false) flushSyncOutbox();
+      return;
+    }
+  }
+
+  list.push({
+    opId: `op_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    status: 'pending',
+    createdAt: Date.now(),
+    lastError: '',
+    ...op
+  });
+  saveSyncOutbox(list);
+  if (!syncOutboxRunning && navigator.onLine !== false) {
+    flushSyncOutbox();
+  }
+}
+
+function remapTempId(tempId, realId) {
+  if (!tempId || !realId || tempId === realId) return;
+  const tx = state.transactions.find(t => t.id === tempId);
+  if (tx) tx.id = realId;
+  const edIdEl = document.getElementById('edId');
+  if (edIdEl && edIdEl.value === tempId) edIdEl.value = realId;
+
+  const list = loadSyncOutbox();
+  let changed = false;
+  for (const op of list) {
+    if (op.action === 'update_tx' && op.payload && op.payload.tx && op.payload.tx.id === tempId) {
+      op.payload.tx.id = realId;
+      changed = true;
+    } else if (op.action === 'delete_tx' && op.payload && op.payload.id === tempId) {
+      op.payload.id = realId;
+      changed = true;
+    }
+  }
+  if (changed) saveSyncOutbox(list);
+  saveCache();
+}
+
+async function flushSyncOutbox() {
+  if (syncOutboxRunning) return;
+  const cfg = getConfig();
+  if (!cfg.url || !cfg.token) return;
+
+  syncOutboxRunning = true;
+  renderSyncRetryBanner();
+  let interrupted = false;
+
+  try {
+    while (true) {
+      if (navigator.onLine === false) {
+        interrupted = true;
+        break;
+      }
+      const list = loadSyncOutbox();
+      const op = list.find(o => o.status === 'pending');
+      if (!op) break;
+
+      inFlightSyncOpId = op.opId;
+      try {
+        const res = await callApi(op.action, op.payload, true);
+        if (op.action === 'add_tx' && op.tempId && res && res.id) {
+          remapTempId(op.tempId, res.id);
+        }
+        const remaining = loadSyncOutbox().filter(o => o.opId !== op.opId);
+        saveSyncOutbox(remaining);
+      } catch (err) {
+        if (document.visibilityState === 'hidden' || navigator.onLine === false) {
+          interrupted = true;
+          break;
+        }
+        const updated = loadSyncOutbox().map(o =>
+          o.opId === op.opId
+            ? { ...o, status: 'failed', lastError: err && err.message ? err.message : String(err) }
+            : o
+        );
+        saveSyncOutbox(updated);
+      } finally {
+        inFlightSyncOpId = null;
+      }
+    }
+  } finally {
+    syncOutboxRunning = false;
+    renderSyncRetryBanner();
+    if (!interrupted && getPendingSyncOpsCount() > 0 && navigator.onLine !== false) {
+      flushSyncOutbox();
+    }
+  }
+}
+
+async function retrySyncOutbox() {
+  if (syncOutboxRunning) return;
+  const list = loadSyncOutbox().map(op => ({ ...op, status: 'pending', lastError: '' }));
+  if (list.length === 0) return;
+  saveSyncOutbox(list);
+  toast('未同期データを再送信しています...');
+  await flushSyncOutbox();
+  if (loadSyncOutbox().length === 0) {
+    await syncData(true);
+    showCenterHud('同期しました');
+  }
+}
+
+async function manualSync() {
+  if (loadSyncOutbox().length > 0 && navigator.onLine !== false) {
+    const reset = loadSyncOutbox().map(op => ({ ...op, status: 'pending' }));
+    saveSyncOutbox(reset);
+    await flushSyncOutbox();
+  }
+  await syncData(false);
+}
 
 async function callApi(action, payload = {}, silent = false) {
   const cfg = getConfig();
@@ -430,11 +772,17 @@ async function callApi(action, payload = {}, silent = false) {
 async function syncData(silent = false) {
   try {
     const data = await callApi('get_init', {}, silent);
-    state.transactions = data.transactions || [];
-    state.categories = data.categories || [];
+    const nextTxs = applyOutboxOverlay(data.transactions || []);
+    const nextCats = data.categories || [];
+    const nextSnap = JSON.stringify({ transactions: nextTxs, categories: nextCats });
+    state.transactions = nextTxs;
+    state.categories = nextCats;
     state.syncedOnce = true;
     saveCache();
-    renderAll();
+    if (nextSnap !== lastRenderedSnapshot || !silent) {
+      lastRenderedSnapshot = nextSnap;
+      renderAll();
+    }
     return true;
   } catch (e) {
     if (!silent) toast('同期失敗: ' + e.message);
@@ -456,7 +804,7 @@ function switchTab(tab) {
 function renderHeader() {
   const h = document.getElementById('appHeader');
   if (state.tab === 'input') {
-    h.innerHTML = `<div class="seg-ctrl"><button class="${state.inputType==='支出'?'active':''}" onclick="setInputType('支出')">支出</button><button class="${state.inputType==='収入'?'active':''}" onclick="setInputType('収入')">収入</button></div><button class="icon-btn" onclick="syncData()" title="再読込">↻</button>`;
+    h.innerHTML = `<div class="seg-ctrl"><button class="${state.inputType==='支出'?'active':''}" onclick="setInputType('支出')">支出</button><button class="${state.inputType==='収入'?'active':''}" onclick="setInputType('収入')">収入</button></div><button class="icon-btn" onclick="manualSync()" title="再読込">↻</button>`;
   } else if (state.tab === 'calendar') {
     h.innerHTML = `<div class="month-nav"><button onclick="shiftMonth(-1)">◁</button><span>${state.curYear}年${state.curMonth}月</span><button onclick="shiftMonth(1)">▷</button></div><button class="icon-btn" onclick="toggleSearch()">🔍</button>`;
   } else if (state.tab === 'graph') {
@@ -485,22 +833,27 @@ function populateCatSelect(selectId, type, selectedVal = null) {
   if (selectedVal && list.some(c => c.name === selectedVal)) sel.value = selectedVal;
 }
 
-async function saveManualTx() {
+function saveManualTx() {
   const amount = Number(document.getElementById('inAmount').value);
   const category = document.getElementById('inCategory').value;
   const memo = document.getElementById('inMemo').value.trim();
   const date = document.getElementById('inDate').value;
   if (!amount || amount <= 0) return toast('金額を入力してください');
   if (!date) return toast('日付を選択してください');
-  try {
-    const added = await callApi('add_tx', { tx: { status: '確定', date, type: state.inputType, amount, category, memo, duplicate: false } });
-    state.transactions.push(added);
-    saveCache();
-    document.getElementById('inAmount').value = '';
-    document.getElementById('inMemo').value = '';
-    toast('登録しました');
-    renderCalendar(); renderGraph();
-  } catch (e) { toast('登録エラー: ' + e.message); }
+  const cfg = getConfig();
+  if (!cfg.url || !cfg.token) return toast('設定タブでURLと合言葉を入力してください');
+
+  const tempId = `tmp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const txPayload = { status: '確定', date, type: state.inputType, amount, category, memo, duplicate: false };
+  state.transactions.push({ id: tempId, ...txPayload });
+  saveCache();
+  lastRenderedSnapshot = '';
+  document.getElementById('inAmount').value = '';
+  document.getElementById('inMemo').value = '';
+  renderCalendar();
+  renderGraph();
+  showCenterHud('保存しました');
+  enqueueSyncOp({ action: 'add_tx', tempId, payload: { tx: txPayload } });
 }
 
 const RECEIPT_DB_NAME = 'kakeibo_receipts_db';
@@ -1064,16 +1417,13 @@ function openPendingModal() {
 }
 
 async function rejectSinglePending(id) {
-  try {
-    await callApi('delete_tx', { id });
-    state.transactions = state.transactions.filter(t => t.id !== id);
-    saveCache();
-    await cleanupResolvedReceipts([id]);
-    renderAll();
-    openPendingModal();
-  } catch (e) {
-    toast('却下エラー: ' + e.message);
-  }
+  state.transactions = state.transactions.filter(t => t.id !== id);
+  saveCache();
+  lastRenderedSnapshot = '';
+  await cleanupResolvedReceipts([id]);
+  renderAll();
+  openPendingModal();
+  enqueueSyncOp({ action: 'delete_tx', payload: { id } });
 }
 
 async function submitPendingBatch() {
@@ -1088,13 +1438,18 @@ async function submitPendingBatch() {
     });
   });
   if (items.length === 0) return toast('確定する行にチェックを入れてください');
-  try {
-    await callApi('approve_batch', { items });
-    closeModal('pendingModal');
-    await syncData(true);
-    await cleanupResolvedReceipts(items.map(i => i.id));
-    toast(`${items.length}件を家計簿へ確定しました`);
-  } catch (e) { toast('確定エラー: ' + e.message); }
+
+  items.forEach(item => {
+    const idx = state.transactions.findIndex(t => t.id === item.id);
+    if (idx >= 0) state.transactions[idx] = { ...state.transactions[idx], ...item, status: '確定' };
+  });
+  saveCache();
+  lastRenderedSnapshot = '';
+  closeModal('pendingModal');
+  await cleanupResolvedReceipts(items.map(i => i.id));
+  renderAll();
+  showCenterHud('保存しました');
+  enqueueSyncOp({ action: 'approve_batch', payload: { items } });
 }
 
 function shiftMonth(delta) {
@@ -1118,6 +1473,7 @@ function getMonthConfirmedTx() {
 }
 
 function renderCalendar() {
+  openSwipeRow = null;
   const y = state.curYear, m = state.curMonth, monthTx = getMonthConfirmedTx();
   const dailyExp = {}, dailyInc = {}; let totalExp = 0, totalInc = 0;
   monthTx.forEach(t => {
@@ -1157,9 +1513,118 @@ function renderCalendar() {
   const wdays = ['日','月','火','水','木','金','土'];
   area.innerHTML = dates.map(ds => {
     const dt = new Date(ds + 'T00:00:00'), label = `${dt.getMonth()+1}月${dt.getDate()}日(${wdays[dt.getDay()]})`;
-    const rows = grouped[ds].map(t => `<div class="tx-item" onclick="openEditModal('${t.id}')"><div class="tx-left"><span class="cat-dot" style="background:${getCatColor(t.category)}"></span><span class="tx-title">${esc(t.memo ? `${t.category}（${t.memo}）` : t.category)}</span></div><div class="tx-amt ${t.type==='収入'?'inc':''}">${t.amount.toLocaleString()}円</div></div>`).join('');
-    return `<div class="day-header">${label}</div>${rows}`;
+    let dayExp = 0, dayInc = 0;
+    grouped[ds].forEach(t => { if (t.type === '収入') dayInc += t.amount; else dayExp += t.amount; });
+    const sumParts = [];
+    if (dayInc > 0) sumParts.push(`<span style="color:var(--blue)">+${dayInc.toLocaleString()}円</span>`);
+    if (dayExp > 0) sumParts.push(`<span>-${dayExp.toLocaleString()}円</span>`);
+    const rows = grouped[ds].map(t => `
+      <div class="tx-swipe-wrap" data-id="${esc(t.id)}">
+        <button type="button" class="tx-swipe-del" onclick="confirmDeleteTx('${esc(t.id)}')">削除</button>
+        <div class="tx-item" data-id="${esc(t.id)}">
+          <div class="tx-left">
+            <span class="cat-dot" style="background:${getCatColor(t.category)}"></span>
+            <div class="tx-text">
+              <div class="tx-cat">${esc(t.category)}</div>
+              ${t.memo ? `<div class="tx-memo">${esc(t.memo)}</div>` : ''}
+            </div>
+          </div>
+          <div class="tx-amt ${t.type==='収入'?'inc':''}">${t.type==='収入'?'+':''}${t.amount.toLocaleString()}円</div>
+        </div>
+      </div>`).join('');
+    return `<div class="day-header"><span>${label}</span><span class="day-sum">${sumParts.join(' / ')}</span></div>${rows}`;
   }).join('');
+}
+
+/* ===== iOS風 左スワイプ削除ハンドラ ===== */
+const SWIPE_DEL_W = 78;
+let openSwipeRow = null;
+let swipeJustMoved = false;
+
+function closeOpenSwipeRow() {
+  if (!openSwipeRow) return;
+  openSwipeRow.style.transform = 'translateX(0px)';
+  openSwipeRow.classList.remove('open');
+  openSwipeRow = null;
+}
+
+function initTxSwipeHandlers() {
+  const area = document.getElementById('txListArea');
+  if (!area || area.dataset.swipeBound) return;
+  area.dataset.swipeBound = '1';
+
+  let activeRow = null;
+  let startX = 0, startY = 0, baseX = 0, curX = 0;
+  let axis = '';
+
+  area.addEventListener('touchstart', e => {
+    const row = e.target.closest('.tx-item');
+    if (!row) return;
+    if (openSwipeRow && openSwipeRow !== row) {
+      closeOpenSwipeRow();
+    }
+    activeRow = row;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    baseX = row.classList.contains('open') ? -SWIPE_DEL_W : 0;
+    curX = baseX;
+    axis = '';
+  }, { passive: true });
+
+  area.addEventListener('touchmove', e => {
+    if (!activeRow) return;
+    const dx = e.touches[0].clientX - startX;
+    const dy = e.touches[0].clientY - startY;
+    if (!axis) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    }
+    if (axis !== 'x') return;
+    e.preventDefault();
+    activeRow.classList.add('dragging');
+    curX = Math.max(-SWIPE_DEL_W - 14, Math.min(0, baseX + dx));
+    activeRow.style.transform = `translateX(${curX}px)`;
+  }, { passive: false });
+
+  const finishSwipe = () => {
+    if (!activeRow) return;
+    const row = activeRow;
+    activeRow = null;
+    row.classList.remove('dragging');
+    if (axis !== 'x') return;
+
+    swipeJustMoved = true;
+    setTimeout(() => { swipeJustMoved = false; }, 280);
+
+    if (curX < -SWIPE_DEL_W * 0.45) {
+      row.style.transform = `translateX(-${SWIPE_DEL_W}px)`;
+      row.classList.add('open');
+      openSwipeRow = row;
+    } else {
+      row.style.transform = 'translateX(0px)';
+      row.classList.remove('open');
+      if (openSwipeRow === row) openSwipeRow = null;
+    }
+  };
+
+  area.addEventListener('touchend', finishSwipe, { passive: true });
+  area.addEventListener('touchcancel', finishSwipe, { passive: true });
+
+  area.addEventListener('click', e => {
+    if (e.target.closest('.tx-swipe-del')) return;
+    const row = e.target.closest('.tx-item');
+    if (!row) return;
+    if (swipeJustMoved) return;
+    if (row.classList.contains('open')) {
+      closeOpenSwipeRow();
+      return;
+    }
+    if (openSwipeRow) {
+      closeOpenSwipeRow();
+      return;
+    }
+    openEditModal(row.dataset.id);
+  });
 }
 
 function selectCalDay(ds) { state.selectedDate = (state.selectedDate === ds) ? null : ds; renderCalendar(); }
@@ -1176,27 +1641,59 @@ function openEditModal(id) {
   document.getElementById('editModal').classList.add('open');
 }
 
-async function submitEditTx() {
+function submitEditTx() {
   const tx = {
     id: document.getElementById('edId').value, status: '確定',
     type: document.getElementById('edType').value, amount: Number(document.getElementById('edAmount').value) || 0,
     category: document.getElementById('edCategory').value, memo: document.getElementById('edMemo').value.trim(),
     date: document.getElementById('edDate').value
   };
-  await callApi('update_tx', { tx });
+  if (!tx.amount || tx.amount <= 0) return toast('金額を入力してください');
+  if (!tx.date) return toast('日付を選択してください');
+
   const idx = state.transactions.findIndex(t => t.id === tx.id);
   if (idx >= 0) state.transactions[idx] = tx;
-  saveCache(); closeModal('editModal'); renderAll(); toast('更新しました');
+  saveCache();
+  lastRenderedSnapshot = '';
+  closeModal('editModal');
+  renderAll();
+  showCenterHud('保存しました');
+  enqueueSyncOp({ action: 'update_tx', payload: { tx } });
+}
+
+async function confirmDeleteTx(id) {
+  const tx = state.transactions.find(t => t.id === id);
+  const summary = tx
+    ? `${tx.date} / ${tx.category}${tx.memo ? `（${tx.memo}）` : ''} / ${tx.amount.toLocaleString()}円`
+    : '';
+  const ok = await showIosConfirm({
+    title: '削除してよろしいですか？',
+    message: summary,
+    okText: '削除',
+    danger: true
+  });
+  if (!ok) {
+    closeOpenSwipeRow();
+    return;
+  }
+  await executeDeleteTx(id);
 }
 
 async function submitDeleteTx() {
-  if (!confirm('この明細を削除しますか？')) return;
   const id = document.getElementById('edId').value;
-  await callApi('delete_tx', { id });
+  await confirmDeleteTx(id);
+}
+
+async function executeDeleteTx(id) {
+  closeOpenSwipeRow();
   state.transactions = state.transactions.filter(t => t.id !== id);
   saveCache();
+  lastRenderedSnapshot = '';
+  closeModal('editModal');
   await cleanupResolvedReceipts([id]);
-  closeModal('editModal'); renderAll(); toast('削除しました');
+  renderAll();
+  toast('削除しました');
+  enqueueSyncOp({ action: 'delete_tx', payload: { id } });
 }
 
 function toggleGraphType() { state.graphType = (state.graphType === '支出') ? '収入' : '支出'; renderHeader(); renderGraph(); }
@@ -1270,10 +1767,48 @@ async function addNewCategory() {
 }
 
 async function removeCategory(id) {
-  if (!confirm('このカテゴリーを削除しますか？')) return;
+  const ok = await showIosConfirm({
+    title: '削除してよろしいですか？',
+    message: 'このカテゴリーを削除します。',
+    okText: '削除',
+    danger: true
+  });
+  if (!ok) return;
   await callApi('delete_category', { id });
   state.categories = state.categories.filter(c => c.id !== id);
   saveCache(); renderAll();
+}
+
+let iosConfirmResolver = null;
+function showIosConfirm({ title = '確認', message = '', okText = 'OK', danger = false } = {}) {
+  document.getElementById('iosConfirmTitle').textContent = title;
+  const msgEl = document.getElementById('iosConfirmMsg');
+  msgEl.textContent = message;
+  msgEl.style.display = message ? 'block' : 'none';
+  const okBtn = document.getElementById('iosConfirmOkBtn');
+  okBtn.textContent = okText;
+  okBtn.classList.toggle('danger', Boolean(danger));
+  document.getElementById('iosConfirmModal').classList.add('open');
+  return new Promise(resolve => { iosConfirmResolver = resolve; });
+}
+
+function resolveIosConfirm(val) {
+  document.getElementById('iosConfirmModal').classList.remove('open');
+  if (iosConfirmResolver) {
+    const r = iosConfirmResolver;
+    iosConfirmResolver = null;
+    r(val);
+  }
+}
+
+let centerHudTimer = null;
+function showCenterHud(label = '保存しました') {
+  const hud = document.getElementById('centerHud');
+  const lbl = document.getElementById('centerHudLabel');
+  lbl.textContent = label;
+  hud.classList.add('show');
+  clearTimeout(centerHudTimer);
+  centerHudTimer = setTimeout(() => hud.classList.remove('show'), 1050);
 }
 
 function getCatColor(name) { const f = state.categories.find(c => c.name === name); return f ? f.color : '#9E9E9E'; }
