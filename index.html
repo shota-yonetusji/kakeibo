@@ -128,6 +128,16 @@
     display: flex; align-items: center; justify-content: space-between;
   }
   .day-header .day-sum { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .cal-filter-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 14px; background: var(--primary-light); color: var(--primary);
+    border-bottom: 1px solid #C7D2FE; font-size: 12.5px; font-weight: 700;
+  }
+  .cal-filter-bar button {
+    border: 1px solid #A5B4FC; background: #fff; color: var(--primary);
+    border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+    flex-shrink: 0;
+  }
   .tx-swipe-wrap {
     position: relative; overflow: hidden; background: var(--red);
     border-bottom: 1px solid var(--border);
@@ -561,7 +571,7 @@
 </div>
 
 <script>
-const APP_VERSION = 'v1.3.0';
+const APP_VERSION = 'v1.3.1';
 const APP_UPDATED = '2026-12-25';
 const CACHE_SCHEMA_VERSION = 2;
 const ERROR_LOG_KEY = 'kakeibo_error_log';
@@ -729,9 +739,25 @@ function applySetupHash() {
   }
 }
 
+let lastAutoDate = toDateStr(new Date());
+let lastSyncAt = 0;
+
+function syncTodayDateIfRolledOver() {
+  const today = toDateStr(new Date());
+  if (today === lastAutoDate) return false;
+  const inDateEl = document.getElementById('inDate');
+  if (inDateEl && (!inDateEl.value || inDateEl.value === lastAutoDate)) {
+    inDateEl.value = today;
+  }
+  lastAutoDate = today;
+  if (state.tab === 'calendar') renderCalendar();
+  return true;
+}
+
 window.addEventListener('DOMContentLoaded', async () => {
   applySetupHash();
-  document.getElementById('inDate').value = toDateStr(new Date());
+  lastAutoDate = toDateStr(new Date());
+  document.getElementById('inDate').value = lastAutoDate;
   initTxSwipeHandlers();
   initCalcPadHandlers();
 
@@ -774,11 +800,16 @@ window.addEventListener('DOMContentLoaded', async () => {
 
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState !== 'visible') return;
+  syncTodayDateIfRolledOver();
   const cfg = getConfig();
   if (!cfg.url || !cfg.token) return;
   renderSyncRetryBanner();
   if (!syncOutboxRunning && getPendingSyncOpsCount() > 0 && navigator.onLine !== false) {
     await flushSyncOutbox();
+  }
+  if (!receiptQueue.running && navigator.onLine !== false && (Date.now() - lastSyncAt >= 2 * 60 * 1000)) {
+    const ok = await syncData(true);
+    if (ok) await cleanupResolvedReceipts([]);
   }
   await refreshReceiptIndex();
   if (!receiptQueue.running && state.pendingUploadCount > 0 && navigator.onLine !== false) {
@@ -1043,6 +1074,7 @@ async function syncData(silent = false) {
     state.transactions = nextTxs;
     state.categories = nextCats;
     state.syncedOnce = true;
+    lastSyncAt = Date.now();
     saveCache();
     if (nextSnap !== lastRenderedSnapshot || !silent) {
       lastRenderedSnapshot = nextSnap;
@@ -1086,24 +1118,26 @@ function renderHeader() {
 function renderAll() {
   renderHeader();
   const curCat = document.getElementById('inCategory').value;
-  populateCatSelect('inCategory', state.inputType, curCat);
+  populateCatSelect('inCategory', state.inputType, curCat, false);
   renderPendingBanner();
   renderCalendar();
   renderGraph();
   renderSettingsCats();
 }
 
-function setInputType(t) { state.inputType = t; renderHeader(); populateCatSelect('inCategory', t); }
+function setInputType(t) { state.inputType = t; renderHeader(); populateCatSelect('inCategory', t, null, false); }
 
-function populateCatSelect(selectId, type, selectedVal = null) {
+function populateCatSelect(selectId, type, selectedVal = null, allowFallback = false) {
   const sel = document.getElementById(selectId);
   const list = state.categories.filter(c => c.type === type);
   const options = list.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`);
-  if (selectedVal && !list.some(c => c.name === selectedVal)) {
+  if (allowFallback && selectedVal && !list.some(c => c.name === selectedVal)) {
     options.unshift(`<option value="${esc(selectedVal)}">${esc(selectedVal)}（旧カテゴリー）</option>`);
   }
   sel.innerHTML = options.join('');
-  if (selectedVal) sel.value = selectedVal;
+  if (selectedVal && (allowFallback || list.some(c => c.name === selectedVal))) {
+    sel.value = selectedVal;
+  }
 }
 
 function saveManualTx() {
@@ -1760,9 +1794,15 @@ async function rejectSinglePending(id) {
   state.transactions = state.transactions.filter(t => t.id !== id);
   saveCache();
   lastRenderedSnapshot = '';
+  const cards = document.querySelectorAll('#pendingListBody .pending-card');
+  cards.forEach(c => { if (c.dataset.id === id) c.remove(); });
+  if (document.querySelectorAll('#pendingListBody .pending-card').length === 0) {
+    closeModal('pendingModal');
+  }
   await cleanupResolvedReceipts([id]);
-  renderAll();
-  openPendingModal();
+  renderPendingBanner();
+  renderCalendar();
+  renderGraph();
   enqueueSyncOp({ action: 'delete_tx', payload: { id } });
 }
 
@@ -1855,12 +1895,23 @@ function renderCalendar() {
 
   const grouped = {}; list.forEach(t => { (grouped[t.date] = grouped[t.date] || []).push(t); });
   const area = document.getElementById('txListArea'), dates = Object.keys(grouped);
-  if (dates.length === 0) { area.innerHTML = `<div style="text-align:center;color:var(--sub);padding:32px;font-size:14px;">明細がありません</div>`; return; }
+  let filterBarHtml = '';
+  if (!kw && state.selectedDate) {
+    const selDt = new Date(state.selectedDate + 'T00:00:00');
+    const selLbl = Number.isNaN(selDt.getTime()) ? esc(state.selectedDate) : `${selDt.getMonth()+1}月${selDt.getDate()}日`;
+    filterBarHtml = `<div class="cal-filter-bar"><span>📅 ${selLbl}の明細のみ表示中</span><button type="button" onclick="clearCalDayFilter()">すべて表示</button></div>`;
+  }
+  if (dates.length === 0) {
+    area.innerHTML = `${filterBarHtml}<div style="text-align:center;color:var(--sub);padding:32px;font-size:14px;">明細がありません</div>`;
+    return;
+  }
 
   const wdays = ['日','月','火','水','木','金','土'];
-  area.innerHTML = dates.map(ds => {
+  const curSysYear = new Date().getFullYear();
+  area.innerHTML = filterBarHtml + dates.map(ds => {
     const dt = new Date(ds + 'T00:00:00');
-    const label = Number.isNaN(dt.getTime()) ? esc(ds || '日付不明') : `${dt.getMonth()+1}月${dt.getDate()}日(${wdays[dt.getDay()]})`;
+    const yearPrefix = !Number.isNaN(dt.getTime()) && dt.getFullYear() !== curSysYear ? `${dt.getFullYear()}年` : '';
+    const label = Number.isNaN(dt.getTime()) ? esc(ds || '日付不明') : `${yearPrefix}${dt.getMonth()+1}月${dt.getDate()}日(${wdays[dt.getDay()]})`;
     let dayExp = 0, dayInc = 0;
     grouped[ds].forEach(t => { if (t.type === '収入') dayInc += t.amount; else dayExp += t.amount; });
     const sumParts = [];
@@ -1976,13 +2027,14 @@ function initTxSwipeHandlers() {
 }
 
 function selectCalDay(ds) { state.selectedDate = (state.selectedDate === ds) ? null : ds; renderCalendar(); }
+function clearCalDayFilter() { state.selectedDate = null; renderCalendar(); }
 
 function openEditModal(id) {
   const tx = state.transactions.find(t => t.id === id);
   if (!tx) return;
   document.getElementById('edId').value = tx.id;
   document.getElementById('edType').value = tx.type;
-  populateCatSelect('edCategory', tx.type, tx.category);
+  populateCatSelect('edCategory', tx.type, tx.category, true);
   document.getElementById('edAmount').value = tx.amount;
   document.getElementById('edMemo').value = tx.memo;
   document.getElementById('edDate').value = tx.date;
@@ -2083,6 +2135,20 @@ async function saveConfig() {
   const token = document.getElementById('cfgToken').value.trim();
   if (!url || !token) return toast('URLと合言葉の両方を入力してください');
   if (!/^https:\/\/.+/.test(url)) return toast('GAS URLは https:// から始まる正しいURLを入力してください');
+  const prevUrl = localStorage.getItem('kakeibo_gas_url') || '';
+  if (prevUrl && prevUrl !== url) {
+    const unsynced = loadSyncOutbox().length;
+    if (unsynced > 0) {
+      const ok = await showIosConfirm({
+        title: '接続先URLを変更しますか？',
+        message: `前のURL宛ての未同期データ（${unsynced}件）は別シートへ混ざらないよう破棄されます。`,
+        okText: '変更する',
+        danger: true
+      });
+      if (!ok) return;
+    }
+    saveSyncOutbox([]);
+  }
   localStorage.setItem('kakeibo_gas_url', url);
   localStorage.setItem('kakeibo_token', token);
   localStorage.removeItem('kakeibo_cache');
