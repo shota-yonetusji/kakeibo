@@ -17,7 +17,12 @@
     var m = { lavender:'#6242F5', blue:'#2D52CC', sky:'#0284C7', mint:'#059669', rose:'#E11D48', mono:'#0F172A', navy:'#1E3A8A', olive:'#3F6242' };
     var t = localStorage.getItem('kakeibo_theme') || 'blue';
     if (!m[t]) t = 'blue';
+    var sz = localStorage.getItem('kakeibo_text_size') || 'standard';
+    if (sz !== 'standard' && sz !== 'large' && sz !== 'xlarge') sz = 'standard';
+    var cl = localStorage.getItem('kakeibo_clear_mode') === 'on' ? 'on' : 'off';
     document.documentElement.dataset.theme = t;
+    document.documentElement.dataset.textSize = sz;
+    document.documentElement.dataset.clear = cl;
     document.documentElement.style.backgroundColor = m[t];
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', m[t]);
@@ -36,54 +41,114 @@
     --text: #1F2238;
     --sub: #7A7F9A;
     --border: #EEF0F7;
-    --shadow: 0 10px 28px rgba(45, 82, 204, 0.08);
-    --btn-shadow: 0 8px 20px rgba(45, 82, 204, 0.26);
+    --cal-border: rgba(15, 23, 42, 0.055);
+    --shadow: 0 2px 6px rgba(15, 23, 42, 0.03), 0 12px 30px rgba(45, 82, 204, 0.08);
+    --btn-shadow: 0 6px 18px rgba(45, 82, 204, 0.26);
     --red: #E5485D;
     --blue: #2575EB;
     --warn-bg: #FFF8E1;
     --warn-border: #FFB300;
+    --spring: cubic-bezier(0.32, 0.72, 0, 1);
+
+    /* Dynamic Type（標準） */
+    --fs-micro: 9.5px;
+    --fs-xs: 11.5px;
+    --fs-sm: 12.5px;
+    --fs-md: 14.5px;
+    --fs-lg: 16px;
+    --fs-xl: 28px;
+    --fw-body: 500;
+    --fw-sub: 600;
+    --row-pad-y: 14px;
+    --cal-cell-h: 54px;
+    --cal-day-fs: 12px;
+    --nav-ico: 20px;
+    --btn-pad-y: 14px;
+    --calc-key-h: 52px;
+    --calc-key-fs: 22px;
+    --theme-cols: 2;
+  }
+  html[data-text-size="large"] {
+    --fs-micro: 11px;
+    --fs-xs: 13px;
+    --fs-sm: 14.5px;
+    --fs-md: 16.5px;
+    --fs-lg: 18.5px;
+    --fs-xl: 32px;
+    --row-pad-y: 15.5px;
+    --cal-cell-h: 60px;
+    --cal-day-fs: 14px;
+    --nav-ico: 22px;
+    --btn-pad-y: 15px;
+    --calc-key-h: 56px;
+    --calc-key-fs: 24px;
+    --theme-cols: 2;
+  }
+  html[data-text-size="xlarge"] {
+    --fs-micro: 12px;
+    --fs-xs: 14px;
+    --fs-sm: 16px;
+    --fs-md: 18.5px;
+    --fs-lg: 20.5px;
+    --fs-xl: 35px;
+    --row-pad-y: 17px;
+    --cal-cell-h: 66px;
+    --cal-day-fs: 15.5px;
+    --nav-ico: 23px;
+    --btn-pad-y: 16px;
+    --calc-key-h: 60px;
+    --calc-key-fs: 26px;
+    --theme-cols: 1;
+  }
+  html[data-clear="on"] {
+    --text: #0F1322;
+    --sub: #3F475E;
+    --border: #D6DCEA;
+    --cal-border: rgba(15, 23, 42, 0.13);
+    --fw-body: 700;
+    --fw-sub: 700;
   }
   html[data-theme="lavender"] {
     --primary-1: #8466FF; --primary-2: #6242F5; --primary: #6D4AFF;
     --primary-light: #EFEAFF; --primary-soft-border: #DDD4FF; --bg: #F3F4FC;
-    --shadow: 0 10px 28px rgba(98, 66, 245, 0.08);
-    --btn-shadow: 0 8px 20px rgba(98, 66, 245, 0.28);
+    --shadow: 0 2px 6px rgba(15, 23, 42, 0.03), 0 12px 30px rgba(98, 66, 245, 0.08);
+    --btn-shadow: 0 6px 18px rgba(98, 66, 245, 0.28);
   }
   html[data-theme="sky"] {
     --primary-1: #38BDF8; --primary-2: #0284C7; --primary: #0EA5E9;
     --primary-light: #E8F6FE; --primary-soft-border: #C5E8FC; --bg: #F1F8FC;
-    --shadow: 0 10px 28px rgba(2, 132, 199, 0.08);
-    --btn-shadow: 0 8px 20px rgba(2, 132, 199, 0.26);
+    --shadow: 0 2px 6px rgba(15, 23, 42, 0.03), 0 12px 30px rgba(2, 132, 199, 0.08);
+    --btn-shadow: 0 6px 18px rgba(2, 132, 199, 0.26);
   }
   html[data-theme="mint"] {
     --primary-1: #34D399; --primary-2: #059669; --primary: #10B981;
     --primary-light: #E7F9F1; --primary-soft-border: #C3F0DD; --bg: #F1FAF6;
-    --shadow: 0 10px 28px rgba(5, 150, 105, 0.08);
-    --btn-shadow: 0 8px 20px rgba(5, 150, 105, 0.26);
+    --shadow: 0 2px 6px rgba(15, 23, 42, 0.03), 0 12px 30px rgba(5, 150, 105, 0.08);
+    --btn-shadow: 0 6px 18px rgba(5, 150, 105, 0.26);
   }
   html[data-theme="rose"] {
     --primary-1: #FB7185; --primary-2: #E11D48; --primary: #F43F5E;
     --primary-light: #FFEBF0; --primary-soft-border: #FFD0DC; --bg: #FCF3F6;
-    --shadow: 0 10px 28px rgba(225, 29, 72, 0.08);
-    --btn-shadow: 0 8px 20px rgba(225, 29, 72, 0.25);
+    --shadow: 0 2px 6px rgba(15, 23, 42, 0.03), 0 12px 30px rgba(225, 29, 72, 0.08);
+    --btn-shadow: 0 6px 18px rgba(225, 29, 72, 0.25);
   }
   html[data-theme="mono"] {
     --primary-1: #334155; --primary-2: #0F172A; --primary: #1E293B;
     --primary-light: #ECEFF4; --primary-soft-border: #D9DFE9; --bg: #F4F5F8;
-    --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
-    --btn-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+    --shadow: 0 2px 6px rgba(15, 23, 42, 0.03), 0 12px 30px rgba(15, 23, 42, 0.07);
+    --btn-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
   }
   html[data-theme="navy"] {
     --primary-1: #4768B8; --primary-2: #1E3A8A; --primary: #28469E;
     --primary-light: #EAEFFA; --primary-soft-border: #CFDDF5; --bg: #F2F4FA;
-    --shadow: 0 10px 28px rgba(30, 58, 138, 0.08);
-    --btn-shadow: 0 8px 20px rgba(30, 58, 138, 0.26);
+    --shadow: 0 2px 6px rgba(15, 23, 42, 0.03), 0 12px 30px rgba(30, 58, 138, 0.08);
+    --btn-shadow: 0 6px 18px rgba(30, 58, 138, 0.26);
   }
   html[data-theme="olive"] {
     --primary-1: #6B9467; --primary-2: #3F6242; --primary: #4E7850;
     --primary-light: #EAF3EA; --primary-soft-border: #CFE3CF; --bg: #F3F7F3;
-    --shadow: 0 10px 28px rgba(63, 98, 66, 0.08);
-    --btn-shadow: 0 8px 20px rgba(63, 98, 66, 0.25);
+    --shadow: 0 2px 6px rgba(15, 23, 42, 0.03), 0 12px 30px rgba(63, 98, 66, 0.08);
+    --btn-shadow: 0 6px 18px rgba(63, 98, 66, 0.25);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html {
@@ -107,12 +172,39 @@
     height: calc(56px + env(safe-area-inset-top));
     transition: background-color 0.2s ease;
   }
-  .seg-ctrl { display: flex; background: rgba(255,255,255,0.22); border-radius: 999px; padding: 3px; width: 220px; }
-  .seg-ctrl button { flex: 1; border: none; background: transparent; color: #fff; font-weight: 700; font-size: 14px; padding: 7px 0; border-radius: 999px; cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
-  .seg-ctrl button.active { background: #fff; color: var(--primary); }
-  .month-nav { display: flex; align-items: center; gap: 18px; font-size: 18px; font-weight: 700; }
-  .month-nav button { background: none; border: none; color: #fff; font-size: 20px; padding: 4px 10px; cursor: pointer; }
-  .icon-btn { position: absolute; right: 14px; bottom: 10px; background: rgba(255,255,255,0.2); border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .seg-ctrl {
+    position: relative; display: grid; grid-template-columns: 1fr 1fr;
+    background: rgba(255,255,255,0.22); border-radius: 999px; padding: 3px; width: 224px;
+  }
+  .seg-thumb {
+    position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px);
+    background: #fff; border-radius: 999px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+    transition: transform 0.28s var(--spring); pointer-events: none; z-index: 0;
+  }
+  .seg-ctrl button {
+    position: relative; z-index: 1; border: none; background: transparent;
+    color: rgba(255,255,255,0.92); font-weight: 700; font-size: var(--fs-md);
+    padding: 6px 0; border-radius: 999px; cursor: pointer;
+    transition: color 0.2s ease, transform 0.1s ease;
+  }
+  .seg-ctrl button:active { transform: scale(0.96); }
+  .seg-ctrl button.active { color: var(--primary); }
+  .month-nav { display: flex; align-items: center; gap: 12px; font-size: clamp(16px, var(--fs-lg), 19px); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .month-nav button {
+    background: rgba(255,255,255,0.14); border: none; color: #fff;
+    width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: transform 0.12s var(--spring), background 0.15s ease;
+  }
+  .month-nav button:active { transform: scale(0.88); background: rgba(255,255,255,0.28); }
+  .icon-btn {
+    position: absolute; right: 14px; bottom: 10px; background: rgba(255,255,255,0.2);
+    border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%;
+    font-size: var(--fs-xs); font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.12s var(--spring), background 0.15s ease;
+  }
+  .icon-btn:active { transform: scale(0.9); background: rgba(255,255,255,0.32); }
 
   #installGuide {
     display: none; background: #E3F2FD; color: #0D47A1; padding: 12px 14px;
@@ -145,16 +237,23 @@
   @keyframes aiSpin { to { transform: rotate(360deg); } }
 
   .view { display: none; }
-  .view.active { display: block; }
-  .card { background: var(--card); margin: 12px; border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; }
+  .view.active { display: block; animation: viewIn 0.22s var(--spring); }
+  @keyframes viewIn {
+    from { opacity: 0; transform: translateY(7px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .card {
+    background: var(--card); margin: 12px; border-radius: 22px;
+    border: 1px solid rgba(255,255,255,0.9); box-shadow: var(--shadow); overflow: hidden;
+  }
   .ui-ico { display: inline-block; vertical-align: middle; flex-shrink: 0; }
   .inline-row { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
   .card-heading {
     display: flex; align-items: center; gap: 8px;
-    font-weight: 700; font-size: 14.5px; color: var(--text); line-height: 1.3;
+    font-weight: 700; font-size: var(--fs-md); color: var(--text); line-height: 1.3;
   }
   .card-heading-ico {
-    width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
+    width: 29px; height: 29px; border-radius: 9px; flex-shrink: 0;
     background: var(--primary-light); color: var(--primary);
     display: inline-flex; align-items: center; justify-content: center;
   }
@@ -163,130 +262,164 @@
     background: var(--card); border: 1.5px solid var(--primary-soft-border);
     display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer;
     box-shadow: var(--shadow);
+    transition: transform 0.12s var(--spring), background 0.15s ease;
   }
-  .pending-banner b { color: var(--text); font-size: 13.5px; display: inline-flex; align-items: center; gap: 7px; }
-  .pending-banner span { font-size: 12px; color: var(--primary); font-weight: 700; flex-shrink: 0; }
+  .pending-banner:active { transform: scale(0.98); background: var(--primary-light); }
+  .pending-banner b { color: var(--text); font-size: var(--fs-sm); display: inline-flex; align-items: center; gap: 7px; }
+  .pending-banner span { font-size: var(--fs-xs); color: var(--primary); font-weight: 700; flex-shrink: 0; display: inline-flex; align-items: center; gap: 2px; }
 
-  .amount-box { background: #fff; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .amount-box {
+    background: #fff; padding: 16px 20px; border-bottom: 1px solid var(--border);
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+  }
+  .amount-box.calc-focused {
+    background: color-mix(in srgb, var(--primary-light) 45%, #fff);
+    box-shadow: inset 0 0 0 2px var(--primary-soft-border);
+  }
   .amount-box-main { display: flex; align-items: center; }
-  .amount-box input { width: 100%; border: none; outline: none; font-size: 30px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; background: transparent; }
-  .amount-box span { font-size: 18px; color: var(--sub); font-weight: 700; flex-shrink: 0; }
-  .calc-inline-preview { display: none; font-size: 12.5px; font-weight: 700; color: var(--primary); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .amount-box input { width: 100%; border: none; outline: none; font-size: var(--fs-xl); font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; background: transparent; }
+  .amount-box span { font-size: var(--fs-lg); color: var(--sub); font-weight: 700; flex-shrink: 0; }
+  .calc-inline-preview { display: none; font-size: var(--fs-sm); font-weight: 700; color: var(--primary); margin-top: 3px; font-variant-numeric: tabular-nums; }
   .calc-inline-preview.show { display: block; }
-  .form-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--border); background: #fff; }
-  .form-row label { font-size: 15px; font-weight: 500; color: var(--text); width: 100px; flex-shrink: 0; }
-  .form-row input, .form-row select { flex: 1; border: none; outline: none; font-size: 15px; text-align: right; background: transparent; color: var(--text); font-weight: 500; }
+  .form-row {
+    position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: var(--row-pad-y) 20px; background: #fff;
+    transition: background 0.18s ease;
+  }
+  .form-row::after {
+    content: ""; position: absolute; left: 20px; right: 0; bottom: 0; height: 1px; background: var(--border);
+  }
+  .form-row:last-child::after { display: none; }
+  .form-row.calc-focused { background: color-mix(in srgb, var(--primary-light) 45%, #fff); }
+  .form-row label { font-size: var(--fs-md); font-weight: var(--fw-body); color: var(--text); width: 108px; flex-shrink: 0; }
+  .form-row input, .form-row select { flex: 1; min-width: 0; border: none; outline: none; font-size: var(--fs-md); text-align: right; background: transparent; color: var(--text); font-weight: var(--fw-body); }
   .btn-primary {
     display: block; width: calc(100% - 28px); margin: 16px 14px 10px;
     background: linear-gradient(135deg, var(--primary-1), var(--primary-2));
-    color: #fff; border: none; border-radius: 999px; padding: 14px;
-    font-size: 15.5px; font-weight: 700; cursor: pointer;
+    color: #fff; border: none; border-radius: 999px; padding: var(--btn-pad-y);
+    font-size: var(--fs-md); font-weight: 700; cursor: pointer;
     box-shadow: var(--btn-shadow);
-    transition: transform 0.1s ease, opacity 0.15s ease;
+    transition: transform 0.12s var(--spring), opacity 0.15s ease;
   }
-  .btn-primary:active { transform: scale(0.985); opacity: 0.92; }
+  .btn-primary:active { transform: scale(0.975); opacity: 0.92; }
   .btn-sub {
     display: flex; align-items: center; justify-content: center; gap: 7px;
     width: calc(100% - 28px); margin: 8px 14px;
     background: #fff; color: var(--primary);
-    border: 1.5px solid var(--primary-soft-border); border-radius: 999px; padding: 11px 14px;
-    font-size: 13.5px; font-weight: 700; cursor: pointer;
+    border: 1.5px solid var(--primary-soft-border); border-radius: 999px; padding: calc(var(--btn-pad-y) - 2px) 14px;
+    font-size: var(--fs-sm); font-weight: 700; cursor: pointer;
     box-shadow: var(--shadow);
-    transition: transform 0.1s ease, background 0.15s ease;
+    transition: transform 0.12s var(--spring), background 0.15s ease;
   }
-  .btn-sub:active { transform: scale(0.985); background: var(--primary-light); }
+  .btn-sub:active { transform: scale(0.975); background: var(--primary-light); }
 
   .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); background: #fff; border-bottom: 1px solid var(--border); }
-  .cal-head { text-align: center; font-size: 11.5px; padding: 8px 0; border-bottom: 1px solid var(--border); font-weight: 700; color: var(--sub); }
+  .cal-head { text-align: center; font-size: var(--fs-xs); padding: 8px 0; border-bottom: 1px solid var(--cal-border); font-weight: 700; color: var(--sub); }
   .cal-head.sun { color: var(--red); }
   .cal-head.sat { color: var(--blue); }
-  .cal-cell { min-height: 54px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 4px 3px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; transition: background 0.15s ease; }
+  .cal-cell {
+    min-height: var(--cal-cell-h); border-right: 1px solid var(--cal-border); border-bottom: 1px solid var(--cal-border);
+    padding: 4px 3px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s var(--spring), box-shadow 0.15s ease;
+  }
+  .cal-cell:active { transform: scale(0.95); background: var(--primary-light); }
   .cal-cell.other { color: #C4C9D4; background: #FAFBFD; }
-  .cal-cell.selected { background: var(--primary-light); }
-  .cal-day { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .cal-day.today { background: linear-gradient(135deg, var(--primary-1), var(--primary-2)); color: #fff; border-radius: 7px; padding: 1px 6px; display: inline-block; width: fit-content; }
-  .cal-sum { font-size: 9.5px; text-align: right; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .cal-cell.selected { background: var(--primary-light); box-shadow: inset 0 0 0 2px var(--primary); border-radius: 8px; }
+  .cal-day { font-size: var(--cal-day-fs); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .cal-day.sun { color: #D94458; }
+  .cal-day.sat { color: #2575EB; }
+  .cal-day.today { background: linear-gradient(135deg, var(--primary-1), var(--primary-2)); color: #fff; border-radius: 7px; padding: 1px 6px; display: inline-block; width: fit-content; box-shadow: 0 2px 6px rgba(15,23,42,0.16); }
+  .cal-sum { font-size: var(--fs-micro); text-align: right; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   .cal-sum.exp { color: var(--red); }
   .cal-sum.inc { color: var(--blue); }
 
-  .summary-bar { display: grid; grid-template-columns: repeat(3, 1fr); background: #fff; padding: 12px 10px; text-align: center; }
-  .summary-bar .lbl { font-size: 11px; font-weight: 600; color: var(--sub); }
-  .summary-bar .val { font-size: 16px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .summary-bar { display: grid; grid-template-columns: repeat(3, 1fr); background: #fff; padding: 12px 8px; text-align: center; gap: 4px; }
+  .summary-bar .lbl { font-size: var(--fs-xs); font-weight: var(--fw-sub); color: var(--sub); }
+  .summary-bar .val { font-size: clamp(13px, var(--fs-lg), 18px); font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  html[data-text-size="xlarge"] .summary-bar .val { font-size: 15.5px; }
 
   .day-header {
-    padding: 8px 16px; font-size: 12.5px; color: var(--sub); font-weight: 700;
+    padding: 8px 16px; font-size: var(--fs-sm); color: var(--sub); font-weight: 700;
     background: var(--bg); border-bottom: 1px solid var(--border);
     display: flex; align-items: center; justify-content: space-between;
   }
-  .day-header .day-sum { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .day-header .day-sum { font-size: var(--fs-xs); font-weight: var(--fw-sub); font-variant-numeric: tabular-nums; }
   .cal-filter-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     padding: 9px 14px; background: var(--primary-light); color: var(--primary);
-    border-bottom: 1px solid var(--primary-soft-border); font-size: 12.5px; font-weight: 700;
+    border-bottom: 1px solid var(--primary-soft-border); font-size: var(--fs-sm); font-weight: 700;
   }
   .cal-filter-bar button {
     border: 1px solid var(--primary-soft-border); background: #fff; color: var(--primary);
-    border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
-    flex-shrink: 0;
+    border-radius: 999px; padding: 4px 12px; font-size: var(--fs-xs); font-weight: 700; cursor: pointer;
+    flex-shrink: 0; transition: transform 0.1s var(--spring);
   }
-  .tx-list-card { margin: 0 12px 12px; border-radius: 22px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+  .cal-filter-bar button:active { transform: scale(0.94); }
+  .tx-list-card { margin: 0 12px 12px; border-radius: 22px; background: var(--card); border: 1px solid rgba(255,255,255,0.9); box-shadow: var(--shadow); overflow: hidden; }
   .tx-swipe-wrap {
     position: relative; overflow: hidden; background: var(--red);
     border-bottom: 1px solid var(--border);
   }
+  .tx-swipe-wrap:last-child { border-bottom: none; }
   .tx-swipe-del {
     position: absolute; top: 0; right: 0; bottom: 0; width: 78px;
     border: none; background: var(--red); color: #fff;
-    font-size: 14px; font-weight: 700; cursor: pointer;
+    font-size: var(--fs-sm); font-weight: 700; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
   }
   .tx-item {
     position: relative; z-index: 1;
     display: flex; align-items: center; justify-content: space-between;
-    padding: 12px 16px; background: #fff; cursor: pointer;
+    padding: var(--row-pad-y) 16px; background: #fff; cursor: pointer;
     transform: translateX(0);
-    transition: transform 0.22s cubic-bezier(0.25, 1, 0.5, 1);
+    transition: transform 0.22s var(--spring), background 0.12s ease;
     will-change: transform;
   }
   .tx-item.dragging { transition: none; }
-  .tx-item:active { background: #F8FAFC; }
+  .tx-item:active { background: #F6F8FC; }
   .tx-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
   .cat-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
   .tx-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .tx-cat { font-size: 15px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
-  .tx-memo { font-size: 12px; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
-  .tx-amt { font-size: 16px; font-weight: 700; flex-shrink: 0; margin-left: 12px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .tx-cat { font-size: var(--fs-md); font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
+  .tx-memo { font-size: var(--fs-sm); font-weight: var(--fw-sub); color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
+  .tx-amt { font-size: var(--fs-lg); font-weight: 800; flex-shrink: 0; margin-left: 12px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
   .tx-amt.inc { color: var(--blue); }
 
   .chart-wrap { padding: 20px; text-align: center; background: #fff; }
   .graph-seg {
-    margin: 12px 12px 0; padding: 4px;
-    background: var(--card); border-radius: 999px; box-shadow: var(--shadow);
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    position: relative; margin: 12px 12px 0; padding: 4px;
+    background: var(--card); border-radius: 999px; border: 1px solid rgba(255,255,255,0.9); box-shadow: var(--shadow);
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+  }
+  .graph-seg-thumb {
+    position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3);
+    background: var(--primary-2); border-radius: 999px; box-shadow: 0 3px 10px rgba(15,23,42,0.16);
+    transition: transform 0.28s var(--spring); pointer-events: none; z-index: 0;
   }
   .graph-seg button {
-    border: none; background: transparent; color: var(--sub);
-    border-radius: 999px; padding: 9px 4px; font-size: 13px; font-weight: 700;
-    cursor: pointer; white-space: nowrap; transition: background 0.15s ease, color 0.15s ease;
+    position: relative; z-index: 1; border: none; background: transparent; color: var(--sub);
+    border-radius: 999px; padding: 9px 4px; font-size: var(--fs-sm); font-weight: 700;
+    cursor: pointer; white-space: nowrap; transition: color 0.2s ease, transform 0.1s ease;
   }
-  .graph-seg button.active { background: var(--primary-2); color: #fff; }
+  .graph-seg button:active { transform: scale(0.96); }
+  .graph-seg button.active { color: #fff; }
   .graph-summary-card { padding: 18px 16px 20px; text-align: center; }
-  .graph-total-lbl { font-size: 12px; font-weight: 700; color: var(--sub); }
-  .graph-total-val { font-size: 28px; font-weight: 800; color: var(--text); margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .graph-total-val span { font-size: 14px; font-weight: 700; color: var(--sub); margin-left: 2px; }
+  .graph-total-lbl { font-size: var(--fs-sm); font-weight: var(--fw-sub); color: var(--sub); }
+  .graph-total-val { font-size: var(--fs-xl); font-weight: 800; color: var(--text); margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .graph-total-val span { font-size: var(--fs-sm); font-weight: 700; color: var(--sub); margin-left: 2px; }
   .graph-delta-wrap { margin-top: 6px; min-height: 22px; display: flex; justify-content: center; }
-  .graph-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .graph-badge { display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: var(--fs-xs); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .graph-badge.good { background: #E7F9F1; color: #059669; }
   .graph-badge.warn { background: #FFEBF0; color: #E11D48; }
   .graph-badge.neutral { background: var(--primary-light); color: var(--primary); }
   .graph-donut-box { margin: 12px auto 0; width: 196px; height: 196px; }
   .graph-donut-box svg { width: 100%; height: 100%; display: block; }
 
-  /* 棒グラフ（ベースライン完全固定・横軸1行保証） */
+  /* 棒グラフ（ベースライン完全固定・横軸1行保証・立ち上がりモーション） */
   .trend-card { padding: 16px; }
   .trend-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-  .trend-title { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; }
-  .trend-meta { font-size: 11px; font-weight: 600; color: var(--sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .trend-title { font-size: var(--fs-md); font-weight: 700; color: var(--text); white-space: nowrap; }
+  .trend-meta { font-size: var(--fs-xs); font-weight: var(--fw-sub); color: var(--sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .trend-stage { position: relative; padding-top: 18px; }
   .trend-bars-layer {
     position: relative; height: 112px;
@@ -304,33 +437,41 @@
     cursor: pointer; position: relative; z-index: 1;
   }
   .trend-bar-val {
-    font-size: 10px; font-weight: 700; color: var(--sub);
+    font-size: var(--fs-micro); font-weight: 700; color: var(--sub);
     white-space: nowrap; line-height: 1; margin-bottom: 4px;
     font-variant-numeric: tabular-nums;
   }
   .trend-bar-val.active { color: var(--primary); }
   .trend-bar {
     width: 100%; max-width: 28px; border-radius: 7px 7px 0 0;
-    transition: height 0.2s ease, opacity 0.15s ease;
+    transform-origin: bottom; animation: barGrow 0.36s var(--spring);
+    transition: opacity 0.15s ease;
   }
   .trend-pair {
     width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 2px;
   }
-  .trend-pair .pbar { flex: 1; max-width: 11px; border-radius: 4px 4px 0 0; }
+  .trend-pair .pbar {
+    flex: 1; max-width: 11px; border-radius: 4px 4px 0 0;
+    transform-origin: bottom; animation: barGrow 0.36s var(--spring);
+  }
+  @keyframes barGrow {
+    from { transform: scaleY(0.08); opacity: 0.5; }
+    to   { transform: scaleY(1); opacity: 1; }
+  }
   .trend-xaxis {
     display: flex; align-items: center; gap: 4px; padding-top: 6px;
   }
   .trend-xaxis.compact { gap: 3px; }
   .trend-xlabel {
     flex: 1; min-width: 0; text-align: center;
-    font-size: 10.5px; font-weight: 700; color: var(--sub);
+    font-size: var(--fs-xs); font-weight: 700; color: var(--sub);
     white-space: nowrap; line-height: 1.2; font-variant-numeric: tabular-nums;
     cursor: pointer;
   }
   .trend-xlabel.active { color: var(--primary); }
   .trend-foot {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    margin-top: 8px; font-size: 11.5px; color: var(--sub); flex-wrap: wrap;
+    margin-top: 8px; font-size: var(--fs-xs); color: var(--sub); flex-wrap: wrap;
   }
 
   /* カテゴリー内訳＆収支カード */
@@ -340,50 +481,97 @@
   }
   .graph-cat-row {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 12px 16px; border-bottom: 1px solid var(--border); background: #fff; cursor: pointer;
+    padding: var(--row-pad-y) 16px; border-bottom: 1px solid var(--border); background: #fff; cursor: pointer;
+    transition: background 0.12s ease, transform 0.1s var(--spring);
   }
   .graph-cat-row:last-child { border-bottom: none; }
-  .graph-cat-row:active { background: var(--bg); }
+  .graph-cat-row:active { background: var(--bg); transform: scale(0.99); }
   .graph-cat-left { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
   .graph-cat-top { display: flex; align-items: center; gap: 7px; min-width: 0; }
-  .graph-cat-name { font-size: 13.5px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .graph-cat-pct { font-size: 11.5px; font-weight: 600; color: var(--sub); white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .graph-cat-name { font-size: var(--fs-md); font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .graph-cat-pct { font-size: var(--fs-xs); font-weight: var(--fw-sub); color: var(--sub); white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }
   .graph-cat-track { width: 100%; height: 6px; border-radius: 999px; background: var(--bg); overflow: hidden; }
   .graph-cat-fill { height: 100%; border-radius: 999px; }
   .graph-cat-right { flex-shrink: 0; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .graph-cat-amt { font-size: 14px; font-weight: 800; color: var(--text); }
-  .graph-cat-delta { font-size: 11px; font-weight: 700; margin-top: 1px; }
+  .graph-cat-amt { font-size: var(--fs-md); font-weight: 800; color: var(--text); }
+  .graph-cat-delta { font-size: var(--fs-xs); font-weight: 700; margin-top: 1px; display: inline-flex; align-items: center; gap: 2px; }
   .bal-kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
   .bal-kpi-box { background: var(--bg); border-radius: 14px; padding: 11px 12px; text-align: left; min-width: 0; }
-  .bal-kpi-lbl { font-size: 11px; font-weight: 600; color: var(--sub); }
-  .bal-kpi-val { font-size: clamp(14px, 4.1vw, 17px); font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bal-kpi-lbl { font-size: var(--fs-xs); font-weight: var(--fw-sub); color: var(--sub); }
+  .bal-kpi-val { font-size: clamp(14px, 4.1vw, 18px); font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bal-rate-pill { padding: 6px 12px; border-radius: 14px; text-align: center; flex-shrink: 0; }
   .bal-bar-track { width: 100%; height: 9px; border-radius: 999px; background: #E7F9F1; overflow: hidden; margin-top: 6px; }
-  .bal-bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+  .bal-bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s var(--spring); }
   .legend-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); background: #fff; font-variant-numeric: tabular-nums; }
 
   nav.bottom-nav {
     position: fixed; left: 14px; right: 14px; bottom: calc(12px + env(safe-area-inset-bottom));
-    background: rgba(255,255,255,0.90);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
-    border: 1px solid rgba(255,255,255,0.85);
-    border-radius: 999px; box-shadow: var(--shadow);
+    background: rgba(255,255,255,0.92);
+    -webkit-backdrop-filter: saturate(190%) blur(22px);
+    backdrop-filter: saturate(190%) blur(22px);
+    border: 1px solid rgba(255,255,255,0.92);
+    border-radius: 999px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08), 0 12px 30px rgba(15, 23, 42, 0.06);
     display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px; z-index: 30;
   }
-  nav.bottom-nav button { border: none; background: transparent; padding: 7px 0; border-radius: 999px; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--sub); font-size: 11px; font-weight: 700; cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
-  nav.bottom-nav button.active { background: var(--primary-light); color: var(--primary); }
-  nav.bottom-nav button .ico { display: flex; align-items: center; justify-content: center; }
+  .nav-pill-bg {
+    position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 4);
+    background: var(--primary-light); border-radius: 999px;
+    transition: transform 0.3s var(--spring), background 0.2s ease;
+    pointer-events: none; z-index: 0;
+  }
+  nav.bottom-nav button {
+    position: relative; z-index: 1; border: none; background: transparent;
+    padding: 7px 0; border-radius: 999px; display: flex; flex-direction: column;
+    align-items: center; gap: 3px; color: var(--sub); font-size: var(--fs-xs);
+    font-weight: 700; cursor: pointer; white-space: nowrap;
+    transition: color 0.2s ease, transform 0.12s var(--spring);
+  }
+  nav.bottom-nav button:active { transform: scale(0.93); }
+  nav.bottom-nav button.active { color: var(--primary); }
+  nav.bottom-nav button .ico { display: flex; align-items: center; justify-content: center; transition: transform 0.26s var(--spring); }
+  nav.bottom-nav button.active .ico { transform: scale(1.08); }
+  nav.bottom-nav button .ico svg { width: var(--nav-ico); height: var(--nav-ico); }
+
+  /* 文字サイズ＆くっきり表示コントロール */
+  .size-seg {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
+  }
+  .size-seg button {
+    border: 1.5px solid var(--border); background: #fff; color: var(--text);
+    border-radius: 14px; padding: 10px 4px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s var(--spring);
+  }
+  .size-seg button:active { transform: scale(0.96); }
+  .size-seg button.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+  .clear-toggle-row {
+    margin-top: 10px; padding: 12px 13px; border-radius: 14px; background: var(--bg);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .clear-toggle-row:active { filter: brightness(0.97); }
+  .ios-switch {
+    width: 48px; height: 28px; border-radius: 999px; background: #CBD5E1;
+    position: relative; flex-shrink: 0; transition: background 0.22s var(--spring);
+  }
+  .ios-switch::after {
+    content: ""; position: absolute; top: 3px; left: 3px;
+    width: 22px; height: 22px; border-radius: 50%; background: #fff;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2); transition: transform 0.24s var(--spring);
+  }
+  .ios-switch.on { background: var(--primary-2); }
+  .ios-switch.on::after { transform: translateX(20px); }
 
   /* テーマカラー選択グリッド */
-  .theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .theme-grid { display: grid; grid-template-columns: repeat(var(--theme-cols), minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
   .theme-opt {
     min-width: 0;
-    display: flex; align-items: center; gap: 6px;
-    padding: 9px 8px; border-radius: 14px;
+    display: flex; align-items: center; gap: 7px;
+    padding: 10px 10px; border-radius: 14px;
     border: 1.5px solid var(--border); background: #fff;
-    color: var(--text); font-size: 11.5px; font-weight: 700;
-    cursor: pointer; text-align: left; transition: border-color 0.15s ease, background 0.15s ease, transform 0.08s ease;
+    color: var(--text); font-size: var(--fs-xs); font-weight: 700;
+    cursor: pointer; text-align: left; transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s var(--spring);
   }
   .theme-opt:active { transform: scale(0.97); }
   .theme-opt.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
@@ -429,25 +617,61 @@
   .cat-manage-row:last-child { border-bottom: none; }
   .cat-manage-main {
     display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; cursor: pointer;
-    font-size: 14px; font-weight: 500; color: var(--text);
+    font-size: var(--fs-md); font-weight: var(--fw-body); color: var(--text);
   }
   .cat-manage-main span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cat-manage-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .cat-act-btn {
     border: 1px solid var(--primary-soft-border); background: var(--primary-light); color: var(--primary);
-    border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    border-radius: 999px; padding: 5px 11px; font-size: var(--fs-xs); font-weight: 700; cursor: pointer; white-space: nowrap;
+    transition: transform 0.1s var(--spring);
   }
-  .cat-act-btn.danger { border-color: transparent; background: transparent; color: var(--red); padding: 4px 6px; font-weight: 600; }
+  .cat-act-btn:active { transform: scale(0.93); }
+  .cat-act-btn.danger { border-color: transparent; background: transparent; color: var(--red); padding: 5px 6px; font-weight: 600; }
   .cat-type-pill {
     display: inline-block; padding: 3px 10px; border-radius: 999px;
-    background: var(--primary-light); color: var(--primary); font-size: 12.5px; font-weight: 700;
+    background: var(--primary-light); color: var(--primary); font-size: var(--fs-xs); font-weight: 700;
   }
 
-  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 50; align-items: flex-end; justify-content: center; }
+  /* iOS風ボトムシート（背景ぼかし＋下からバネ感あるスライドイン） */
+  .modal-bg {
+    display: flex; position: fixed; inset: 0; z-index: 50;
+    background: rgba(15, 20, 30, 0.42);
+    -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+    align-items: flex-end; justify-content: center;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 0.24s ease, visibility 0.24s ease;
+  }
+  .modal-bg.open { opacity: 1; visibility: visible; pointer-events: auto; }
   #catColorModal { z-index: 60; }
-  .modal-bg.open { display: flex; }
-  .modal-sheet { background: var(--bg); width: 100%; max-width: 540px; max-height: 88vh; border-radius: 20px 20px 0 0; overflow-y: auto; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
-  .modal-head { background: #fff; padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 5; font-weight: 700; }
+  .modal-sheet {
+    background: var(--bg); width: 100%; max-width: 540px; max-height: 88vh;
+    border-radius: 24px 24px 0 0; overflow-y: auto;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translateY(100%);
+    transition: transform 0.34s var(--spring);
+    will-change: transform;
+  }
+  .modal-bg.open .modal-sheet { transform: translateY(0); }
+  .sheet-grabber {
+    width: 38px; height: 4px; border-radius: 999px;
+    background: rgba(15, 23, 42, 0.16); margin: 9px auto 2px;
+  }
+  .modal-head {
+    background: #fff; padding: 4px 16px 13px; border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 5;
+  }
+  .modal-head-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    font-size: var(--fs-md); font-weight: 800; color: var(--text); margin-top: 6px;
+  }
+  .modal-close-btn {
+    width: 30px; height: 30px; border-radius: 50%; border: none;
+    background: var(--bg); color: var(--sub); flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: transform 0.1s var(--spring), background 0.15s ease;
+  }
+  .modal-close-btn:active { transform: scale(0.9); background: var(--border); }
   .pending-card { background: #fff; margin: 10px 12px; padding: 12px; border-radius: 12px; border: 1.5px solid var(--border); }
   .pending-card.dup { border-color: var(--warn-border); background: #FFFDF5; }
   .pending-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
@@ -466,11 +690,13 @@
   .p-amt-wrap span { font-size: 13px; color: var(--sub); font-weight: 700; flex-shrink: 0; }
 
   .receipt-modal {
-    display: none; position: fixed; inset: 0; background: rgba(15, 20, 30, 0.94);
+    display: flex; position: fixed; inset: 0; background: rgba(15, 20, 30, 0.94);
     z-index: 70; flex-direction: column;
     padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 0.22s ease, visibility 0.22s ease;
   }
-  .receipt-modal.open { display: flex; }
+  .receipt-modal.open { opacity: 1; visibility: visible; pointer-events: auto; }
   .receipt-modal-head {
     display: flex; align-items: center; justify-content: space-between; gap: 6px;
     padding: 12px 12px; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.14);
@@ -609,7 +835,7 @@
   .calc-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    grid-template-rows: repeat(4, 52px);
+    grid-template-rows: repeat(4, var(--calc-key-h));
     gap: 8px;
     max-width: 520px;
     margin: 0 auto;
@@ -617,21 +843,24 @@
   .calc-key {
     border: none; border-radius: 15px;
     background: #FFFFFF; color: var(--text);
-    font-size: 22px; font-weight: 600; font-family: inherit;
+    font-size: var(--calc-key-fs); font-weight: 600; font-family: inherit;
     display: flex; align-items: center; justify-content: center;
     cursor: pointer; user-select: none; -webkit-user-select: none;
     touch-action: manipulation;
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
-    transition: transform 0.06s ease, filter 0.08s ease;
+    transition: transform 0.08s var(--spring), filter 0.08s ease;
   }
-  .calc-key:active { transform: scale(0.95); filter: brightness(0.94); }
-  .calc-key.op { background: var(--primary-light); color: var(--primary); font-size: 22px; font-weight: 700; box-shadow: none; }
-  .calc-key.eq { background: linear-gradient(135deg, var(--primary-1), var(--primary-2)); color: #fff; font-size: 23px; font-weight: 700; box-shadow: var(--btn-shadow); }
+  .calc-key:active { transform: scale(0.93); filter: brightness(0.93); }
+  .calc-key.op { background: var(--primary-light); color: var(--primary); font-size: var(--calc-key-fs); font-weight: 700; box-shadow: none; }
+  .calc-key.eq { background: linear-gradient(135deg, var(--primary-1), var(--primary-2)); color: #fff; font-size: calc(var(--calc-key-fs) + 1px); font-weight: 700; box-shadow: var(--btn-shadow); }
   .calc-key.ac {
     grid-column: 5; grid-row: 2 / span 3;
-    background: var(--primary-light); color: var(--primary); font-size: 16px; font-weight: 700; box-shadow: none;
+    background: var(--primary-light); color: var(--primary); font-size: var(--fs-md); font-weight: 700; box-shadow: none;
   }
   .calc-key.dot { font-size: 24px; font-weight: 700; color: var(--sub); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
 </style>
 </head>
 <body>
@@ -672,14 +901,14 @@
   <input type="file" id="aiFileInput" accept="image/*" multiple style="display:none" onchange="handleImageUpload(this)">
   <button class="btn-sub" onclick="document.getElementById('aiFileInput').click()">
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-    <span>レシート・明細をAI読み取り（複数可）</span>
+    <span>レシートを読み取る</span>
   </button>
 </section>
 
 <!-- 2. カレンダータブ -->
 <section id="view-calendar" class="view">
   <div id="searchBar" style="display:none; padding:10px 12px 0;">
-    <input type="text" id="searchInput" placeholder="メモ・カテゴリーで検索..." oninput="renderCalendar()" style="width:100%; padding:10px 14px; border:1.5px solid var(--primary-soft-border); border-radius:999px; font-size:14px; background:#fff; outline:none;">
+    <input type="text" id="searchInput" placeholder="メモ・カテゴリーを検索" oninput="renderCalendar()" style="width:100%; padding:10px 14px; border:1.5px solid var(--primary-soft-border); border-radius:999px; font-size:var(--fs-sm); background:#fff; outline:none;">
   </div>
   <div class="card">
     <div id="calendarGrid" class="cal-grid"></div>
@@ -695,6 +924,7 @@
 <!-- 3. グラフタブ -->
 <section id="view-graph" class="view">
   <div class="graph-seg">
+    <div id="graphSegThumb" class="graph-seg-thumb"></div>
     <button type="button" id="gModeExp" class="active" onclick="setGraphMode('支出')">支出</button>
     <button type="button" id="gModeInc" onclick="setGraphMode('収入')">収入</button>
     <button type="button" id="gModeBal" onclick="setGraphMode('収支')">収支</button>
@@ -702,16 +932,16 @@
   <div id="graphBody"></div>
 </section>
 
-<!-- 4. 設定タブ -->
+<!-- 4. 設定タブ（案B順：カテゴリー → 文字サイズ・見やすさ → テーマカラー → スプレッドシート連携 → アプリ情報・更新） -->
 <section id="view-settings" class="view">
-  <div class="card" style="padding:14px;">
+  <div class="card" style="padding:15px;">
     <div class="card-heading" style="margin-bottom:10px;">
       <span class="card-heading-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg></span>
-      <span>カテゴリー追加・管理</span>
+      <span>カテゴリー</span>
     </div>
     <div style="display:flex; gap:8px; margin-bottom:10px; align-items:center;">
-      <select id="newCatType" style="padding:8px; border:1px solid var(--border); border-radius:10px; height:40px;"><option value="支出">支出</option><option value="収入">収入</option></select>
-      <input type="text" id="newCatName" placeholder="カテゴリー名" style="flex:1; min-width:0; padding:8px 10px; border:1px solid var(--border); border-radius:10px; height:40px;">
+      <select id="newCatType" style="padding:8px; border:1px solid var(--border); border-radius:10px; height:42px; font-size:var(--fs-sm);"><option value="支出">支出</option><option value="収入">収入</option></select>
+      <input type="text" id="newCatName" placeholder="カテゴリー名" style="flex:1; min-width:0; padding:8px 10px; border:1px solid var(--border); border-radius:10px; height:42px; font-size:var(--fs-sm);">
       <button type="button" id="catColorBtn" class="cat-color-btn" style="background:#3F51B5;" onclick="openCatColorModal('new')" title="色を選択" aria-label="カテゴリーの色を選択"></button>
       <input type="hidden" id="newCatColor" value="#3F51B5">
     </div>
@@ -719,98 +949,137 @@
     <div id="catManageList" style="margin-top:14px;"></div>
   </div>
 
-  <div class="card" style="padding:16px;">
-    <div class="card-heading" style="margin-bottom:6px;">
-      <span class="card-heading-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".75" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r=".75" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r=".75" fill="currentColor"></circle><circle cx="6.5" cy="12.5" r=".75" fill="currentColor"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.12-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.56-2.5 5.56-5.55C21.97 6.01 17.46 2 12 2z"></path></svg></span>
-      <span>テーマカラー設定（端末ごとに保存）</span>
+  <div class="card" style="padding:15px;">
+    <div class="card-heading">
+      <span class="card-heading-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg></span>
+      <span>文字サイズ・見やすさ</span>
     </div>
-    <div style="font-size:12px; color:var(--sub);">お好みのカラーを選ぶと即座に着せ替えできます。</div>
+    <div id="textSizeSeg" class="size-seg">
+      <button type="button" data-size="standard" class="active" onclick="applyTextSize('standard', true)">
+        <span style="font-size:13px; font-weight:800;">あ</span>
+        <span style="font-size:11.5px; font-weight:700;">標準</span>
+      </button>
+      <button type="button" data-size="large" onclick="applyTextSize('large', true)">
+        <span style="font-size:16px; font-weight:800;">あ</span>
+        <span style="font-size:11.5px; font-weight:700;">大きめ</span>
+      </button>
+      <button type="button" data-size="xlarge" onclick="applyTextSize('xlarge', true)">
+        <span style="font-size:19px; font-weight:800;">あ</span>
+        <span style="font-size:11.5px; font-weight:700;">特大</span>
+      </button>
+    </div>
+    <div class="clear-toggle-row" role="switch" aria-checked="false" id="clearToggleRow" onclick="toggleClearMode()">
+      <div>
+        <div style="font-size:var(--fs-sm); font-weight:700; color:var(--text);">くっきり表示</div>
+        <div style="font-size:var(--fs-xs); color:var(--sub); font-weight:var(--fw-sub); margin-top:1px;">文字を太く・濃くする</div>
+      </div>
+      <div id="clearToggleSwitch" class="ios-switch"></div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:15px;">
+    <div class="card-heading">
+      <span class="card-heading-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".75" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r=".75" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r=".75" fill="currentColor"></circle><circle cx="6.5" cy="12.5" r=".75" fill="currentColor"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.12-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.56-2.5 5.56-5.55C21.97 6.01 17.46 2 12 2z"></path></svg></span>
+      <span>テーマカラー</span>
+    </div>
     <div id="themePickerGrid" class="theme-grid"></div>
   </div>
 
-  <div class="card" style="padding:14px;">
+  <div class="card" style="padding:15px;">
     <div class="card-heading" style="margin-bottom:10px;">
       <span class="card-heading-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg></span>
-      <span>マイ家計簿DB 連携設定（端末内保存）</span>
+      <span>スプレッドシート連携</span>
     </div>
-    <div style="font-size:12px; color:var(--sub); margin-bottom:4px;">自分のスプレッドシートのGAS URL</div>
-    <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:8px; margin-bottom:10px; font-size:13px;">
-    <div style="font-size:12px; color:var(--sub); margin-bottom:4px;">自分の合言葉（MY_TOKEN）</div>
-    <input type="password" id="cfgToken" placeholder="自分で決めた合言葉" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:8px; margin-bottom:12px; font-size:13px;">
-    <button class="btn-primary" style="width:100%; margin:0 0 8px;" onclick="saveConfig()">設定を保存して同期</button>
+    <div style="font-size:var(--fs-xs); color:var(--sub); font-weight:var(--fw-sub); margin-bottom:4px;">連携URL</div>
+    <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:10px; margin-bottom:10px; font-size:var(--fs-sm);">
+    <div style="font-size:var(--fs-xs); color:var(--sub); font-weight:var(--fw-sub); margin-bottom:4px;">合言葉</div>
+    <input type="password" id="cfgToken" placeholder="自分で決めた合言葉" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:10px; margin-bottom:12px; font-size:var(--fs-sm);">
+    <button class="btn-primary" style="width:100%; margin:0 0 8px;" onclick="saveConfig()">保存して同期</button>
     <button class="btn-sub" style="width:100%; margin:0;" onclick="copySelfSetupLink()">
       <svg class="ui-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
-      <span>スマホ引き継ぎ用リンクをコピー</span>
+      <span>引き継ぎリンクをコピー</span>
     </button>
-    <div style="font-size:11px; color:var(--sub); margin-top:6px;">※PCでURLを入れたあと、このリンクを自分のLINEメモ等へ送ってiPhoneのSafariで開くと入力不要で設定できます。</div>
   </div>
 
-  <div class="card" style="padding:16px;">
+  <div class="card" style="padding:15px;">
     <div class="card-heading" style="margin-bottom:8px;">
       <span class="card-heading-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg></span>
-      <span>メンテナンス・サポート</span>
+      <span>アプリ情報・更新</span>
     </div>
-    <div id="maintStatusText" style="font-size:12px; color:var(--sub); line-height:1.6; margin-bottom:10px;"></div>
+    <div id="maintStatusText" style="font-size:var(--fs-xs); color:var(--sub); font-weight:var(--fw-sub); line-height:1.6; margin-bottom:10px;"></div>
     <button class="btn-sub" style="width:100%; margin:0 0 8px;" onclick="reloadLatestApp()">
       <svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
-      <span>最新版を読み込む</span>
+      <span>アプリを最新にする</span>
     </button>
     <button class="btn-sub" style="width:100%; margin:0 0 8px;" onclick="resetCacheAndSync()">
       <svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
-      <span>キャッシュをクリアして再同期</span>
+      <span>データを再読み込み</span>
     </button>
     <button id="discardFailedBtn" class="btn-sub" style="width:100%; margin:0 0 8px; color:var(--red); border-color:var(--red); display:none;" onclick="discardFailedItems()">
       <svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
-      <span>失敗した未送信データを破棄</span>
+      <span>未送信エラーを削除</span>
     </button>
     <button class="btn-sub" style="width:100%; margin:0;" onclick="copyDiagnosticReport()">
       <svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
-      <span>不具合報告用ログをコピー</span>
+      <span>不具合ログをコピー</span>
     </button>
-    <div style="font-size:11px; color:var(--sub); margin-top:6px;">※ログにはURL・合言葉・金額・メモ等の個人情報は一切含まれません。</div>
+    <div style="font-size:var(--fs-xs); color:var(--sub); margin-top:6px;">※個人情報は含まれません</div>
   </div>
 </section>
 
-<!-- 下部ナビ -->
+<!-- 下部ナビ（スライドピル付き） -->
 <nav class="bottom-nav">
+  <div id="navPillBg" class="nav-pill-bg"></div>
   <button class="active" data-tab="input" onclick="switchTab('input')">
-    <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg></span>入力
+    <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg></span>入力
   </button>
   <button data-tab="calendar" onclick="switchTab('calendar')">
-    <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span>カレンダー
+    <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span>カレンダー
   </button>
   <button data-tab="graph" onclick="switchTab('graph')">
-    <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg></span>グラフ
+    <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg></span>グラフ
   </button>
   <button data-tab="settings" onclick="switchTab('settings')">
-    <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span>設定
+    <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span>設定
   </button>
 </nav>
 
 <!-- 明細編集モーダル -->
 <div id="editModal" class="modal-bg" onclick="if(event.target===this)closeModal('editModal')">
   <div class="modal-sheet">
-    <div class="modal-head"><span>明細の編集</span><button onclick="closeModal('editModal')" style="border:none;background:none;font-size:18px;">✕</button></div>
+    <div class="modal-head">
+      <div class="sheet-grabber"></div>
+      <div class="modal-head-row">
+        <span>明細の編集</span>
+        <button type="button" class="modal-close-btn" aria-label="閉じる" onclick="closeModal('editModal')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+    </div>
     <input type="hidden" id="edId">
     <div class="card">
       <div class="form-row"><label>収支</label><select id="edType" onchange="populateCatSelect('edCategory', this.value)"><option value="支出">支出</option><option value="収入">収入</option></select></div>
       <div class="form-row"><label>金額</label><input type="text" id="edAmount" inputmode="none" autocomplete="off" placeholder="金額" onclick="openCalcPad(this)" onfocus="openCalcPad(this)"></div>
       <div class="form-row"><label>カテゴリー</label><select id="edCategory"></select></div>
       <div class="form-row"><label>メモ</label><input type="text" id="edMemo"></div>
-      <div class="form-row" style="border:none;"><label>日付</label><input type="date" id="edDate"></div>
+      <div class="form-row"><label>日付</label><input type="date" id="edDate"></div>
     </div>
     <button class="btn-primary" onclick="submitEditTx()">更新する</button>
-    <button class="btn-sub" style="color:var(--red); border-color:var(--red);" onclick="submitDeleteTx()">この収支を削除</button>
+    <button class="btn-sub" style="color:var(--red); border-color:var(--red);" onclick="submitDeleteTx()">削除する</button>
   </div>
 </div>
 
 <!-- AI未確認トレイモーダル -->
 <div id="pendingModal" class="modal-bg" onclick="if(event.target===this)closeModal('pendingModal')">
   <div class="modal-sheet">
-    <div class="modal-head"><span>AI自動読み取り 確認トレイ</span><button onclick="closeModal('pendingModal')" style="border:none;background:none;font-size:18px;">✕</button></div>
-    <div style="padding:8px 14px; font-size:12px; color:var(--sub);">チェックが入っている行を「確定」として家計簿へ登録します。不要・重複行はチェックを外すかゴミ箱を押してください。</div>
+    <div class="modal-head">
+      <div class="sheet-grabber"></div>
+      <div class="modal-head-row">
+        <span>読み取り結果の確認</span>
+        <button type="button" class="modal-close-btn" aria-label="閉じる" onclick="closeModal('pendingModal')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+    </div>
+    <div style="padding:10px 16px 2px; font-size:var(--fs-xs); color:var(--sub); font-weight:var(--fw-sub);">内容を確認して確定してください</div>
     <div id="pendingListBody"></div>
-    <button class="btn-primary" onclick="submitPendingBatch()">チェックした明細をまとめて確定</button>
+    <button class="btn-primary" onclick="submitPendingBatch()">まとめて確定</button>
   </div>
 </div>
 
@@ -845,11 +1114,14 @@
 <div id="graphCatModal" class="modal-bg" onclick="if(event.target===this)closeModal('graphCatModal')">
   <div class="modal-sheet">
     <div class="modal-head">
-      <span style="display:flex; align-items:center; gap:8px; min-width:0;">
-        <span id="graphCatDot" class="cat-dot"></span>
-        <span id="graphCatTitle" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">カテゴリー詳細</span>
-      </span>
-      <button onclick="closeModal('graphCatModal')" style="border:none;background:none;font-size:18px;cursor:pointer;">✕</button>
+      <div class="sheet-grabber"></div>
+      <div class="modal-head-row">
+        <span style="display:flex; align-items:center; gap:8px; min-width:0;">
+          <span id="graphCatDot" class="cat-dot"></span>
+          <span id="graphCatTitle" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">カテゴリー詳細</span>
+        </span>
+        <button type="button" class="modal-close-btn" aria-label="閉じる" onclick="closeModal('graphCatModal')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
     </div>
     <div id="graphCatBody"></div>
   </div>
@@ -858,22 +1130,25 @@
 <!-- カテゴリー編集モーダル -->
 <div id="catEditModal" class="modal-bg" onclick="if(event.target===this)closeModal('catEditModal')">
   <div class="modal-sheet">
-    <div class="modal-head"><span>カテゴリーの編集</span><button onclick="closeModal('catEditModal')" style="border:none;background:none;font-size:18px;cursor:pointer;">✕</button></div>
+    <div class="modal-head">
+      <div class="sheet-grabber"></div>
+      <div class="modal-head-row">
+        <span>カテゴリーの編集</span>
+        <button type="button" class="modal-close-btn" aria-label="閉じる" onclick="closeModal('catEditModal')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+    </div>
     <input type="hidden" id="edCatId">
     <input type="hidden" id="edCatType">
     <input type="hidden" id="edCatColor">
     <div class="card">
       <div class="form-row"><label>種別</label><span id="edCatTypeBadge" class="cat-type-pill">支出</span></div>
       <div class="form-row"><label>カテゴリー名</label><input type="text" id="edCatName" placeholder="カテゴリー名"></div>
-      <div class="form-row" style="border:none;">
-        <label>表示カラー</label>
-        <div style="display:flex; align-items:center; gap:10px;">
-          <span style="font-size:12px; color:var(--sub);">タップして変更</span>
-          <button type="button" id="edCatColorBtn" class="cat-color-btn" style="background:#3F51B5;" onclick="openCatColorModal('edit')" title="色を選択" aria-label="カテゴリーの色を変更"></button>
-        </div>
+      <div class="form-row">
+        <label>色</label>
+        <button type="button" id="edCatColorBtn" class="cat-color-btn" style="background:#3F51B5;" onclick="openCatColorModal('edit')" title="色を選択" aria-label="カテゴリーの色を変更"></button>
       </div>
     </div>
-    <div style="padding:0 18px 4px; font-size:11.5px; color:var(--sub); line-height:1.5;">※名前を変更すると、このカテゴリーを使っている過去の明細も自動で新しい名前に切り替わります。</div>
+    <div style="padding:0 18px 4px; font-size:var(--fs-xs); color:var(--sub); line-height:1.5;">※名前変更は過去明細にも反映されます</div>
     <button class="btn-primary" onclick="submitEditCategory()">変更を保存</button>
   </div>
 </div>
@@ -881,9 +1156,15 @@
 <!-- カテゴリー色選択モーダル -->
 <div id="catColorModal" class="modal-bg" onclick="if(event.target===this)closeModal('catColorModal')">
   <div class="modal-sheet">
-    <div class="modal-head"><span>色選択</span><button onclick="closeModal('catColorModal')" style="border:none;background:none;font-size:18px;cursor:pointer;">✕</button></div>
+    <div class="modal-head">
+      <div class="sheet-grabber"></div>
+      <div class="modal-head-row">
+        <span>色選択</span>
+        <button type="button" class="modal-close-btn" aria-label="閉じる" onclick="closeModal('catColorModal')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+    </div>
     <div id="catColorGrid" class="cat-color-grid"></div>
-    <div class="cat-color-hint">薄い✓は他カテゴリーで使用中の色・虹色タイルから自由な色も選べます</div>
+    <div class="cat-color-hint">薄い✓は使用中 ／ 虹色から自由に選択</div>
   </div>
 </div>
 
@@ -938,8 +1219,8 @@
 </div>
 
 <script>
-const APP_VERSION = 'v1.7.0';
-const APP_UPDATED = '2026-12-25';
+const APP_VERSION = 'v1.8.0';
+const APP_UPDATED = '2026-12-26';
 const CACHE_SCHEMA_VERSION = 2;
 const ERROR_LOG_KEY = 'kakeibo_error_log';
 
@@ -947,6 +1228,8 @@ const UI_ICON_PATHS = {
   alert: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>',
   bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path>',
   calendar: '<rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line>',
+  chevronLeft: '<polyline points="15 18 9 12 15 6"></polyline>',
+  chevronRight: '<polyline points="9 18 15 12 9 6"></polyline>',
   cloud: '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>',
   receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"></path><line x1="8" y1="8" x2="16" y2="8"></line><line x1="8" y1="12" x2="16" y2="12"></line><line x1="8" y1="16" x2="12" y2="16"></line>',
   sparkles: '<path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path>',
@@ -958,7 +1241,54 @@ const UI_ICON_PATHS = {
 function uiIcon(name, size = 15, extraStyle = '') {
   const path = UI_ICON_PATHS[name] || '';
   const st = extraStyle ? ` style="${extraStyle}"` : '';
-  return `<svg class="ui-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"${st}>${path}</svg>`;
+  return `<svg class="ui-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"${st}>${path}</svg>`;
+}
+const TEXT_SIZE_STORAGE_KEY = 'kakeibo_text_size';
+const CLEAR_MODE_STORAGE_KEY = 'kakeibo_clear_mode';
+const TEXT_SIZE_LABELS = { standard: '標準', large: '大きめ', xlarge: '特大' };
+
+function getSavedTextSize() {
+  const saved = localStorage.getItem(TEXT_SIZE_STORAGE_KEY) || 'standard';
+  return TEXT_SIZE_LABELS[saved] ? saved : 'standard';
+}
+
+function getSavedClearMode() {
+  return localStorage.getItem(CLEAR_MODE_STORAGE_KEY) === 'on';
+}
+
+function renderReadabilityControls() {
+  const curSize = getSavedTextSize();
+  const clearOn = getSavedClearMode();
+  document.querySelectorAll('#textSizeSeg button[data-size]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.size === curSize);
+  });
+  const sw = document.getElementById('clearToggleSwitch');
+  const row = document.getElementById('clearToggleRow');
+  if (sw) sw.classList.toggle('on', clearOn);
+  if (row) row.setAttribute('aria-checked', clearOn ? 'true' : 'false');
+}
+
+function applyTextSize(size, notify = false) {
+  const next = TEXT_SIZE_LABELS[size] ? size : 'standard';
+  try { localStorage.setItem(TEXT_SIZE_STORAGE_KEY, next); } catch (_) {}
+  if (document.documentElement) document.documentElement.dataset.textSize = next;
+  renderReadabilityControls();
+  renderCalendar();
+  if (notify) showCenterHud(`文字サイズ：${TEXT_SIZE_LABELS[next]}`);
+  return next;
+}
+
+function applyClearMode(on, notify = false) {
+  const val = Boolean(on);
+  try { localStorage.setItem(CLEAR_MODE_STORAGE_KEY, val ? 'on' : 'off'); } catch (_) {}
+  if (document.documentElement) document.documentElement.dataset.clear = val ? 'on' : 'off';
+  renderReadabilityControls();
+  if (notify) showCenterHud(val ? 'くっきり表示 ON' : 'くっきり表示 OFF');
+  return val;
+}
+
+function toggleClearMode() {
+  return applyClearMode(!getSavedClearMode(), true);
 }
 const THEME_STORAGE_KEY = 'kakeibo_theme';
 const APP_THEMES = [
@@ -1205,6 +1535,8 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   // 0.1秒でキャッシュから即描画
   applyTheme(getSavedTheme(), false);
+  applyTextSize(getSavedTextSize(), false);
+  applyClearMode(getSavedClearMode(), false);
   renderAll();
   renderSyncRetryBanner();
   renderMaintenanceStatus();
@@ -1252,6 +1584,7 @@ let swRegistered = false;
 function registerOfflineServiceWorker() {
   if (!navigator || !('serviceWorker' in navigator)) return;
   if (!location || !/^https?:$/.test(location.protocol)) return;
+  if (location.pathname && location.pathname.endsWith('/beta.html')) return;
   navigator.serviceWorker.register('./sw.js')
     .then(reg => {
       swRegistered = true;
@@ -1325,7 +1658,7 @@ function renderSyncRetryBanner() {
     return;
   }
   const hasFailed = list.some(op => op.status === 'failed');
-  el.innerHTML = `<span class="inline-row">${uiIcon(hasFailed ? 'alert' : 'cloud', 15)}<span>未同期のデータが ${unsynced} 件あります</span></span><span style="flex-shrink:0;">タップで再同期 ▷</span>`;
+  el.innerHTML = `<span class="inline-row">${uiIcon(hasFailed ? 'alert' : 'cloud', 15)}<span>未同期のデータが ${unsynced} 件</span></span><span class="inline-row" style="flex-shrink:0; gap:2px;"><span>再同期</span>${uiIcon('chevronRight', 14)}</span>`;
   el.classList.add('show');
 }
 
@@ -1560,11 +1893,15 @@ function switchTab(tab) {
   document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
   document.getElementById('view-' + tab).classList.add('active');
   document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  const pill = document.getElementById('navPillBg');
+  const idx = ['input', 'calendar', 'graph', 'settings'].indexOf(tab);
+  if (pill && idx >= 0) pill.style.transform = `translateX(${idx * 100}%)`;
   renderHeader();
   if (tab === 'calendar') renderCalendar();
   if (tab === 'graph') renderGraph();
   if (tab === 'settings') {
     renderSettingsCats();
+    renderReadabilityControls();
     renderMaintenanceStatus();
     renderThemePicker();
   }
@@ -1572,16 +1909,27 @@ function switchTab(tab) {
 
 function renderHeader() {
   const h = document.getElementById('appHeader');
+  if (!h) return;
   if (state.tab === 'input') {
-    h.innerHTML = `<div class="seg-ctrl"><button class="${state.inputType==='支出'?'active':''}" onclick="setInputType('支出')">支出</button><button class="${state.inputType==='収入'?'active':''}" onclick="setInputType('収入')">収入</button></div><button class="icon-btn" onclick="manualSync()" title="再読込" aria-label="再読込"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg></button>`;
+    const existingSeg = h.querySelector && h.querySelector('#inputSegCtrl');
+    if (existingSeg) {
+      const thumb = existingSeg.querySelector('#inputSegThumb');
+      if (thumb) thumb.style.transform = `translateX(${state.inputType === '収入' ? '100%' : '0%'})`;
+      existingSeg.querySelectorAll('button[data-itype]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.itype === state.inputType);
+      });
+      return;
+    }
+    const thumbX = state.inputType === '収入' ? '100%' : '0%';
+    h.innerHTML = `<div id="inputSegCtrl" class="seg-ctrl"><span id="inputSegThumb" class="seg-thumb" style="transform:translateX(${thumbX});"></span><button type="button" data-itype="支出" class="${state.inputType==='支出'?'active':''}" onclick="setInputType('支出')">支出</button><button type="button" data-itype="収入" class="${state.inputType==='収入'?'active':''}" onclick="setInputType('収入')">収入</button></div><button class="icon-btn" onclick="manualSync()" title="再読込" aria-label="再読込"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg></button>`;
   } else if (state.tab === 'calendar') {
-    h.innerHTML = `<div class="month-nav"><button onclick="shiftMonth(-1)">◁</button><span>${state.curYear}年${state.curMonth}月</span><button onclick="shiftMonth(1)">▷</button></div><button class="icon-btn" onclick="toggleSearch()" title="検索" aria-label="検索"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>`;
+    h.innerHTML = `<div class="month-nav"><button type="button" aria-label="前の月" onclick="shiftMonth(-1)">${uiIcon('chevronLeft', 18)}</button><span>${state.curYear}年${state.curMonth}月</span><button type="button" aria-label="次の月" onclick="shiftMonth(1)">${uiIcon('chevronRight', 18)}</button></div><button class="icon-btn" onclick="toggleSearch()" title="検索" aria-label="検索"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>`;
   } else if (state.tab === 'graph') {
     const title = state.graphPeriod === 'year' ? `${state.curYear}年` : `${state.curYear}年${state.curMonth}月`;
     const toggleLbl = state.graphPeriod === 'year' ? '月間へ' : '年間へ';
-    h.innerHTML = `<div class="month-nav" style="gap:12px;"><button onclick="shiftGraphNav(-1)">◁</button><span>${title}</span><button onclick="shiftGraphNav(1)">▷</button></div><button class="icon-btn" onclick="toggleGraphPeriod()" style="width:auto;padding:0 12px;border-radius:999px;font-size:12.5px;">${toggleLbl}</button>`;
+    h.innerHTML = `<div class="month-nav" style="gap:10px;"><button type="button" aria-label="前へ" onclick="shiftGraphNav(-1)">${uiIcon('chevronLeft', 18)}</button><span>${title}</span><button type="button" aria-label="次へ" onclick="shiftGraphNav(1)">${uiIcon('chevronRight', 18)}</button></div><button class="icon-btn" onclick="toggleGraphPeriod()" style="width:auto;padding:0 12px;border-radius:999px;font-size:var(--fs-xs);">${toggleLbl}</button>`;
   } else {
-    h.innerHTML = `<div style="font-size:17px;font-weight:700;">設定</div>`;
+    h.innerHTML = `<div style="font-size:var(--fs-lg);font-weight:800;">設定</div>`;
   }
 }
 
@@ -1818,9 +2166,9 @@ function renderAiRetryBanner() {
   }
   const isFailed = state.failedUploadCount > 0;
   const label = isFailed
-    ? `未送信のレシートが ${unsent} 件あります`
-    : `送信待ちのレシートが ${unsent} 件あります`;
-  el.innerHTML = `<span class="inline-row">${uiIcon(isFailed ? 'alert' : 'uploadCloud', 15)}<span>${label}</span></span><span style="flex-shrink:0;">タップで再送 ▷</span>`;
+    ? `未送信のレシートが ${unsent} 件`
+    : `送信待ちのレシートが ${unsent} 件`;
+  el.innerHTML = `<span class="inline-row">${uiIcon(isFailed ? 'alert' : 'uploadCloud', 15)}<span>${label}</span></span><span class="inline-row" style="flex-shrink:0; gap:2px;"><span>再送</span>${uiIcon('chevronRight', 14)}</span>`;
   el.classList.add('show');
 }
 
@@ -2109,7 +2457,7 @@ function renderPendingBanner() {
   const pending = state.transactions.filter(t => t.status === '未確認');
   const area = document.getElementById('pendingBannerArea');
   if (pending.length === 0) { area.innerHTML = ''; return; }
-  area.innerHTML = `<div class="pending-banner" onclick="openPendingModal()"><b>${uiIcon('bell', 16, 'color:var(--primary);')}<span>AI未確認の明細が ${pending.length} 件あります</span></b><span>確認して確定 ▷</span></div>`;
+  area.innerHTML = `<div class="pending-banner" onclick="openPendingModal()"><b>${uiIcon('bell', 16, 'color:var(--primary);')}<span>未確認の明細が ${pending.length} 件</span></b><span>確認${uiIcon('chevronRight', 14)}</span></div>`;
 }
 
 function buildCatOptions(type, selected) {
@@ -2233,7 +2581,7 @@ function openPendingModal() {
             ${isDup
               ? `<span class="inline-row" style="color:#E65100; gap:4px;">${uiIcon('alert', 14)}<span>重複疑い</span></span>${dupDetail ? `<span class="dup-detail">${esc(dupDetail)}</span>` : ''}`
               : '確定対象'}
-            ${learned.corrected ? `<span class="learned-badge">${uiIcon('sparkles', 12)}<span>履歴から自動補正</span></span>` : ''}
+            ${learned.corrected ? `<span class="learned-badge">${uiIcon('sparkles', 12)}<span>自動設定</span></span>` : ''}
           </label>
         </div>
         <button onclick="rejectSinglePending('${esc(t.id)}')" class="inline-row" style="border:none;background:none;color:var(--red);font-size:13px;font-weight:600;flex-shrink:0;padding:2px 0;gap:3px;cursor:pointer;">${uiIcon('trash', 14)}<span>却下</span></button>
@@ -2349,12 +2697,18 @@ function renderCalendar() {
   const prevLast = new Date(y, m - 1, 0).getDate(), todayStr = toDateStr(new Date());
   let html = ['日','月','火','水','木','金','土'].map((d, i) => `<div class="cal-head ${i===0?'sun':i===6?'sat':''}">${d}</div>`).join('');
   for (let i = firstDay - 1; i >= 0; i--) html += `<div class="cal-cell other"><div class="cal-day">${prevLast - i}</div></div>`;
+  const isXLarge = getSavedTextSize() === 'xlarge';
+  const fmtCal = v => {
+    if (isXLarge) return formatCompactYen(v);
+    return v >= 1000000 ? formatCompactYen(v) : v.toLocaleString();
+  };
   for (let d = 1; d <= daysInMonth; d++) {
     const ds = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const fmtCal = v => v >= 1000000 ? formatCompactYen(v) : v.toLocaleString();
+    const dow = (firstDay + d - 1) % 7;
+    const dayCls = ds === todayStr ? 'today' : (dow === 0 ? 'sun' : (dow === 6 ? 'sat' : ''));
     const incHtml = dailyInc[ds] ? `<div class="cal-sum inc">${fmtCal(dailyInc[ds])}</div>` : '';
     const expHtml = dailyExp[ds] ? `<div class="cal-sum exp">${fmtCal(dailyExp[ds])}</div>` : '';
-    html += `<div class="cal-cell ${state.selectedDate===ds?'selected':''}" onclick="selectCalDay('${ds}')"><div class="cal-day ${ds===todayStr?'today':''}">${d}</div><div>${incHtml}${expHtml}</div></div>`;
+    html += `<div class="cal-cell ${state.selectedDate===ds?'selected':''}" onclick="selectCalDay('${ds}')"><div class="cal-day ${dayCls}">${d}</div><div>${incHtml}${expHtml}</div></div>`;
   }
   const remain = (7 - ((firstDay + daysInMonth) % 7)) % 7;
   for (let i = 1; i <= remain; i++) html += `<div class="cal-cell other"><div class="cal-day">${i}</div></div>`;
@@ -2371,7 +2725,7 @@ function renderCalendar() {
   if (!kw && state.selectedDate) {
     const selDt = new Date(state.selectedDate + 'T00:00:00');
     const selLbl = Number.isNaN(selDt.getTime()) ? esc(state.selectedDate) : `${selDt.getMonth()+1}月${selDt.getDate()}日`;
-    filterBarHtml = `<div class="cal-filter-bar"><span class="inline-row">${uiIcon('calendar', 14)}<span>${selLbl}の明細のみ表示中</span></span><button type="button" onclick="clearCalDayFilter()">すべて表示</button></div>`;
+    filterBarHtml = `<div class="cal-filter-bar"><span class="inline-row">${uiIcon('calendar', 14)}<span>${selLbl}のみ表示</span></span><button type="button" onclick="clearCalDayFilter()">解除</button></div>`;
   }
   if (dates.length === 0) {
     area.innerHTML = `${filterBarHtml}<div style="text-align:center;color:var(--sub);padding:32px;font-size:14px;">明細がありません</div>`;
@@ -2698,18 +3052,22 @@ function buildSingleTrendChart(items, activeKey, avgVal, barColor) {
       <div class="trend-xaxis ${compact ? 'compact' : ''}">${xAxisHtml}</div>
     </div>
     <div class="trend-foot">
-      <span>点線：平均 <b style="color:var(--text);">${Math.round(avgVal).toLocaleString()}円</b>${compact && peakVal > 0 ? ` ／ 最大 ${formatCompactYen(peakVal)}` : ''}</span>
-      <span>${compact ? '単位：月・' : ''}棒タップでその月へ</span>
+      <span>平均 <b style="color:var(--text);">${Math.round(avgVal).toLocaleString()}円</b>${compact && peakVal > 0 ? ` ／ 最大 ${formatCompactYen(peakVal)}` : ''}</span>
+      <span>月をタップで移動</span>
     </div>`;
 }
 
 function renderGraph() {
   const body = document.getElementById('graphBody');
   if (!body) return;
-  [['gModeExp', '支出'], ['gModeInc', '収入'], ['gModeBal', '収支']].forEach(([id, mode]) => {
+  const modes = [['gModeExp', '支出'], ['gModeInc', '収入'], ['gModeBal', '収支']];
+  modes.forEach(([id, mode]) => {
     const btn = document.getElementById(id);
     if (btn) btn.classList.toggle('active', state.graphType === mode);
   });
+  const thumb = document.getElementById('graphSegThumb');
+  const mIdx = ['支出', '収入', '収支'].indexOf(state.graphType);
+  if (thumb && mIdx >= 0) thumb.style.transform = `translateX(${mIdx * 100}%)`;
 
   if (state.graphType === '収支') {
     renderGraphBalanceView(body);
@@ -2774,14 +3132,13 @@ function renderGraphTypeView(body, type) {
     <div class="card trend-card">
       <div class="trend-head">
         <span class="trend-title">${isYear ? `${state.curYear}年 月別${type}推移` : `直近6ヶ月の${type}推移`}</span>
-        <span class="trend-meta">${type}トレンド</span>
       </div>
       ${buildSingleTrendChart(trendItems, activeKey, avgVal, barColor)}
     </div>`;
 
   const catRows = entries.map(([cat, val]) => {
     const pct = total > 0 ? ((val / total) * 100).toFixed(1) : '0.0';
-    let subRight = `<div class="graph-cat-delta" style="color:var(--sub);">詳細 ▷</div>`;
+    let subRight = `<div class="graph-cat-delta" style="color:var(--sub);">詳細${uiIcon('chevronRight', 13)}</div>`;
     if (!isYear && prevTotal > 0) {
       const diff = val - (prevCatMap[cat] || 0);
       if (diff !== 0) {
@@ -2811,7 +3168,7 @@ function renderGraphTypeView(body, type) {
     <div class="card">
       <div class="graph-sec-head">
         <span class="trend-title">カテゴリー内訳</span>
-        <span style="font-size:11.5px; font-weight:700; color:var(--primary); white-space:nowrap;">タップで明細＆推移</span>
+        <span style="font-size:var(--fs-xs); font-weight:700; color:var(--primary); white-space:nowrap;">タップで詳細</span>
       </div>
       ${catRows || '<div style="text-align:center;color:var(--sub);padding:26px;font-size:13.5px;">データがありません</div>'}
     </div>`;
@@ -2906,8 +3263,8 @@ function renderGraphBalanceView(body) {
         <div class="trend-xaxis ${compact ? 'compact' : ''}">${pairXHtml}</div>
       </div>
       <div class="trend-foot">
-        <span>${compact ? '単位：月' : '直近6ヶ月'}</span>
-        <span>棒タップでその月へ</span>
+        <span>${compact ? '年間推移' : '直近6ヶ月'}</span>
+        <span>月をタップで移動</span>
       </div>
     </div>`;
 
@@ -2915,17 +3272,17 @@ function renderGraphBalanceView(body) {
     const d = p.inc - p.exp;
     return `
       <div class="graph-cat-row" style="padding:11px 16px;" onclick="jumpGraphToMonth(${p.y}, ${p.m})">
-        <span style="font-size:13px; font-weight:700; color:var(--text); white-space:nowrap; font-variant-numeric:tabular-nums;">${p.y}年${p.m}月</span>
+        <span style="font-size:var(--fs-sm); font-weight:700; color:var(--text); white-space:nowrap; font-variant-numeric:tabular-nums;">${p.y}年${p.m}月</span>
         <div class="graph-cat-right">
-          <span style="font-size:13.5px; font-weight:800; color:${d >= 0 ? '#059669' : '#E11D48'};">${d >= 0 ? '+' : ''}${d.toLocaleString()}円</span>
-          <span style="font-size:11px; color:var(--sub); margin-left:6px;">(支 ${p.exp.toLocaleString()})</span>
+          <span style="font-size:var(--fs-md); font-weight:800; color:${d >= 0 ? '#059669' : '#E11D48'};">${d >= 0 ? '+' : ''}${d.toLocaleString()}円</span>
+          <span style="font-size:var(--fs-xs); color:var(--sub); margin-left:6px;">(支 ${p.exp.toLocaleString()})</span>
         </div>
       </div>`;
   }).join('');
 
   const card3 = `
     <div class="card">
-      <div class="graph-sec-head"><span class="trend-title">月別 収支一覧</span><span class="trend-meta">タップで月間表示</span></div>
+      <div class="graph-sec-head"><span class="trend-title">月別 収支一覧</span></div>
       ${listRows}
     </div>`;
 
@@ -2973,7 +3330,7 @@ function openGraphCatDetail(catName) {
         <span style="font-size:12px; font-weight:700; color:var(--sub);">合計（${curList.length}件）</span>
         <span style="font-size:20px; font-weight:800; color:var(--text); font-variant-numeric:tabular-nums;">${total.toLocaleString()}円</span>
       </div>
-      <div class="trend-title" style="margin-bottom:4px;">このカテゴリーの月別推移</div>
+      <div class="trend-title" style="margin-bottom:4px;">月別の推移</div>
       ${buildSingleTrendChart(miniItems, activeKey, avgVal, color)}
     </div>
     <div class="card">
@@ -3218,19 +3575,20 @@ function renderMaintenanceStatus() {
   if (!statusEl) return;
   const syncList = loadSyncOutbox();
   const failedSync = syncList.filter(op => op.status === 'failed').length;
+  const unsentReceipts = state.pendingUploadCount + state.failedUploadCount;
   const errCount = loadErrorLogs().length;
+  const alerts = [];
+  if (syncList.length > 0) alerts.push(`未同期 ${syncList.length}件`);
+  if (unsentReceipts > 0) alerts.push(`未送信レシート ${unsentReceipts}件`);
+  if (errCount > 0) alerts.push(`エラー記録 ${errCount}件`);
   statusEl.innerHTML =
-    `<div>バージョン：<b>${APP_VERSION}</b>（${APP_UPDATED}）／ ${navigator.onLine === false ? 'オフライン' : 'オンライン'}${swRegistered ? '・オフライン起動対応済' : ''}</div>` +
-    `<div style="display:flex; flex-wrap:wrap; gap:2px 10px; margin-top:2px;">` +
-      `<span style="white-space:nowrap;">未同期：${syncList.length}件</span>` +
-      `<span style="white-space:nowrap;">未送信レシート：${state.pendingUploadCount + state.failedUploadCount}件</span>` +
-      `<span style="white-space:nowrap;">記録エラー：${errCount}件</span>` +
-    `</div>`;
+    `<div>バージョン <b>${APP_VERSION}</b>${navigator.onLine === false ? '（オフライン）' : ''}</div>` +
+    (alerts.length > 0 ? `<div style="margin-top:3px; color:#B26A00;">${alerts.join(' ／ ')}</div>` : '');
   if (discardBtn) {
     const totalFailed = failedSync + state.failedUploadCount;
     discardBtn.style.display = totalFailed > 0 ? 'flex' : 'none';
     if (totalFailed > 0) {
-      discardBtn.innerHTML = `${uiIcon('trash', 15)}<span>失敗した未送信データを破棄（${totalFailed}件）</span>`;
+      discardBtn.innerHTML = `${uiIcon('trash', 15)}<span>未送信エラーを削除（${totalFailed}件）</span>`;
     }
   }
 }
@@ -3490,7 +3848,10 @@ function initCalcPadHandlers() {
 
 function openCalcPad(inputEl) {
   if (!inputEl) return;
+  document.querySelectorAll('.calc-focused').forEach(el => el.classList.remove('calc-focused'));
   activeCalcInput = inputEl;
+  const hostBox = inputEl.closest && (inputEl.closest('.amount-box') || inputEl.closest('.form-row'));
+  if (hostBox) hostBox.classList.add('calc-focused');
   const wrap = document.getElementById('calcPadWrap');
   wrap.classList.add('open');
   wrap.setAttribute('aria-hidden', 'false');
@@ -3512,6 +3873,7 @@ function closeCalcPad(evaluateFirst = true) {
       activeCalcInput.value = result > 0 ? String(result) : '';
     }
   }
+  document.querySelectorAll('.calc-focused').forEach(el => el.classList.remove('calc-focused'));
   const wrap = document.getElementById('calcPadWrap');
   if (wrap) {
     wrap.classList.remove('open');
