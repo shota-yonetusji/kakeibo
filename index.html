@@ -33,6 +33,7 @@
   :root {
     --primary-1: #557CFF;
     --primary-2: #2D52CC;
+    --primary-3: #1D3BA3;
     --primary: #355CE0;
     --primary-light: #EBF0FF;
     --primary-soft-border: #D2DFFF;
@@ -43,12 +44,13 @@
     --border: #EEF0F7;
     --cal-border: rgba(15, 23, 42, 0.055);
     --shadow: 0 2px 6px rgba(15, 23, 42, 0.03), 0 12px 30px rgba(45, 82, 204, 0.08);
-    --btn-shadow: 0 6px 18px rgba(45, 82, 204, 0.26);
+    --btn-shadow: 0 5px 0 var(--primary-3), 0 10px 22px rgba(45, 82, 204, 0.22);
     --red: #E5485D;
     --blue: #2575EB;
     --warn-bg: #FFF8E1;
     --warn-border: #FFB300;
     --spring: cubic-bezier(0.32, 0.72, 0, 1);
+    --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
 
     /* Dynamic Type（標準） */
     --fs-micro: 9.5px;
@@ -109,46 +111,46 @@
     --fw-sub: 700;
   }
   html[data-theme="lavender"] {
-    --primary-1: #8466FF; --primary-2: #6242F5; --primary: #6D4AFF;
+    --primary-1: #8466FF; --primary-2: #6242F5; --primary-3: #4829CC; --primary: #6D4AFF;
     --primary-light: #EFEAFF; --primary-soft-border: #DDD4FF; --bg: #F3F4FC;
     --shadow: 0 2px 6px rgba(15, 23, 42, 0.03), 0 12px 30px rgba(98, 66, 245, 0.08);
-    --btn-shadow: 0 6px 18px rgba(98, 66, 245, 0.28);
+    --btn-shadow: 0 5px 0 var(--primary-3), 0 10px 22px rgba(98, 66, 245, 0.24);
   }
   html[data-theme="sky"] {
-    --primary-1: #38BDF8; --primary-2: #0284C7; --primary: #0EA5E9;
+    --primary-1: #38BDF8; --primary-2: #0284C7; --primary-3: #0369A1; --primary: #0EA5E9;
     --primary-light: #E8F6FE; --primary-soft-border: #C5E8FC; --bg: #F1F8FC;
     --shadow: 0 2px 6px rgba(15, 23, 42, 0.03), 0 12px 30px rgba(2, 132, 199, 0.08);
-    --btn-shadow: 0 6px 18px rgba(2, 132, 199, 0.26);
+    --btn-shadow: 0 5px 0 var(--primary-3), 0 10px 22px rgba(2, 132, 199, 0.22);
   }
   html[data-theme="mint"] {
-    --primary-1: #34D399; --primary-2: #059669; --primary: #10B981;
+    --primary-1: #34D399; --primary-2: #059669; --primary-3: #047857; --primary: #10B981;
     --primary-light: #E7F9F1; --primary-soft-border: #C3F0DD; --bg: #F1FAF6;
     --shadow: 0 2px 6px rgba(15, 23, 42, 0.03), 0 12px 30px rgba(5, 150, 105, 0.08);
-    --btn-shadow: 0 6px 18px rgba(5, 150, 105, 0.26);
+    --btn-shadow: 0 5px 0 var(--primary-3), 0 10px 22px rgba(5, 150, 105, 0.22);
   }
   html[data-theme="rose"] {
-    --primary-1: #FB7185; --primary-2: #E11D48; --primary: #F43F5E;
+    --primary-1: #FB7185; --primary-2: #E11D48; --primary-3: #BE123C; --primary: #F43F5E;
     --primary-light: #FFEBF0; --primary-soft-border: #FFD0DC; --bg: #FCF3F6;
     --shadow: 0 2px 6px rgba(15, 23, 42, 0.03), 0 12px 30px rgba(225, 29, 72, 0.08);
-    --btn-shadow: 0 6px 18px rgba(225, 29, 72, 0.25);
+    --btn-shadow: 0 5px 0 var(--primary-3), 0 10px 22px rgba(225, 29, 72, 0.22);
   }
   html[data-theme="mono"] {
-    --primary-1: #334155; --primary-2: #0F172A; --primary: #1E293B;
+    --primary-1: #334155; --primary-2: #0F172A; --primary-3: #020617; --primary: #1E293B;
     --primary-light: #ECEFF4; --primary-soft-border: #D9DFE9; --bg: #F4F5F8;
     --shadow: 0 2px 6px rgba(15, 23, 42, 0.03), 0 12px 30px rgba(15, 23, 42, 0.07);
-    --btn-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+    --btn-shadow: 0 5px 0 var(--primary-3), 0 10px 22px rgba(15, 23, 42, 0.18);
   }
   html[data-theme="navy"] {
-    --primary-1: #4768B8; --primary-2: #1E3A8A; --primary: #28469E;
+    --primary-1: #4768B8; --primary-2: #1E3A8A; --primary-3: #142866; --primary: #28469E;
     --primary-light: #EAEFFA; --primary-soft-border: #CFDDF5; --bg: #F2F4FA;
     --shadow: 0 2px 6px rgba(15, 23, 42, 0.03), 0 12px 30px rgba(30, 58, 138, 0.08);
-    --btn-shadow: 0 6px 18px rgba(30, 58, 138, 0.26);
+    --btn-shadow: 0 5px 0 var(--primary-3), 0 10px 22px rgba(30, 58, 138, 0.22);
   }
   html[data-theme="olive"] {
-    --primary-1: #6B9467; --primary-2: #3F6242; --primary: #4E7850;
+    --primary-1: #6B9467; --primary-2: #3F6242; --primary-3: #2B452E; --primary: #4E7850;
     --primary-light: #EAF3EA; --primary-soft-border: #CFE3CF; --bg: #F3F7F3;
     --shadow: 0 2px 6px rgba(15, 23, 42, 0.03), 0 12px 30px rgba(63, 98, 66, 0.08);
-    --btn-shadow: 0 6px 18px rgba(63, 98, 66, 0.25);
+    --btn-shadow: 0 5px 0 var(--primary-3), 0 10px 22px rgba(63, 98, 66, 0.22);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html {
@@ -179,7 +181,7 @@
   .seg-thumb {
     position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px);
     background: #fff; border-radius: 999px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
-    transition: transform 0.28s var(--spring); pointer-events: none; z-index: 0;
+    transition: transform 0.34s var(--bounce); pointer-events: none; z-index: 0;
   }
   .seg-ctrl button {
     position: relative; z-index: 1; border: none; background: transparent;
@@ -264,8 +266,16 @@
     box-shadow: var(--shadow);
     transition: transform 0.12s var(--spring), background 0.15s ease;
   }
-  .pending-banner:active { transform: scale(0.98); background: var(--primary-light); }
+  .pending-banner:active { transform: scale(0.975); background: var(--primary-light); }
   .pending-banner b { color: var(--text); font-size: var(--fs-sm); display: inline-flex; align-items: center; gap: 7px; }
+  .pending-banner .bell-wiggle { transform-origin: top center; animation: bellWiggle 3.4s ease-in-out infinite; }
+  @keyframes bellWiggle {
+    0%, 78%, 100% { transform: rotate(0deg); }
+    82% { transform: rotate(14deg); }
+    86% { transform: rotate(-12deg); }
+    90% { transform: rotate(8deg); }
+    94% { transform: rotate(-5deg); }
+  }
   .pending-banner span { font-size: var(--fs-xs); color: var(--primary); font-weight: 700; flex-shrink: 0; display: inline-flex; align-items: center; gap: 2px; }
 
   .amount-box {
@@ -277,7 +287,11 @@
     box-shadow: inset 0 0 0 2px var(--primary-soft-border);
   }
   .amount-box-main { display: flex; align-items: center; }
-  .amount-box input { width: 100%; border: none; outline: none; font-size: var(--fs-xl); font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; background: transparent; }
+  .amount-box input { width: 100%; border: none; outline: none; font-size: var(--fs-xl); font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; background: transparent; transform-origin: left center; }
+  .amount-box input.num-pop { animation: numPop 0.2s var(--bounce); }
+  .amount-box input.eq-pop { animation: eqPop 0.34s var(--bounce); color: var(--primary); }
+  @keyframes numPop { 0%{transform:scale(1)} 45%{transform:scale(1.05)} 100%{transform:scale(1)} }
+  @keyframes eqPop { 0%{transform:scale(1)} 40%{transform:scale(1.12)} 100%{transform:scale(1)} }
   .amount-box span { font-size: var(--fs-lg); color: var(--sub); font-weight: 700; flex-shrink: 0; }
   .calc-inline-preview { display: none; font-size: var(--fs-sm); font-weight: 700; color: var(--primary); margin-top: 3px; font-variant-numeric: tabular-nums; }
   .calc-inline-preview.show { display: block; }
@@ -294,24 +308,34 @@
   .form-row label { font-size: var(--fs-md); font-weight: var(--fw-body); color: var(--text); width: 108px; flex-shrink: 0; }
   .form-row input, .form-row select { flex: 1; min-width: 0; border: none; outline: none; font-size: var(--fs-md); text-align: right; background: transparent; color: var(--text); font-weight: var(--fw-body); }
   .btn-primary {
-    display: block; width: calc(100% - 28px); margin: 16px 14px 10px;
-    background: linear-gradient(135deg, var(--primary-1), var(--primary-2));
-    color: #fff; border: none; border-radius: 999px; padding: var(--btn-pad-y);
-    font-size: var(--fs-md); font-weight: 700; cursor: pointer;
+    display: block; width: calc(100% - 28px); margin: 16px 14px 12px;
+    background: linear-gradient(180deg, var(--primary-1), var(--primary-2));
+    color: #fff; border: none; border-radius: 18px; padding: var(--btn-pad-y);
+    font-size: var(--fs-md); font-weight: 800; cursor: pointer;
     box-shadow: var(--btn-shadow);
-    transition: transform 0.12s var(--spring), opacity 0.15s ease;
+    transform: translateY(0);
+    transition: transform 0.12s var(--bounce), box-shadow 0.12s var(--spring), filter 0.12s ease;
   }
-  .btn-primary:active { transform: scale(0.975); opacity: 0.92; }
+  .btn-primary:active {
+    transform: translateY(4px) scale(0.99);
+    box-shadow: 0 1px 0 var(--primary-3), 0 3px 8px rgba(15, 23, 42, 0.12);
+    filter: brightness(0.97);
+  }
   .btn-sub {
     display: flex; align-items: center; justify-content: center; gap: 7px;
-    width: calc(100% - 28px); margin: 8px 14px;
+    width: calc(100% - 28px); margin: 9px 14px;
     background: #fff; color: var(--primary);
-    border: 1.5px solid var(--primary-soft-border); border-radius: 999px; padding: calc(var(--btn-pad-y) - 2px) 14px;
-    font-size: var(--fs-sm); font-weight: 700; cursor: pointer;
-    box-shadow: var(--shadow);
-    transition: transform 0.12s var(--spring), background 0.15s ease;
+    border: 1.5px solid var(--primary-soft-border); border-radius: 18px; padding: calc(var(--btn-pad-y) - 2px) 14px;
+    font-size: var(--fs-sm); font-weight: 800; cursor: pointer;
+    box-shadow: 0 3.5px 0 var(--primary-soft-border), 0 6px 14px rgba(15, 23, 42, 0.05);
+    transform: translateY(0);
+    transition: transform 0.12s var(--bounce), box-shadow 0.12s var(--spring), background 0.15s ease;
   }
-  .btn-sub:active { transform: scale(0.975); background: var(--primary-light); }
+  .btn-sub:active {
+    transform: translateY(3px);
+    box-shadow: 0 0.5px 0 var(--primary-soft-border);
+    background: var(--primary-light);
+  }
 
   .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); background: #fff; border-bottom: 1px solid var(--border); }
   .cal-head { text-align: center; font-size: var(--fs-xs); padding: 8px 0; border-bottom: 1px solid var(--cal-border); font-weight: 700; color: var(--sub); }
@@ -359,6 +383,11 @@
   .tx-swipe-wrap {
     position: relative; overflow: hidden; background: var(--red);
     border-bottom: 1px solid var(--border);
+    max-height: 120px;
+    transition: max-height 0.28s var(--spring), opacity 0.22s ease, transform 0.26s var(--spring), border-bottom-width 0.26s ease;
+  }
+  .tx-swipe-wrap.removing {
+    max-height: 0; opacity: 0; transform: translateX(-40px); border-bottom-width: 0; pointer-events: none;
   }
   .tx-swipe-wrap:last-child { border-bottom: none; }
   .tx-swipe-del {
@@ -517,7 +546,7 @@
   .nav-pill-bg {
     position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 4);
     background: var(--primary-light); border-radius: 999px;
-    transition: transform 0.3s var(--spring), background 0.2s ease;
+    transition: transform 0.36s var(--bounce), background 0.2s ease;
     pointer-events: none; z-index: 0;
   }
   nav.bottom-nav button {
@@ -525,13 +554,21 @@
     padding: 7px 0; border-radius: 999px; display: flex; flex-direction: column;
     align-items: center; gap: 3px; color: var(--sub); font-size: var(--fs-xs);
     font-weight: 700; cursor: pointer; white-space: nowrap;
-    transition: color 0.2s ease, transform 0.12s var(--spring);
+    transition: color 0.2s ease, transform 0.12s var(--bounce);
   }
-  nav.bottom-nav button:active { transform: scale(0.93); }
+  nav.bottom-nav button:active { transform: scale(0.91); }
   nav.bottom-nav button.active { color: var(--primary); }
-  nav.bottom-nav button .ico { display: flex; align-items: center; justify-content: center; transition: transform 0.26s var(--spring); }
+  nav.bottom-nav button .ico { display: flex; align-items: center; justify-content: center; transition: transform 0.26s var(--bounce); }
   nav.bottom-nav button.active .ico { transform: scale(1.08); }
   nav.bottom-nav button .ico svg { width: var(--nav-ico); height: var(--nav-ico); }
+  .ico-anim-input { animation: icoPencil 0.42s var(--bounce); transform-origin: bottom left; }
+  @keyframes icoPencil { 0%{transform:rotate(0)} 35%{transform:rotate(-16deg) translateY(-2px)} 70%{transform:rotate(8deg)} 100%{transform:rotate(0)} }
+  .ico-anim-calendar { animation: icoBounce 0.42s var(--bounce); }
+  @keyframes icoBounce { 0%{transform:scale(1)} 40%{transform:scale(1.22) translateY(-3px)} 100%{transform:scale(1)} }
+  .ico-anim-graph { animation: icoSpinPop 0.46s var(--bounce); }
+  @keyframes icoSpinPop { 0%{transform:rotate(-35deg) scale(0.86)} 60%{transform:rotate(12deg) scale(1.14)} 100%{transform:rotate(0) scale(1)} }
+  .ico-anim-settings { animation: icoGear 0.5s var(--spring); }
+  @keyframes icoGear { 0%{transform:rotate(0deg)} 100%{transform:rotate(90deg)} }
 
   /* 文字サイズ＆くっきり表示コントロール */
   .size-seg {
@@ -672,7 +709,14 @@
     transition: transform 0.1s var(--spring), background 0.15s ease;
   }
   .modal-close-btn:active { transform: scale(0.9); background: var(--border); }
-  .pending-card { background: #fff; margin: 10px 12px; padding: 12px; border-radius: 12px; border: 1.5px solid var(--border); }
+  .pending-card {
+    background: #fff; margin: 10px 12px; padding: 12px; border-radius: 14px; border: 1.5px solid var(--border);
+    transition: transform 0.32s var(--spring), opacity 0.26s ease, background 0.18s ease, border-color 0.18s ease;
+  }
+  .pending-card.cleared {
+    background: #E7F9F1; border-color: #34D399;
+    transform: translateX(108%) scale(0.95); opacity: 0;
+  }
   .pending-card.dup { border-color: var(--warn-border); background: #FFFDF5; }
   .pending-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
   .dup-detail { font-size: 11px; font-weight: 600; color: #9A3412; background: #FFEDD5; padding: 2px 7px; border-radius: 6px; word-break: break-word; }
@@ -724,29 +768,48 @@
   #toast { position: fixed; top: calc(66px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); background: rgba(31,36,48,0.92); color: #fff; padding: 10px 18px; border-radius: 16px; font-size: 13px; font-weight: 600; z-index: 100; display: none; max-width: 90vw; width: max-content; text-align: center; word-break: break-word; }
   #loader { display: none; position: fixed; inset: 0; background: rgba(255,255,255,0.65); z-index: 90; align-items: center; justify-content: center; font-weight: 700; color: var(--primary); }
 
-  /* iOS風 中央フロート保存HUD（操作をブロックしない） */
+  /* Duolingo風 中央フロート保存HUD（チェック手描き＋紙吹雪・操作をブロックしない） */
+  #confettiLayer {
+    position: fixed; inset: 0; pointer-events: none; z-index: 109; overflow: hidden;
+  }
+  .confetti-dot {
+    position: fixed; top: 50%; left: 50%; width: 8px; height: 8px; border-radius: 2.5px;
+    animation: confettiBurst 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes confettiBurst {
+    0%   { transform: translate(-50%, -50%) scale(0.3) rotate(0deg); opacity: 1; }
+    65%  { opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.95) rotate(var(--rot)); opacity: 0; }
+  }
   #centerHud {
     position: fixed; top: 50%; left: 50%;
-    transform: translate(-50%, -50%) scale(0.92);
+    transform: translate(-50%, -50%) scale(0.82);
     opacity: 0; pointer-events: none; z-index: 110;
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(255, 255, 255, 0.96);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     backdrop-filter: saturate(180%) blur(20px);
-    border-radius: 20px; padding: 18px 28px;
-    box-shadow: 0 12px 36px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+    border-radius: 24px; padding: 20px 30px;
+    box-shadow: 0 18px 46px rgba(15, 23, 42, 0.19), 0 0 0 1px rgba(255, 255, 255, 0.85) inset;
     display: flex; flex-direction: column; align-items: center; gap: 8px;
-    transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 0.2s ease, transform 0.34s var(--bounce);
   }
   #centerHud.show {
     opacity: 1;
     transform: translate(-50%, -50%) scale(1);
   }
   .hud-check {
-    width: 38px; height: 38px; border-radius: 50%;
-    background: rgba(45, 82, 204, 0.11); color: var(--primary);
+    width: 46px; height: 46px; border-radius: 50%;
+    background: var(--primary-light); color: var(--primary);
     display: flex; align-items: center; justify-content: center;
   }
-  .hud-label { font-size: 14.5px; font-weight: 700; color: var(--text); white-space: nowrap; }
+  #centerHud.show .hud-check { animation: hudCirclePop 0.42s var(--bounce); }
+  @keyframes hudCirclePop { 0%{transform:scale(0.5)} 65%{transform:scale(1.16)} 100%{transform:scale(1)} }
+  .hud-check-path { stroke-dasharray: 32; stroke-dashoffset: 32; }
+  #centerHud.show .hud-check-path { animation: hudDrawCheck 0.36s 0.08s ease-out forwards; }
+  @keyframes hudDrawCheck { to { stroke-dashoffset: 0; } }
+  .hud-label { font-size: 15px; font-weight: 800; color: var(--text); white-space: nowrap; }
+  .hud-sub { font-size: 11.5px; font-weight: 700; color: var(--primary); margin-top: -3px; display: none; }
+  .hud-sub.show { display: block; }
 
   /* iOS風 丸角確認ポップアップ */
   .ios-dialog-bg {
@@ -843,20 +906,24 @@
   .calc-key {
     border: none; border-radius: 15px;
     background: #FFFFFF; color: var(--text);
-    font-size: var(--calc-key-fs); font-weight: 600; font-family: inherit;
+    font-size: var(--calc-key-fs); font-weight: 700; font-family: inherit;
     display: flex; align-items: center; justify-content: center;
     cursor: pointer; user-select: none; -webkit-user-select: none;
     touch-action: manipulation;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
-    transition: transform 0.08s var(--spring), filter 0.08s ease;
+    box-shadow: 0 3px 0 #DCE2EE, 0 2px 6px rgba(15, 23, 42, 0.06);
+    transform: translateY(0);
+    transition: transform 0.08s var(--bounce), box-shadow 0.08s ease, filter 0.08s ease;
   }
-  .calc-key:active { transform: scale(0.93); filter: brightness(0.93); }
-  .calc-key.op { background: var(--primary-light); color: var(--primary); font-size: var(--calc-key-fs); font-weight: 700; box-shadow: none; }
-  .calc-key.eq { background: linear-gradient(135deg, var(--primary-1), var(--primary-2)); color: #fff; font-size: calc(var(--calc-key-fs) + 1px); font-weight: 700; box-shadow: var(--btn-shadow); }
+  .calc-key:active { transform: translateY(2.5px) scale(0.95); box-shadow: 0 0.5px 0 #DCE2EE; filter: brightness(0.96); }
+  .calc-key.op { background: var(--primary-light); color: var(--primary); font-size: var(--calc-key-fs); font-weight: 700; box-shadow: 0 3px 0 var(--primary-soft-border); }
+  .calc-key.op:active { box-shadow: 0 0.5px 0 var(--primary-soft-border); }
+  .calc-key.eq { background: linear-gradient(180deg, var(--primary-1), var(--primary-2)); color: #fff; font-size: calc(var(--calc-key-fs) + 1px); font-weight: 700; box-shadow: 0 3px 0 var(--primary-3); }
+  .calc-key.eq:active { box-shadow: 0 0.5px 0 var(--primary-3); }
   .calc-key.ac {
     grid-column: 5; grid-row: 2 / span 3;
-    background: var(--primary-light); color: var(--primary); font-size: var(--fs-md); font-weight: 700; box-shadow: none;
+    background: var(--primary-light); color: var(--primary); font-size: var(--fs-md); font-weight: 800; box-shadow: 0 3px 0 var(--primary-soft-border);
   }
+  .calc-key.ac:active { box-shadow: 0 0.5px 0 var(--primary-soft-border); }
   .calc-key.dot { font-size: 24px; font-weight: 700; color: var(--sub); }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
@@ -866,11 +933,13 @@
 <body>
 
 <div id="toast"></div>
+<div id="confettiLayer" aria-hidden="true"></div>
 <div id="centerHud" aria-live="polite">
   <div class="hud-check">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline class="hud-check-path" points="20 6 9 17 4 12"></polyline></svg>
   </div>
   <div id="centerHudLabel" class="hud-label">保存しました</div>
+  <div id="centerHudSub" class="hud-sub"></div>
 </div>
 <div id="loader">通信中...</div>
 <header id="appHeader"></header>
@@ -974,6 +1043,13 @@
         <div style="font-size:var(--fs-xs); color:var(--sub); font-weight:var(--fw-sub); margin-top:1px;">文字を太く・濃くする</div>
       </div>
       <div id="clearToggleSwitch" class="ios-switch"></div>
+    </div>
+    <div class="clear-toggle-row" role="switch" aria-checked="true" id="soundToggleRow" onclick="toggleSoundOn()">
+      <div>
+        <div style="font-size:var(--fs-sm); font-weight:700; color:var(--text);">効果音</div>
+        <div style="font-size:var(--fs-xs); color:var(--sub); font-weight:var(--fw-sub); margin-top:1px;">保存やボタン操作のチャイム音</div>
+      </div>
+      <div id="soundToggleSwitch" class="ios-switch on"></div>
     </div>
   </div>
 
@@ -1219,10 +1295,72 @@
 </div>
 
 <script>
-const APP_VERSION = 'v1.8.0';
+const APP_VERSION = 'v1.9.0';
 const APP_UPDATED = '2026-12-26';
 const CACHE_SCHEMA_VERSION = 2;
 const ERROR_LOG_KEY = 'kakeibo_error_log';
+const SOUND_STORAGE_KEY = 'kakeibo_sound';
+let sfxAudioCtx = null;
+let sessionSaveCount = 0;
+
+function getSavedSoundOn() {
+  return localStorage.getItem(SOUND_STORAGE_KEY) !== 'off';
+}
+
+function applySoundOn(on, notify = false) {
+  const val = Boolean(on);
+  try { localStorage.setItem(SOUND_STORAGE_KEY, val ? 'on' : 'off'); } catch (_) {}
+  renderReadabilityControls();
+  if (val && notify) sfxSwitch();
+  if (notify) showCenterHud(val ? '効果音 ON' : '効果音 OFF');
+  return val;
+}
+
+function toggleSoundOn() {
+  return applySoundOn(!getSavedSoundOn(), true);
+}
+
+function prefersReducedMotion() {
+  try {
+    return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  } catch (_) {
+    return false;
+  }
+}
+
+function playSynthTone(freq, dur = 0.08, vol = 0.055, delay = 0, type = 'sine') {
+  if (!getSavedSoundOn() || prefersReducedMotion()) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!sfxAudioCtx) sfxAudioCtx = new AC();
+    if (sfxAudioCtx.state === 'suspended' && sfxAudioCtx.resume) sfxAudioCtx.resume();
+    const t = sfxAudioCtx.currentTime + delay;
+    const osc = sfxAudioCtx.createOscillator();
+    const gain = sfxAudioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain);
+    gain.connect(sfxAudioCtx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  } catch (_) {}
+}
+function sfxTap() { playSynthTone(520, 0.042, 0.032, 0, 'triangle'); }
+function sfxSwitch() { playSynthTone(620, 0.05, 0.036, 0, 'sine'); }
+function sfxSuccess() {
+  playSynthTone(587.3, 0.14, 0.068, 0, 'sine');
+  playSynthTone(880.0, 0.23, 0.072, 0.07, 'sine');
+}
+function sfxApprove() {
+  playSynthTone(523.2, 0.11, 0.058, 0, 'sine');
+  playSynthTone(659.3, 0.11, 0.058, 0.06, 'sine');
+  playSynthTone(784.0, 0.22, 0.07, 0.12, 'sine');
+}
+function sfxDelete() { playSynthTone(320, 0.09, 0.045, 0, 'sine'); }
 
 const UI_ICON_PATHS = {
   alert: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>',
@@ -1259,13 +1397,18 @@ function getSavedClearMode() {
 function renderReadabilityControls() {
   const curSize = getSavedTextSize();
   const clearOn = getSavedClearMode();
+  const soundOn = getSavedSoundOn();
   document.querySelectorAll('#textSizeSeg button[data-size]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.size === curSize);
   });
   const sw = document.getElementById('clearToggleSwitch');
   const row = document.getElementById('clearToggleRow');
   if (sw) sw.classList.toggle('on', clearOn);
-  if (row) row.setAttribute('aria-checked', clearOn ? 'true' : 'false');
+  if (row && row.setAttribute) row.setAttribute('aria-checked', clearOn ? 'true' : 'false');
+  const ssw = document.getElementById('soundToggleSwitch');
+  const srow = document.getElementById('soundToggleRow');
+  if (ssw) ssw.classList.toggle('on', soundOn);
+  if (srow && srow.setAttribute) srow.setAttribute('aria-checked', soundOn ? 'true' : 'false');
 }
 
 function applyTextSize(size, notify = false) {
@@ -1622,6 +1765,19 @@ const SYNC_QUEUE_KEY = 'kakeibo_sync_queue';
 let syncOutboxRunning = false;
 let inFlightSyncOpId = null;
 let lastRenderedSnapshot = '';
+let mutationEpoch = 0;
+const remappedIdMap = {};
+const deletingTxIds = new Set();
+
+function resolveTxId(id) {
+  let cur = String(id || '');
+  let guard = 0;
+  while (cur && remappedIdMap[cur] && guard < 10) {
+    cur = remappedIdMap[cur];
+    guard++;
+  }
+  return cur;
+}
 
 function loadSyncOutbox() {
   try {
@@ -1737,10 +1893,18 @@ function enqueueSyncOp(op) {
 
 function remapTempId(tempId, realId) {
   if (!tempId || !realId || tempId === realId) return;
+  remappedIdMap[tempId] = realId;
   const tx = state.transactions.find(t => t.id === tempId);
   if (tx) tx.id = realId;
   const edIdEl = document.getElementById('edId');
   if (edIdEl && edIdEl.value === tempId) edIdEl.value = realId;
+
+  // 表示中のDOM（スワイプ行やカード）のdata-idも即座に最新IDへ同期（スワイプ中を壊さない）
+  if (document.querySelectorAll) {
+    document.querySelectorAll(`[data-id="${tempId}"]`).forEach(el => {
+      el.dataset.id = realId;
+    });
+  }
 
   const list = loadSyncOutbox();
   let changed = false;
@@ -1776,6 +1940,29 @@ async function flushSyncOutbox() {
       const op = list.find(o => o.status === 'pending');
       if (!op) break;
 
+      // 未送信・失敗中の仮ID（tmp_）に対するdelete/updateが先に走らないよう安全整理
+      if (op.action === 'delete_tx' && op.payload && String(op.payload.id || '').startsWith('tmp_')) {
+        const targetId = op.payload.id;
+        const resolved = resolveTxId(targetId);
+        if (resolved !== targetId) {
+          op.payload.id = resolved;
+          saveSyncOutbox(list);
+        } else {
+          const matchingAdd = list.find(o => o.action === 'add_tx' && o.tempId === targetId);
+          if (matchingAdd && matchingAdd.status === 'failed') {
+            saveSyncOutbox(list.filter(o =>
+              o.opId !== op.opId && o.opId !== matchingAdd.opId &&
+              !(o.action === 'update_tx' && o.payload && o.payload.tx && o.payload.tx.id === targetId)
+            ));
+            continue;
+          }
+          if (!matchingAdd) {
+            saveSyncOutbox(list.filter(o => o.opId !== op.opId));
+            continue;
+          }
+        }
+      }
+
       inFlightSyncOpId = op.opId;
       try {
         const res = await callApi(op.action, op.payload, true);
@@ -1788,6 +1975,19 @@ async function flushSyncOutbox() {
         if (document.visibilityState === 'hidden' || navigator.onLine === false) {
           interrupted = true;
           break;
+        }
+        // add_tx失敗時に同じ仮IDのdelete_txが待機していれば両方キャンセル
+        if (op.action === 'add_tx' && op.tempId) {
+          const curList = loadSyncOutbox();
+          const hasQueuedDel = curList.some(o => o.action === 'delete_tx' && o.payload && o.payload.id === op.tempId);
+          if (hasQueuedDel) {
+            saveSyncOutbox(curList.filter(o =>
+              o.opId !== op.opId &&
+              !(o.action === 'delete_tx' && o.payload && o.payload.id === op.tempId) &&
+              !(o.action === 'update_tx' && o.payload && o.payload.tx && o.payload.tx.id === op.tempId)
+            ));
+            continue;
+          }
         }
         const updated = loadSyncOutbox().map(o =>
           o.opId === op.opId
@@ -1866,8 +2066,13 @@ async function callApi(action, payload = {}, silent = false, timeoutMs = null) {
 }
 
 async function syncData(silent = false) {
+  const startEpoch = mutationEpoch;
   try {
     const data = await callApi('get_init', {}, silent);
+    // 通信中にローカルで新規登録・編集・削除が起きた場合は古い応答で上書きしない
+    if (silent && mutationEpoch !== startEpoch) {
+      return true;
+    }
     const nextTxs = applyOutboxOverlay(normalizeTxList(data.transactions || []));
     const nextCats = Array.isArray(data.categories) ? data.categories : [];
     const nextSnap = JSON.stringify({ transactions: nextTxs, categories: nextCats });
@@ -1887,9 +2092,21 @@ async function syncData(silent = false) {
   }
 }
 
+function animateTabIcon(tab) {
+  if (prefersReducedMotion()) return;
+  const btn = document.querySelector && document.querySelector(`.bottom-nav button[data-tab="${tab}"] .ico svg`);
+  if (!btn) return;
+  const cls = 'ico-anim-' + tab;
+  btn.classList.remove(cls);
+  void btn.offsetWidth;
+  btn.classList.add(cls);
+}
+
 function switchTab(tab) {
   closeCalcPad(true);
+  const changed = state.tab !== tab;
   state.tab = tab;
+  if (changed) sfxSwitch();
   document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
   document.getElementById('view-' + tab).classList.add('active');
   document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -1897,6 +2114,7 @@ function switchTab(tab) {
   const idx = ['input', 'calendar', 'graph', 'settings'].indexOf(tab);
   if (pill && idx >= 0) pill.style.transform = `translateX(${idx * 100}%)`;
   renderHeader();
+  animateTabIcon(tab);
   if (tab === 'calendar') renderCalendar();
   if (tab === 'graph') renderGraph();
   if (tab === 'settings') {
@@ -1943,7 +2161,7 @@ function renderAll() {
   renderSettingsCats();
 }
 
-function setInputType(t) { state.inputType = t; renderHeader(); populateCatSelect('inCategory', t, null, false); }
+function setInputType(t) { state.inputType = t; sfxSwitch(); renderHeader(); populateCatSelect('inCategory', t, null, false); }
 
 function populateCatSelect(selectId, type, selectedVal = null, allowFallback = false) {
   const sel = document.getElementById(selectId);
@@ -1973,6 +2191,7 @@ function saveManualTx() {
 
   const tempId = `tmp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
   const txPayload = { status: '確定', date, type: state.inputType, amount, category, memo, duplicate: false };
+  mutationEpoch++;
   state.transactions.push({ id: tempId, ...txPayload });
   saveCache();
   lastRenderedSnapshot = '';
@@ -1981,7 +2200,9 @@ function saveManualTx() {
   updateCalcPreview();
   renderCalendar();
   renderGraph();
-  showCenterHud('保存しました');
+  sessionSaveCount++;
+  sfxSuccess();
+  showCenterHud('保存しました', true, sessionSaveCount >= 2 ? `きょう ${sessionSaveCount} 回目の記録！` : 'ナイス記録！');
   enqueueSyncOp({ action: 'add_tx', tempId, payload: { tx: txPayload } });
 }
 
@@ -2457,7 +2678,7 @@ function renderPendingBanner() {
   const pending = state.transactions.filter(t => t.status === '未確認');
   const area = document.getElementById('pendingBannerArea');
   if (pending.length === 0) { area.innerHTML = ''; return; }
-  area.innerHTML = `<div class="pending-banner" onclick="openPendingModal()"><b>${uiIcon('bell', 16, 'color:var(--primary);')}<span>未確認の明細が ${pending.length} 件</span></b><span>確認${uiIcon('chevronRight', 14)}</span></div>`;
+  area.innerHTML = `<div class="pending-banner" onclick="openPendingModal()"><b><span class="bell-wiggle" style="display:inline-flex;">${uiIcon('bell', 16, 'color:var(--primary);')}</span><span>未確認の明細が ${pending.length} 件</span></b><span>確認${uiIcon('chevronRight', 14)}</span></div>`;
 }
 
 function buildCatOptions(type, selected) {
@@ -2610,24 +2831,28 @@ function openPendingModal() {
 }
 
 async function rejectSinglePending(id) {
-  state.transactions = state.transactions.filter(t => t.id !== id);
+  const realId = resolveTxId(id);
+  mutationEpoch++;
+  sfxDelete();
+  state.transactions = state.transactions.filter(t => t.id !== realId);
   saveCache();
   lastRenderedSnapshot = '';
   const cards = document.querySelectorAll('#pendingListBody .pending-card');
-  cards.forEach(c => { if (c.dataset.id === id) c.remove(); });
+  cards.forEach(c => { if (resolveTxId(c.dataset.id) === realId) c.remove(); });
   if (document.querySelectorAll('#pendingListBody .pending-card').length === 0) {
     closeModal('pendingModal');
   }
-  await cleanupResolvedReceipts([id]);
+  await cleanupResolvedReceipts([realId]);
   renderPendingBanner();
   renderCalendar();
   renderGraph();
-  enqueueSyncOp({ action: 'delete_tx', payload: { id } });
+  enqueueSyncOp({ action: 'delete_tx', payload: { id: realId } });
 }
 
 async function submitPendingBatch() {
-  if (!canRunAction('submitPendingBatch', 600)) return;
+  if (!canRunAction('submitPendingBatch', 700)) return;
   const items = [];
+  const checkedCards = [];
   let invalidMsg = '';
   document.querySelectorAll('#pendingListBody .pending-card').forEach(card => {
     if (!card.querySelector('.p-chk').checked) return;
@@ -2635,8 +2860,9 @@ async function submitPendingBatch() {
     const amount = Math.round(Number(card.querySelector('.p-amt').value));
     if (!date) { invalidMsg = '日付が空の明細があります'; return; }
     if (!Number.isFinite(amount) || amount <= 0) { invalidMsg = '金額が0円以下の明細があります（不要ならチェックを外してください）'; return; }
+    checkedCards.push(card);
     items.push({
-      id: card.dataset.id, status: '確定',
+      id: resolveTxId(card.dataset.id), status: '確定',
       date, type: card.querySelector('.p-type').value,
       amount,
       category: card.querySelector('.p-cat').value, memo: card.querySelector('.p-memo').value.trim()
@@ -2645,17 +2871,26 @@ async function submitPendingBatch() {
   if (invalidMsg) return toast(invalidMsg);
   if (items.length === 0) return toast('確定する行にチェックを入れてください');
 
+  mutationEpoch++;
+  sfxApprove();
   items.forEach(item => {
     const idx = state.transactions.findIndex(t => t.id === item.id);
     if (idx >= 0) state.transactions[idx] = { ...state.transactions[idx], ...item, status: '確定' };
   });
   saveCache();
   lastRenderedSnapshot = '';
+  enqueueSyncOp({ action: 'approve_batch', payload: { items } });
+
+  // カードを順番にシュッと片付けてから閉じる（Duolingo風の爽快演出）
+  if (!prefersReducedMotion() && checkedCards.length > 0 && checkedCards.length <= 12) {
+    checkedCards.forEach((c, i) => setTimeout(() => c.classList.add('cleared'), i * 75));
+    await new Promise(r => setTimeout(r, Math.min(480, checkedCards.length * 75 + 180)));
+  }
+
   closeModal('pendingModal');
   await cleanupResolvedReceipts(items.map(i => i.id));
   renderAll();
-  showCenterHud('保存しました');
-  enqueueSyncOp({ action: 'approve_batch', payload: { items } });
+  showCenterHud(`${items.length}件を確定しました`, true, 'トレイがすっきり！');
 }
 
 function shiftMonth(delta) {
@@ -2745,7 +2980,7 @@ function renderCalendar() {
     if (dayExp > 0) sumParts.push(`<span>-${dayExp.toLocaleString()}円</span>`);
     const rows = grouped[ds].map(t => `
       <div class="tx-swipe-wrap" data-id="${esc(t.id)}">
-        <button type="button" class="tx-swipe-del" onclick="confirmDeleteTx('${esc(t.id)}')">削除</button>
+        <button type="button" class="tx-swipe-del">削除</button>
         <div class="tx-item" data-id="${esc(t.id)}">
           <div class="tx-left">
             <span class="cat-dot" style="background:${getCatColor(t.category)}"></span>
@@ -2836,7 +3071,12 @@ function initTxSwipeHandlers() {
   area.addEventListener('touchcancel', finishSwipe, { passive: true });
 
   area.addEventListener('click', e => {
-    if (e.target.closest('.tx-swipe-del')) return;
+    const delBtn = e.target.closest('.tx-swipe-del');
+    if (delBtn) {
+      const wrap = delBtn.closest('.tx-swipe-wrap');
+      if (wrap && wrap.dataset.id) confirmDeleteTx(wrap.dataset.id);
+      return;
+    }
     const row = e.target.closest('.tx-item');
     if (!row) return;
     if (swipeJustMoved) return;
@@ -2856,7 +3096,8 @@ function selectCalDay(ds) { state.selectedDate = (state.selectedDate === ds) ? n
 function clearCalDayFilter() { state.selectedDate = null; renderCalendar(); }
 
 function openEditModal(id) {
-  const tx = state.transactions.find(t => t.id === id);
+  const realId = resolveTxId(id);
+  const tx = state.transactions.find(t => t.id === realId);
   if (!tx) return;
   document.getElementById('edId').value = tx.id;
   document.getElementById('edType').value = tx.type;
@@ -2870,9 +3111,10 @@ function openEditModal(id) {
 function submitEditTx() {
   if (!canRunAction('submitEditTx', 500)) return;
   closeCalcPad(true);
+  const realId = resolveTxId(document.getElementById('edId').value);
   const amount = parseAmountInput(document.getElementById('edAmount').value);
   const tx = {
-    id: document.getElementById('edId').value, status: '確定',
+    id: realId, status: '確定',
     type: document.getElementById('edType').value, amount,
     category: document.getElementById('edCategory').value, memo: document.getElementById('edMemo').value.trim(),
     date: document.getElementById('edDate').value
@@ -2880,21 +3122,29 @@ function submitEditTx() {
   if (!Number.isFinite(tx.amount) || tx.amount <= 0) return toast('金額を1円以上で入力してください');
   if (!tx.date) return toast('日付を選択してください');
 
+  mutationEpoch++;
   const idx = state.transactions.findIndex(t => t.id === tx.id);
   if (idx >= 0) state.transactions[idx] = tx;
   saveCache();
   lastRenderedSnapshot = '';
   closeModal('editModal');
   renderAll();
-  showCenterHud('保存しました');
+  sfxSuccess();
+  showCenterHud('更新しました', true);
   enqueueSyncOp({ action: 'update_tx', payload: { tx } });
 }
 
 async function confirmDeleteTx(id) {
-  const tx = state.transactions.find(t => t.id === id);
-  const summary = tx
-    ? `${tx.date} / ${tx.category}${tx.memo ? `（${tx.memo}）` : ''} / ${tx.amount.toLocaleString()}円`
-    : '';
+  if (iosConfirmResolver) return;
+  const realId = resolveTxId(id);
+  if (deletingTxIds.has(realId)) return;
+  const tx = state.transactions.find(t => t.id === realId);
+  if (!tx) {
+    closeOpenSwipeRow();
+    renderCalendar();
+    return;
+  }
+  const summary = `${tx.date} / ${tx.category}${tx.memo ? `（${tx.memo}）` : ''} / ${tx.amount.toLocaleString()}円`;
   const ok = await showIosConfirm({
     title: '削除してよろしいですか？',
     message: summary,
@@ -2905,24 +3155,49 @@ async function confirmDeleteTx(id) {
     closeOpenSwipeRow();
     return;
   }
-  await executeDeleteTx(id);
+  await executeDeleteTx(realId);
 }
 
 async function submitDeleteTx() {
-  const id = document.getElementById('edId').value;
+  const id = resolveTxId(document.getElementById('edId').value);
   await confirmDeleteTx(id);
 }
 
 async function executeDeleteTx(id) {
+  // 確認ダイアログ表示中に裏で仮ID→本番IDへ昇格した場合も確実に解決
+  const realId = resolveTxId(id);
+  if (deletingTxIds.has(realId)) return;
   closeOpenSwipeRow();
-  state.transactions = state.transactions.filter(t => t.id !== id);
-  saveCache();
-  lastRenderedSnapshot = '';
-  closeModal('editModal');
-  await cleanupResolvedReceipts([id]);
-  renderAll();
-  toast('削除しました');
-  enqueueSyncOp({ action: 'delete_tx', payload: { id } });
+  const exists = state.transactions.some(t => t.id === realId);
+  if (!exists) {
+    renderAll();
+    return;
+  }
+  deletingTxIds.add(realId);
+  try {
+    mutationEpoch++;
+    sfxDelete();
+    closeModal('editModal');
+
+    // カレンダー表示中なら行をスッと折り畳んでからリスト更新
+    const wrapEl = document.querySelector && document.querySelector(`.tx-swipe-wrap[data-id="${realId}"]`);
+    if (wrapEl && !prefersReducedMotion()) {
+      wrapEl.classList.add('removing');
+      await new Promise(r => setTimeout(r, 240));
+    }
+
+    // アニメーション待機中に仮ID→本番IDへ昇格した場合も再解決
+    const finalId = resolveTxId(realId);
+    state.transactions = state.transactions.filter(t => t.id !== finalId && t.id !== realId);
+    saveCache();
+    lastRenderedSnapshot = '';
+    await cleanupResolvedReceipts([finalId]);
+    renderAll();
+    toast('削除しました');
+    enqueueSyncOp({ action: 'delete_tx', payload: { id: finalId } });
+  } finally {
+    deletingTxIds.delete(realId);
+  }
 }
 
 function shiftYearMonth(y, m, delta) {
@@ -2962,6 +3237,7 @@ function sumTxAmount(list) {
 }
 
 function setGraphMode(mode) {
+  if (state.graphType !== mode) sfxSwitch();
   state.graphType = mode;
   renderGraph();
 }
@@ -3516,12 +3792,14 @@ async function submitEditCategory() {
   }
   try {
     await callApi('update_category', { category: { id, name, color } });
+    mutationEpoch++;
     applyLocalCategoryUpdate(id, name, color);
     saveCache();
     lastRenderedSnapshot = '';
     closeModal('catEditModal');
     renderAll();
-    showCenterHud('更新しました');
+    sfxSuccess();
+    showCenterHud('更新しました', true);
   } catch (e) {
     const msg = e && e.message ? e.message : String(e);
     if (msg.includes('不明なアクション')) {
@@ -3543,9 +3821,10 @@ async function addNewCategory() {
   }
   try {
     const added = await callApi('add_category', { category: { type, name, color } });
+    mutationEpoch++;
     state.categories.push(added); document.getElementById('newCatName').value = '';
     pickNextUnusedCatColor();
-    saveCache(); renderAll(); showCenterHud('追加しました');
+    saveCache(); renderAll(); sfxSuccess(); showCenterHud('追加しました', true);
   } catch (e) {
     toast('カテゴリー追加エラー: ' + e.message);
   }
@@ -3561,8 +3840,9 @@ async function removeCategory(id) {
   if (!ok) return;
   try {
     await callApi('delete_category', { id });
+    mutationEpoch++;
     state.categories = state.categories.filter(c => c.id !== id);
-    saveCache(); renderAll(); toast('カテゴリーを削除しました');
+    saveCache(); renderAll(); sfxDelete(); toast('カテゴリーを削除しました');
   } catch (e) {
     toast('カテゴリー削除エラー: ' + e.message);
   }
@@ -3696,13 +3976,43 @@ function resolveIosConfirm(val) {
 }
 
 let centerHudTimer = null;
-function showCenterHud(label = '保存しました') {
+function spawnConfettiBurst() {
+  if (prefersReducedMotion()) return;
+  const layer = document.getElementById('confettiLayer');
+  if (!layer) return;
+  layer.innerHTML = '';
+  const colors = ['#557CFF', '#34D399', '#FBBF24', '#FB7185', '#A78BFA', '#38BDF8'];
+  for (let i = 0; i < 18; i++) {
+    const angle = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.3;
+    const dist = 58 + Math.random() * 62;
+    const dot = document.createElement('span');
+    dot.className = 'confetti-dot';
+    dot.style.background = colors[i % colors.length];
+    dot.style.setProperty('--dx', Math.round(Math.cos(angle) * dist) + 'px');
+    dot.style.setProperty('--dy', Math.round(Math.sin(angle) * dist - 14) + 'px');
+    dot.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 320) + 'deg');
+    layer.appendChild(dot);
+  }
+  clearTimeout(layer._t);
+  layer._t = setTimeout(() => { layer.innerHTML = ''; }, 850);
+}
+
+function showCenterHud(label = '保存しました', celebrate = false, sub = '') {
   const hud = document.getElementById('centerHud');
   const lbl = document.getElementById('centerHudLabel');
+  const subEl = document.getElementById('centerHudSub');
+  if (!hud || !lbl) return;
   lbl.textContent = label;
+  if (subEl) {
+    subEl.textContent = sub || '';
+    subEl.classList.toggle('show', Boolean(sub));
+  }
+  hud.classList.remove('show');
+  void hud.offsetWidth;
   hud.classList.add('show');
+  if (celebrate) spawnConfettiBurst();
   clearTimeout(centerHudTimer);
-  centerHudTimer = setTimeout(() => hud.classList.remove('show'), 1050);
+  centerHudTimer = setTimeout(() => hud.classList.remove('show'), celebrate ? 1200 : 1000);
 }
 
 /* ===== カスタム電卓キーパッド（四則演算対応・eval不使用） ===== */
@@ -3924,18 +4234,29 @@ function updateCalcPreview() {
   }
 }
 
+function pulseCalcInput(input, cls = 'num-pop') {
+  if (!input || prefersReducedMotion()) return;
+  input.classList.remove('num-pop', 'eq-pop');
+  void input.offsetWidth;
+  input.classList.add(cls);
+}
+
 function calcPress(key) {
   const input = activeCalcInput || document.getElementById('inAmount');
   if (!input) return;
   let val = String(input.value || '');
 
   if (key === 'AC') {
+    sfxTap();
     input.value = '';
+    pulseCalcInput(input, 'num-pop');
     updateCalcPreview();
     return;
   }
   if (key === 'BS') {
+    sfxTap();
     input.value = val.slice(0, -1);
+    pulseCalcInput(input, 'num-pop');
     updateCalcPreview();
     return;
   }
@@ -3951,12 +4272,15 @@ function calcPress(key) {
       toast('計算式を確認してください');
       return;
     }
+    sfxSwitch();
     input.value = String(result);
+    pulseCalcInput(input, 'eq-pop');
     updateCalcPreview();
     return;
   }
 
   if (val.length >= 30) return;
+  sfxTap();
 
   const isOp = ['+', '-', '×', '÷'].includes(key);
   if (isOp) {
@@ -3968,6 +4292,7 @@ function calcPress(key) {
     } else {
       input.value = val + key;
     }
+    pulseCalcInput(input, 'num-pop');
     updateCalcPreview();
     return;
   }
@@ -3976,6 +4301,7 @@ function calcPress(key) {
     const lastSegment = val.split(/[+\-×÷]/).pop() || '';
     if (lastSegment.includes('.')) return;
     input.value = lastSegment === '' ? `${val}0.` : `${val}.`;
+    pulseCalcInput(input, 'num-pop');
     updateCalcPreview();
     return;
   }
@@ -3988,6 +4314,7 @@ function calcPress(key) {
   } else {
     input.value = val + key;
   }
+  pulseCalcInput(input, 'num-pop');
   updateCalcPreview();
 }
 

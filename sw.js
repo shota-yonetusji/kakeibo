@@ -1,5 +1,5 @@
 // 家計簿アプリ オフライン起動用 Service Worker（Network-First / 省エネ設計）
-const CACHE_NAME = 'kakeibo-shell-v1.8.0';
+const CACHE_NAME = 'kakeibo-shell-v1.9.0';
 const APP_SHELL = ['./', './index.html', './icon.png', './icon.png?v=1'];
 
 self.addEventListener('install', event => {
