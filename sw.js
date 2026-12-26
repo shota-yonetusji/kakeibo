@@ -33,6 +33,7 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
 
   // 画面本体（HTML遷移）は Network-First（オンラインなら常に最新、圏外・弱電波時は即キャッシュ起動）
+  if (url.pathname.endsWith('/beta.html')) return;
   if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
     event.respondWith(
       fetchWithTimeout(req, 4500)
