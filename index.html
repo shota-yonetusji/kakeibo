@@ -342,7 +342,8 @@
   .cal-day.sun { color: #D94458; }
   .cal-day.sat { color: #2575EB; }
   .cal-day.today { background: linear-gradient(135deg, var(--primary-1), var(--primary-2)); color: #fff; border-radius: 7px; padding: 1px 6px; display: inline-block; width: fit-content; box-shadow: 0 2px 6px rgba(15,23,42,0.16); }
-  .cal-sum { font-size: var(--fs-micro); text-align: right; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .cal-sum { font-size: var(--fs-micro); text-align: right; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  html[data-text-size="xlarge"] .cal-sum { font-size: 11px; letter-spacing: -0.04em; text-overflow: clip; }
   .cal-sum.exp { color: var(--red); }
   .cal-sum.inc { color: var(--blue); }
 
@@ -999,6 +1000,42 @@
   .modal-close-btn { width: 34px; height: 34px; }
   .pending-card { margin: var(--sp-3) var(--layout-margin); padding: var(--sp-3); border-radius: var(--r-md); box-shadow: var(--shadow-card); }
   .pending-row input, .pending-row select { height: 40px; border-radius: var(--r-sm); background: var(--surface-subtle); }
+  .p-amt.calc-focused { border-color: var(--primary) !important; background: color-mix(in srgb, var(--primary-light) 45%, #fff) !important; box-shadow: 0 0 0 3px var(--primary-light); outline: none; }
+  .p-split-bar { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); justify-content: flex-end; }
+  .p-split-bar.show { display: flex; }
+  .p-split-btn {
+    border: none; border-radius: var(--r-pill);
+    background: linear-gradient(135deg, var(--primary-1), var(--primary-2));
+    color: #fff; padding: 6px 13px; font-size: var(--fs-xs); font-weight: 700;
+    display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+    box-shadow: var(--btn-shadow); transition: transform 0.12s var(--spring);
+  }
+  .p-split-btn:active { transform: scale(0.96); }
+  .p-split-badge {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: var(--primary-light); color: var(--primary);
+    border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 700;
+  }
+
+  /* 設定タブ：案B カード型アコーディオン袋閉じ（v2.3.0） */
+  #view-settings .card.settings-acc { padding: 0 !important; overflow: hidden; }
+  .settings-acc-head {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 14px var(--card-pad-x); background: transparent; border: none; cursor: pointer;
+    text-align: left; color: var(--text); transition: background 0.14s ease;
+  }
+  .settings-acc-head:active { background: var(--surface-subtle); }
+  .settings-acc-left { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; font-size: var(--fs-md); font-weight: 800; letter-spacing: -0.01em; }
+  .settings-acc-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; max-width: 48%; }
+  .settings-acc-summary { font-size: var(--fs-xs); font-weight: 700; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center; gap: 5px; }
+  .settings-acc-summary.ok { color: #0F9D6E; }
+  .settings-acc-summary.warn { color: #D97706; }
+  .settings-acc-chev { color: var(--sub); display: inline-flex; flex-shrink: 0; transition: transform 0.2s var(--spring); }
+  .settings-acc.open .settings-acc-chev { transform: rotate(180deg); }
+  .settings-acc-body { display: none; padding: 12px var(--card-pad-x) var(--card-pad-x); border-top: 1px solid var(--border); }
+  .settings-acc.open .settings-acc-body { display: block; }
+  .settings-theme-dot { width: 12px; height: 12px; border-radius: 999px; flex-shrink: 0; display: inline-block; }
+
   .calc-sheet { border-radius: var(--r-sheet) var(--r-sheet) 0 0; }
   .calc-key { border-radius: var(--r-sm); }
 
@@ -1393,109 +1430,149 @@
   <div id="graphBody"></div>
 </section>
 
-<!-- 4. 設定タブ（案B順：カテゴリー → 文字サイズ・見やすさ → テーマカラー → スプレッドシート連携 → アプリ情報・更新） -->
+<!-- 4. 設定タブ（v2.3.0 案B：カード型アコーディオン袋閉じ） -->
 <section id="view-settings" class="view">
-  <div class="card" style="padding:15px;">
-    <div class="card-heading" style="margin-bottom:10px;">
-      <span class="card-heading-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg></span>
-      <span>カテゴリー</span>
-    </div>
-    <div style="display:flex; gap:8px; margin-bottom:10px; align-items:center;">
-      <select id="newCatType" style="padding:8px; border:1px solid var(--border); border-radius:10px; height:42px; font-size:var(--fs-sm);"><option value="支出">支出</option><option value="収入">収入</option></select>
-      <input type="text" id="newCatName" placeholder="カテゴリー名" style="flex:1; min-width:0; padding:8px 10px; border:1px solid var(--border); border-radius:10px; height:42px; font-size:var(--fs-sm);">
-      <button type="button" id="catColorBtn" class="cat-color-btn" style="background:#3F51B5;" onclick="openCatColorModal('new')" title="色を選択" aria-label="カテゴリーの色を選択"></button>
-      <input type="hidden" id="newCatColor" value="#3F51B5">
-    </div>
-    <button class="btn-sub" style="width:100%; margin:0;" onclick="addNewCategory()">カテゴリーを追加</button>
-    <div id="catManageList" style="margin-top:14px;"></div>
-  </div>
-
-  <div class="card" style="padding:15px;">
-    <div class="card-heading">
-      <span class="card-heading-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg></span>
-      <span>文字サイズ・見やすさ</span>
-    </div>
-    <div id="textSizeSeg" class="size-seg">
-      <button type="button" data-size="standard" class="active" onclick="applyTextSize('standard', true)">
-        <span style="font-size:13px; font-weight:800;">あ</span>
-        <span style="font-size:11.5px; font-weight:700;">標準</span>
-      </button>
-      <button type="button" data-size="large" onclick="applyTextSize('large', true)">
-        <span style="font-size:16px; font-weight:800;">あ</span>
-        <span style="font-size:11.5px; font-weight:700;">大きめ</span>
-      </button>
-      <button type="button" data-size="xlarge" onclick="applyTextSize('xlarge', true)">
-        <span style="font-size:19px; font-weight:800;">あ</span>
-        <span style="font-size:11.5px; font-weight:700;">特大</span>
-      </button>
-    </div>
-    <div class="clear-toggle-row" role="switch" aria-checked="false" id="clearToggleRow" onclick="toggleClearMode()">
-      <div>
-        <div style="font-size:var(--fs-sm); font-weight:700; color:var(--text);">くっきり表示</div>
-        <div style="font-size:var(--fs-xs); color:var(--sub); font-weight:var(--fw-sub); margin-top:1px;">文字を太く・濃くする</div>
+  <div class="card settings-acc" data-acc="cat">
+    <button type="button" class="settings-acc-head" aria-expanded="false" onclick="toggleSettingsAcc('cat')">
+      <span class="settings-acc-left">
+        <span class="card-heading-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg></span>
+        <span>カテゴリー</span>
+      </span>
+      <span class="settings-acc-right">
+        <span id="accSumCat" class="settings-acc-summary"></span>
+        <span class="settings-acc-chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+      </span>
+    </button>
+    <div class="settings-acc-body">
+      <div style="display:flex; gap:8px; margin-bottom:10px; align-items:center;">
+        <select id="newCatType" style="padding:8px; border:1px solid var(--border); border-radius:10px; height:42px; font-size:var(--fs-sm);"><option value="支出">支出</option><option value="収入">収入</option></select>
+        <input type="text" id="newCatName" placeholder="カテゴリー名" style="flex:1; min-width:0; padding:8px 10px; border:1px solid var(--border); border-radius:10px; height:42px; font-size:var(--fs-sm);">
+        <button type="button" id="catColorBtn" class="cat-color-btn" style="background:#3F51B5;" onclick="openCatColorModal('new')" title="色を選択" aria-label="カテゴリーの色を選択"></button>
+        <input type="hidden" id="newCatColor" value="#3F51B5">
       </div>
-      <div id="clearToggleSwitch" class="ios-switch"></div>
+      <button class="btn-sub" style="width:100%; margin:0;" onclick="addNewCategory()">カテゴリーを追加</button>
+      <div id="catManageList" style="margin-top:14px;"></div>
     </div>
-    <div class="clear-toggle-row" role="switch" aria-checked="true" id="soundToggleRow" onclick="toggleSoundOn()">
-      <div>
-        <div style="font-size:var(--fs-sm); font-weight:700; color:var(--text);">効果音</div>
-        <div style="font-size:var(--fs-xs); color:var(--sub); font-weight:var(--fw-sub); margin-top:1px;">保存やボタン操作のチャイム音</div>
+  </div>
+
+  <div class="card settings-acc" data-acc="text">
+    <button type="button" class="settings-acc-head" aria-expanded="false" onclick="toggleSettingsAcc('text')">
+      <span class="settings-acc-left">
+        <span class="card-heading-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg></span>
+        <span>文字サイズ・見やすさ</span>
+      </span>
+      <span class="settings-acc-right">
+        <span id="accSumText" class="settings-acc-summary"></span>
+        <span class="settings-acc-chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+      </span>
+    </button>
+    <div class="settings-acc-body">
+      <div id="textSizeSeg" class="size-seg">
+        <button type="button" data-size="standard" class="active" onclick="applyTextSize('standard', true)">
+          <span style="font-size:13px; font-weight:800;">あ</span>
+          <span style="font-size:11.5px; font-weight:700;">標準</span>
+        </button>
+        <button type="button" data-size="large" onclick="applyTextSize('large', true)">
+          <span style="font-size:16px; font-weight:800;">あ</span>
+          <span style="font-size:11.5px; font-weight:700;">大きめ</span>
+        </button>
+        <button type="button" data-size="xlarge" onclick="applyTextSize('xlarge', true)">
+          <span style="font-size:19px; font-weight:800;">あ</span>
+          <span style="font-size:11.5px; font-weight:700;">特大</span>
+        </button>
       </div>
-      <div id="soundToggleSwitch" class="ios-switch on"></div>
+      <div class="clear-toggle-row" role="switch" aria-checked="false" id="clearToggleRow" onclick="toggleClearMode()">
+        <div>
+          <div style="font-size:var(--fs-sm); font-weight:700; color:var(--text);">くっきり表示</div>
+          <div style="font-size:var(--fs-xs); color:var(--sub); font-weight:var(--fw-sub); margin-top:1px;">文字を太く・濃くする</div>
+        </div>
+        <div id="clearToggleSwitch" class="ios-switch"></div>
+      </div>
+      <div class="clear-toggle-row" role="switch" aria-checked="true" id="soundToggleRow" onclick="toggleSoundOn()">
+        <div>
+          <div style="font-size:var(--fs-sm); font-weight:700; color:var(--text);">効果音</div>
+          <div style="font-size:var(--fs-xs); color:var(--sub); font-weight:var(--fw-sub); margin-top:1px;">保存やボタン操作のチャイム音</div>
+        </div>
+        <div id="soundToggleSwitch" class="ios-switch on"></div>
+      </div>
     </div>
   </div>
 
-  <div class="card" style="padding:15px;">
-    <div class="card-heading">
-      <span class="card-heading-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".75" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r=".75" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r=".75" fill="currentColor"></circle><circle cx="6.5" cy="12.5" r=".75" fill="currentColor"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.12-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.56-2.5 5.56-5.55C21.97 6.01 17.46 2 12 2z"></path></svg></span>
-      <span>テーマカラー</span>
+  <div class="card settings-acc" data-acc="theme">
+    <button type="button" class="settings-acc-head" aria-expanded="false" onclick="toggleSettingsAcc('theme')">
+      <span class="settings-acc-left">
+        <span class="card-heading-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".75" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r=".75" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r=".75" fill="currentColor"></circle><circle cx="6.5" cy="12.5" r=".75" fill="currentColor"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.12-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.56-2.5 5.56-5.55C21.97 6.01 17.46 2 12 2z"></path></svg></span>
+        <span>テーマカラー</span>
+      </span>
+      <span class="settings-acc-right">
+        <span id="accSumTheme" class="settings-acc-summary"></span>
+        <span class="settings-acc-chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+      </span>
+    </button>
+    <div class="settings-acc-body">
+      <div id="themePickerGrid" class="theme-grid"></div>
     </div>
-    <div id="themePickerGrid" class="theme-grid"></div>
   </div>
 
-  <div class="card" style="padding:15px;">
-    <div class="card-heading" style="margin-bottom:10px;">
-      <span class="card-heading-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg></span>
-      <span>スプレッドシート連携</span>
-    </div>
-    <div style="font-size:var(--fs-xs); color:var(--sub); font-weight:var(--fw-sub); margin-bottom:4px;">連携URL</div>
-    <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:10px; margin-bottom:10px; font-size:var(--fs-sm);">
-    <div style="font-size:var(--fs-xs); color:var(--sub); font-weight:var(--fw-sub); margin-bottom:4px;">合言葉</div>
-    <input type="password" id="cfgToken" placeholder="自分で決めた合言葉" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:10px; margin-bottom:12px; font-size:var(--fs-sm);">
-    <button class="btn-primary" style="width:100%; margin:0 0 8px;" onclick="saveConfig()">保存して同期</button>
-    <button class="btn-sub" style="width:100%; margin:0;" onclick="copySelfSetupLink()">
-      <svg class="ui-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
-      <span>引き継ぎリンクをコピー</span>
+  <div class="card settings-acc" data-acc="sync">
+    <button type="button" class="settings-acc-head" aria-expanded="false" onclick="toggleSettingsAcc('sync')">
+      <span class="settings-acc-left">
+        <span class="card-heading-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg></span>
+        <span>スプレッドシート連携</span>
+      </span>
+      <span class="settings-acc-right">
+        <span id="accSumSync" class="settings-acc-summary"></span>
+        <span class="settings-acc-chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+      </span>
     </button>
+    <div class="settings-acc-body">
+      <div style="font-size:var(--fs-xs); color:var(--sub); font-weight:var(--fw-sub); margin-bottom:4px;">連携URL</div>
+      <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:10px; margin-bottom:10px; font-size:var(--fs-sm);">
+      <div style="font-size:var(--fs-xs); color:var(--sub); font-weight:var(--fw-sub); margin-bottom:4px;">合言葉</div>
+      <input type="password" id="cfgToken" placeholder="自分で決めた合言葉" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:10px; margin-bottom:12px; font-size:var(--fs-sm);">
+      <button class="btn-primary" style="width:100%; margin:0 0 8px;" onclick="saveConfig()">保存して同期</button>
+      <button class="btn-sub" style="width:100%; margin:0;" onclick="copySelfSetupLink()">
+        <svg class="ui-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+        <span>引き継ぎリンクをコピー</span>
+      </button>
+    </div>
   </div>
 
-  <div class="card" style="padding:15px;">
-    <div class="card-heading" style="margin-bottom:8px;">
-      <span class="card-heading-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg></span>
-      <span>アプリ情報・更新</span>
+  <div class="card settings-acc" data-acc="info">
+    <button type="button" class="settings-acc-head" aria-expanded="false" onclick="toggleSettingsAcc('info')">
+      <span class="settings-acc-left">
+        <span class="card-heading-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg></span>
+        <span>アプリ情報・更新</span>
+      </span>
+      <span class="settings-acc-right">
+        <span id="accSumInfo" class="settings-acc-summary"></span>
+        <span class="settings-acc-chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+      </span>
+    </button>
+    <div class="settings-acc-body">
+      <div id="maintStatusText" style="font-size:var(--fs-xs); color:var(--sub); font-weight:var(--fw-sub); line-height:1.6; margin-bottom:10px;"></div>
+      <button class="btn-sub" style="width:100%; margin:0 0 8px;" onclick="reloadLatestApp()">
+        <svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+        <span>アプリを最新にする</span>
+      </button>
+      <button class="btn-sub" style="width:100%; margin:0 0 8px;" onclick="resetCacheAndSync()">
+        <svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+        <span>データを再読み込み</span>
+      </button>
+      <button class="btn-sub" style="width:100%; margin:0 0 8px;" onclick="openArchModal()">
+        <svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+        <span>このアプリの仕組みを見る</span>
+      </button>
+      <button id="discardFailedBtn" class="btn-sub" style="width:100%; margin:0 0 8px; color:var(--red); border-color:var(--red); display:none;" onclick="discardFailedItems()">
+        <svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+        <span>未送信エラーを削除</span>
+      </button>
+      <button class="btn-sub" style="width:100%; margin:0;" onclick="copyDiagnosticReport()">
+        <svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+        <span>不具合ログをコピー</span>
+      </button>
+      <div style="font-size:var(--fs-xs); color:var(--sub); margin-top:6px;">※個人情報は含まれません</div>
     </div>
-    <div id="maintStatusText" style="font-size:var(--fs-xs); color:var(--sub); font-weight:var(--fw-sub); line-height:1.6; margin-bottom:10px;"></div>
-    <button class="btn-sub" style="width:100%; margin:0 0 8px;" onclick="reloadLatestApp()">
-      <svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
-      <span>アプリを最新にする</span>
-    </button>
-    <button class="btn-sub" style="width:100%; margin:0 0 8px;" onclick="resetCacheAndSync()">
-      <svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
-      <span>データを再読み込み</span>
-    </button>
-    <button class="btn-sub" style="width:100%; margin:0 0 8px;" onclick="openArchModal()">
-      <svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
-      <span>このアプリの仕組みを見る</span>
-    </button>
-    <button id="discardFailedBtn" class="btn-sub" style="width:100%; margin:0 0 8px; color:var(--red); border-color:var(--red); display:none;" onclick="discardFailedItems()">
-      <svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
-      <span>未送信エラーを削除</span>
-    </button>
-    <button class="btn-sub" style="width:100%; margin:0;" onclick="copyDiagnosticReport()">
-      <svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
-      <span>不具合ログをコピー</span>
-    </button>
-    <div style="font-size:var(--fs-xs); color:var(--sub); margin-top:6px;">※個人情報は含まれません</div>
   </div>
 </section>
 
@@ -1915,8 +1992,8 @@
 </div>
 
 <script>
-const APP_VERSION = 'v2.2.1';
-const APP_UPDATED = '2026-12-28';
+const APP_VERSION = 'v2.3.0';
+const APP_UPDATED = '2026-12-29';
 const CACHE_SCHEMA_VERSION = 2;
 const ERROR_LOG_KEY = 'kakeibo_error_log';
 const LAST_RECEIPT_AT_KEY = 'kakeibo_last_receipt_at';
@@ -1992,6 +2069,7 @@ const UI_ICON_PATHS = {
   chevronRight: '<polyline points="9 18 15 12 9 6"></polyline>',
   cloud: '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>',
   receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"></path><line x1="8" y1="8" x2="16" y2="8"></line><line x1="8" y1="12" x2="16" y2="12"></line><line x1="8" y1="16" x2="12" y2="16"></line>',
+  split: '<path d="M16 3h5v5"></path><path d="M8 3H3v5"></path><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"></path><path d="m15 9 6-6"></path>',
   sparkles: '<path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path>',
   trash: '<polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>',
   uploadCloud: '<polyline points="16 16 12 12 8 16"></polyline><line x1="12" y1="12" x2="12" y2="21"></line><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"></path>',
@@ -2031,6 +2109,55 @@ function renderReadabilityControls() {
   const srow = document.getElementById('soundToggleRow');
   if (ssw) ssw.classList.toggle('on', soundOn);
   if (srow && srow.setAttribute) srow.setAttribute('aria-checked', soundOn ? 'true' : 'false');
+  renderSettingsSummaries();
+}
+
+function setSettingsAccOpen(key, open) {
+  const card = document.querySelector && document.querySelector(`#view-settings .settings-acc[data-acc="${key}"]`);
+  if (!card || !card.classList) return false;
+  const isOpen = Boolean(open);
+  card.classList.toggle('open', isOpen);
+  const head = card.querySelector && card.querySelector('.settings-acc-head');
+  if (head && head.setAttribute) head.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  return isOpen;
+}
+
+function toggleSettingsAcc(key) {
+  const card = document.querySelector && document.querySelector(`#view-settings .settings-acc[data-acc="${key}"]`);
+  if (!card || !card.classList) return false;
+  sfxTap();
+  return setSettingsAccOpen(key, !card.classList.contains('open'));
+}
+
+function renderSettingsSummaries() {
+  const catEl = document.getElementById('accSumCat');
+  if (catEl) catEl.textContent = `${state.categories.length}件`;
+
+  const textEl = document.getElementById('accSumText');
+  if (textEl) {
+    const lbl = TEXT_SIZE_LABELS[getSavedTextSize()] || '標準';
+    textEl.textContent = getSavedClearMode() ? `${lbl}・くっきり` : lbl;
+  }
+
+  const themeEl = document.getElementById('accSumTheme');
+  if (themeEl) {
+    const cur = APP_THEMES.find(t => t.id === getSavedTheme()) || APP_THEMES[1];
+    themeEl.innerHTML = `<span class="settings-theme-dot" style="background:${cur.swatch};"></span><span>${esc(cur.name)}</span>`;
+  }
+
+  const syncEl = document.getElementById('accSumSync');
+  if (syncEl) {
+    const cfg = getConfig();
+    const ok = Boolean(cfg.url && cfg.token);
+    syncEl.textContent = ok ? '連携済' : '未設定';
+    if (syncEl.classList) {
+      syncEl.classList.toggle('ok', ok);
+      syncEl.classList.toggle('warn', !ok);
+    }
+  }
+
+  const infoEl = document.getElementById('accSumInfo');
+  if (infoEl) infoEl.textContent = APP_VERSION;
 }
 
 function applyTextSize(size, notify = false) {
@@ -2098,6 +2225,7 @@ function renderThemePicker() {
       <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(t.name)}</span>
     </button>
   `).join('');
+  renderSettingsSummaries();
 }
 
 let state = {
@@ -2351,6 +2479,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
   } else {
     switchTab('settings');
+    setSettingsAccOpen('sync', true);
     toast('最初に自分のGAS URLと合言葉を設定してください');
   }
 });
@@ -3575,6 +3704,106 @@ function splitDupMemo(rawMemo) {
   };
 }
 
+function buildPendingCardHtml(t, { isSplit = false, dupDetail = '', isDup = false, receiptId = '', learnedCorrected = false, selectedCat = '', origAmount = null } = {}) {
+  const isTouch = typeof window !== 'undefined' && ('ontouchstart' in window) && (navigator.maxTouchPoints > 0);
+  const roAttr = isTouch ? 'readonly="readonly"' : '';
+  const amtNum = Math.max(0, Math.round(Number(t.amount) || 0));
+  const origNum = origAmount != null ? origAmount : (isSplit ? 0 : amtNum);
+  const amtText = amtNum > 0 ? amtNum.toLocaleString() : '';
+  const catVal = selectedCat || t.category;
+  return `
+    <div class="pending-card ${isDup?'dup':''}" data-id="${esc(t.id)}" ${isSplit ? 'data-split="1"' : ''}>
+      <div class="pending-card-head">
+        <div style="min-width:0; flex:1;">
+          <label style="display:flex; align-items:center; gap:6px; font-weight:700; font-size:13px; flex-wrap:wrap;">
+            <input type="checkbox" class="p-chk" ${isDup?'':'checked'}>
+            ${isDup
+              ? `<span class="inline-row" style="color:#E65100; gap:4px;">${uiIcon('alert', 14)}<span>重複疑い</span></span>${dupDetail ? `<span class="dup-detail">${esc(dupDetail)}</span>` : ''}`
+              : '確定対象'}
+            ${isSplit ? `<span class="p-split-badge">${uiIcon('split', 12)}<span>レシート分割</span></span>` : ''}
+            ${learnedCorrected ? `<span class="learned-badge">${uiIcon('sparkles', 12)}<span>自動設定</span></span>` : ''}
+          </label>
+        </div>
+        <button type="button" onclick="rejectSinglePending('${esc(t.id)}')" class="inline-row" style="border:none;background:none;color:var(--red);font-size:13px;font-weight:600;flex-shrink:0;padding:2px 0;gap:3px;cursor:pointer;">${uiIcon('trash', 14)}<span>却下</span></button>
+      </div>
+      ${receiptId ? `<div class="pending-receipt-bar"><button type="button" class="btn-receipt" onclick="openReceiptViewer('${esc(receiptId)}')">${uiIcon('receipt', 14)}<span>レシートを見る</span></button></div>` : ''}
+      <div class="pending-row">
+        <input type="date" class="p-date" value="${esc(t.date)}" style="flex:1; min-width:165px;">
+        <select class="p-type" style="width:88px; flex-shrink:0;" onchange="onPendingTypeChange(this)">
+          <option value="支出" ${t.type==='支出'?'selected':''}>支出</option>
+          <option value="収入" ${t.type==='収入'?'selected':''}>収入</option>
+        </select>
+      </div>
+      <div class="pending-row">
+        <select class="p-cat" style="flex:1.15; min-width:0;">${buildCatOptions(t.type, catVal)}</select>
+        <div class="p-amt-wrap">
+          <input type="text" inputmode="none" autocomplete="off" ${roAttr} class="p-amt" value="${esc(amtText)}" data-orig-amount="${origNum}" onclick="openCalcPad(this)" onfocus="openCalcPad(this)" oninput="updatePendingSplitUi(this)">
+          <span>円</span>
+        </div>
+      </div>
+      <div class="pending-row">
+        <input type="text" class="p-memo" value="${esc(t.memo)}" placeholder="メモ（店名・品目など）" style="width:100%;">
+      </div>
+      <div class="p-split-bar"></div>
+    </div>`;
+}
+
+function updatePendingSplitUi(inputEl) {
+  if (!inputEl || !inputEl.closest) return;
+  const card = inputEl.closest('.pending-card');
+  if (!card) return;
+  const bar = card.querySelector('.p-split-bar');
+  if (!bar) return;
+  const orig = Math.round(Number(inputEl.dataset.origAmount) || 0);
+  const cur = parseAmountInput(inputEl.value);
+  if (orig > 0 && Number.isFinite(cur) && cur > 0 && orig > cur) {
+    const diff = orig - cur;
+    bar.innerHTML = `<button type="button" class="p-split-btn" onclick="splitPendingCard(this)">${uiIcon('split', 13)}<span>差し引いた ${diff.toLocaleString()}円を別行で追加</span></button>`;
+    bar.classList.add('show');
+  } else {
+    bar.innerHTML = '';
+    bar.classList.remove('show');
+  }
+}
+
+function pickAlternateCategory(type, excludeCat) {
+  const list = state.categories.filter(c => c.type === type);
+  if (excludeCat !== '日用品' && list.some(c => c.name === '日用品')) return '日用品';
+  const diff = list.find(c => c.name !== excludeCat);
+  return diff ? diff.name : (excludeCat || (list[0] ? list[0].name : 'その他'));
+}
+
+function splitPendingCard(btnEl) {
+  const srcCard = btnEl && btnEl.closest ? btnEl.closest('.pending-card') : null;
+  if (!srcCard) return;
+  const amtInput = srcCard.querySelector('.p-amt');
+  const orig = Math.round(Number(amtInput.dataset.origAmount) || 0);
+  const cur = parseAmountInput(amtInput.value);
+  if (!(orig > 0 && Number.isFinite(cur) && cur > 0 && orig > cur)) return;
+
+  const diff = orig - cur;
+  if (activeCalcInput === amtInput) closeCalcPad(true);
+  amtInput.value = cur.toLocaleString();
+  // 元カードの基準額を現在値へ更新（3分割以降も自然に連続対応＆ボタン非表示）
+  amtInput.dataset.origAmount = String(cur);
+  updatePendingSplitUi(amtInput);
+
+  const srcType = srcCard.querySelector('.p-type').value;
+  const srcCat = srcCard.querySelector('.p-cat').value;
+  const srcDate = srcCard.querySelector('.p-date').value;
+  const srcMemo = srcCard.querySelector('.p-memo').value.trim();
+  const splitId = `tmp_split_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+  const altCat = pickAlternateCategory(srcType, srcCat);
+
+  const html = buildPendingCardHtml(
+    { id: splitId, date: srcDate, type: srcType, amount: diff, category: altCat, memo: srcMemo },
+    { isSplit: true, selectedCat: altCat, origAmount: diff }
+  );
+  srcCard.insertAdjacentHTML('afterend', html);
+  sfxSwitch();
+  toast(`差し引いた ${diff.toLocaleString()}円の行を追加しました`);
+}
+
 function openPendingModal() {
   const pending = state.transactions.filter(t => t.status === '未確認');
   const body = document.getElementById('pendingListBody');
@@ -3584,56 +3813,35 @@ function openPendingModal() {
     const isDup = Boolean(t.duplicate || dupDetail);
     const receiptId = state.txReceiptMap[t.id] || '';
     const learned = inferLearnedCategory(t.type, cleanMemo, t.category);
-    const selectedCat = learned.category;
-    return `
-    <div class="pending-card ${isDup?'dup':''}" data-id="${esc(t.id)}">
-      <div class="pending-card-head">
-        <div style="min-width:0; flex:1;">
-          <label style="display:flex; align-items:center; gap:6px; font-weight:700; font-size:13px; flex-wrap:wrap;">
-            <input type="checkbox" class="p-chk" ${isDup?'':'checked'}>
-            ${isDup
-              ? `<span class="inline-row" style="color:#E65100; gap:4px;">${uiIcon('alert', 14)}<span>重複疑い</span></span>${dupDetail ? `<span class="dup-detail">${esc(dupDetail)}</span>` : ''}`
-              : '確定対象'}
-            ${learned.corrected ? `<span class="learned-badge">${uiIcon('sparkles', 12)}<span>自動設定</span></span>` : ''}
-          </label>
-        </div>
-        <button onclick="rejectSinglePending('${esc(t.id)}')" class="inline-row" style="border:none;background:none;color:var(--red);font-size:13px;font-weight:600;flex-shrink:0;padding:2px 0;gap:3px;cursor:pointer;">${uiIcon('trash', 14)}<span>却下</span></button>
-      </div>
-      ${receiptId ? `<div class="pending-receipt-bar"><button type="button" class="btn-receipt" onclick="openReceiptViewer('${esc(receiptId)}')">${uiIcon('receipt', 14)}<span>レシートを見る</span></button></div>` : ''}
-      <div class="pending-row">
-        <input type="date" class="p-date" value="${t.date}" style="flex:1; min-width:165px;">
-        <select class="p-type" style="width:88px; flex-shrink:0;" onchange="onPendingTypeChange(this)">
-          <option value="支出" ${t.type==='支出'?'selected':''}>支出</option>
-          <option value="収入" ${t.type==='収入'?'selected':''}>収入</option>
-        </select>
-      </div>
-      <div class="pending-row">
-        <select class="p-cat" style="flex:1.15; min-width:0;">${buildCatOptions(t.type, selectedCat)}</select>
-        <div class="p-amt-wrap">
-          <input type="number" inputmode="numeric" class="p-amt" value="${t.amount}">
-          <span>円</span>
-        </div>
-      </div>
-      <div class="pending-row">
-        <input type="text" class="p-memo" value="${esc(cleanMemo)}" placeholder="メモ（店名・品目など）" style="width:100%;">
-      </div>
-    </div>`;
+    return buildPendingCardHtml(
+      { ...t, memo: cleanMemo },
+      { isSplit: false, dupDetail, isDup, receiptId, learnedCorrected: learned.corrected, selectedCat: learned.category, origAmount: t.amount }
+    );
   }).join('');
   document.getElementById('pendingModal').classList.add('open');
 }
 
 async function rejectSinglePending(id) {
   const realId = resolveTxId(id);
-  mutationEpoch++;
-  sfxDelete();
-  state.transactions = state.transactions.filter(t => t.id !== realId);
-  saveCache();
-  lastRenderedSnapshot = '';
   const cards = document.querySelectorAll('#pendingListBody .pending-card');
-  cards.forEach(c => { if (resolveTxId(c.dataset.id) === realId) c.remove(); });
+  let targetCard = null;
+  cards.forEach(c => { if (resolveTxId(c.dataset.id) === realId) targetCard = c; });
+  const isSplitOnly = Boolean(targetCard && targetCard.dataset.split === '1');
+
+  if (activeCalcInput && targetCard && targetCard.contains(activeCalcInput)) {
+    closeCalcPad(false);
+  }
+  sfxDelete();
+  if (targetCard) targetCard.remove();
   if (document.querySelectorAll('#pendingListBody .pending-card').length === 0) {
     closeModal('pendingModal');
   }
+  if (isSplitOnly) return;
+
+  mutationEpoch++;
+  state.transactions = state.transactions.filter(t => t.id !== realId);
+  saveCache();
+  lastRenderedSnapshot = '';
   await cleanupResolvedReceipts([realId]);
   renderPendingBanner();
   renderCalendar();
@@ -3643,35 +3851,54 @@ async function rejectSinglePending(id) {
 
 async function submitPendingBatch() {
   if (!canRunAction('submitPendingBatch', 700)) return;
-  const items = [];
+  closeCalcPad(true);
+  const approveItems = [];
+  const splitAddItems = [];
   const checkedCards = [];
   let invalidMsg = '';
   document.querySelectorAll('#pendingListBody .pending-card').forEach(card => {
     if (!card.querySelector('.p-chk').checked) return;
     const date = card.querySelector('.p-date').value;
-    const amount = Math.round(Number(card.querySelector('.p-amt').value));
+    const amount = parseAmountInput(card.querySelector('.p-amt').value);
     if (!date) { invalidMsg = '日付が空の明細があります'; return; }
     if (!Number.isFinite(amount) || amount <= 0) { invalidMsg = '金額が0円以下の明細があります（不要ならチェックを外してください）'; return; }
     checkedCards.push(card);
-    items.push({
-      id: resolveTxId(card.dataset.id), status: '確定',
-      date, type: card.querySelector('.p-type').value,
+    const payload = {
+      status: '確定',
+      date,
+      type: card.querySelector('.p-type').value,
       amount,
-      category: card.querySelector('.p-cat').value, memo: card.querySelector('.p-memo').value.trim()
-    });
+      category: card.querySelector('.p-cat').value,
+      memo: card.querySelector('.p-memo').value.trim(),
+      duplicate: false
+    };
+    if (card.dataset.split === '1') {
+      splitAddItems.push({ tempId: card.dataset.id, tx: payload });
+    } else {
+      approveItems.push({ id: resolveTxId(card.dataset.id), ...payload });
+    }
   });
   if (invalidMsg) return toast(invalidMsg);
-  if (items.length === 0) return toast('確定する行にチェックを入れてください');
+  const totalCount = approveItems.length + splitAddItems.length;
+  if (totalCount === 0) return toast('確定する行にチェックを入れてください');
 
   mutationEpoch++;
   sfxApprove();
-  items.forEach(item => {
+  approveItems.forEach(item => {
     const idx = state.transactions.findIndex(t => t.id === item.id);
     if (idx >= 0) state.transactions[idx] = { ...state.transactions[idx], ...item, status: '確定' };
   });
+  splitAddItems.forEach(sp => {
+    state.transactions.push({ id: sp.tempId, ...sp.tx });
+  });
   saveCache();
   lastRenderedSnapshot = '';
-  enqueueSyncOp({ action: 'approve_batch', payload: { items } });
+  if (approveItems.length > 0) {
+    enqueueSyncOp({ action: 'approve_batch', payload: { items: approveItems } });
+  }
+  splitAddItems.forEach(sp => {
+    enqueueSyncOp({ action: 'add_tx', tempId: sp.tempId, payload: { tx: sp.tx } });
+  });
 
   // カードを順番にシュッと片付けてから閉じる（Duolingo風の爽快演出）
   if (!prefersReducedMotion() && checkedCards.length > 0 && checkedCards.length <= 12) {
@@ -3680,9 +3907,11 @@ async function submitPendingBatch() {
   }
 
   closeModal('pendingModal');
-  await cleanupResolvedReceipts(items.map(i => i.id));
+  if (approveItems.length > 0) {
+    await cleanupResolvedReceipts(approveItems.map(i => i.id));
+  }
   renderAll();
-  showCenterHud(`${items.length}件を確定しました`, true, 'トレイがすっきり！');
+  showCenterHud(`${totalCount}件を確定しました`, true, 'トレイがすっきり！');
 }
 
 function shiftMonth(delta) {
@@ -3725,10 +3954,7 @@ function renderCalendar() {
   let html = ['日','月','火','水','木','金','土'].map((d, i) => `<div class="cal-head ${i===0?'sun':i===6?'sat':''}">${d}</div>`).join('');
   for (let i = firstDay - 1; i >= 0; i--) html += `<div class="cal-cell other"><div class="cal-day">${prevLast - i}</div></div>`;
   const isXLarge = getSavedTextSize() === 'xlarge';
-  const fmtCal = v => {
-    if (isXLarge) return formatCompactYen(v);
-    return v >= 1000000 ? formatCompactYen(v) : v.toLocaleString();
-  };
+  const fmtCal = v => formatCalendarYen(v, isXLarge);
   for (let d = 1; d <= daysInMonth; d++) {
     const ds = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     const dow = (firstDay + d - 1) % 7;
@@ -3894,7 +4120,7 @@ function openEditModal(id) {
   document.getElementById('edId').value = tx.id;
   document.getElementById('edType').value = tx.type;
   populateCatSelect('edCategory', tx.type, tx.category, true);
-  document.getElementById('edAmount').value = tx.amount;
+  document.getElementById('edAmount').value = Number(tx.amount || 0).toLocaleString();
   document.getElementById('edMemo').value = tx.memo;
   document.getElementById('edDate').value = tx.date;
   document.getElementById('editModal').classList.add('open');
@@ -4005,13 +4231,27 @@ function getRecentMonths(y, m, count = 6) {
   return res;
 }
 
+function formatJapaneseMan(n) {
+  const man = n / 10000;
+  if (n >= 1000000) return `${Math.round(man)}万`;
+  return Number.isInteger(man) ? `${man}万` : `${man.toFixed(1).replace(/\.0$/, '')}万`;
+}
+
+function formatCalendarYen(val, isXLarge = false) {
+  const n = Math.abs(Math.round(Number(val) || 0));
+  if (n === 0) return '0';
+  if (isXLarge) {
+    // 案2確定：1〜9,999円は3桁カンマ付き実数字、1万円以上は日本語「万」表記（k表記廃止）
+    return n >= 10000 ? formatJapaneseMan(n) : n.toLocaleString();
+  }
+  return n >= 1000000 ? formatJapaneseMan(n) : n.toLocaleString();
+}
+
 function formatCompactYen(val) {
   const n = Math.abs(Math.round(Number(val) || 0));
   if (n === 0) return '0';
-  if (n >= 1000000) return `${(n / 10000).toFixed(0)}万`;
-  if (n >= 10000) return `${(n / 10000).toFixed(1)}万`;
-  if (n >= 1000) return `${(n / 1000).toFixed(1)}k`;
-  return String(n);
+  if (n >= 10000) return formatJapaneseMan(n);
+  return n.toLocaleString();
 }
 
 function getConfirmedTxForMonth(y, m, type = null) {
@@ -4409,11 +4649,23 @@ function openGraphCatDetail(catName) {
   document.getElementById('graphCatModal').classList.add('open');
 }
 
+function validateGasExecUrl(url) {
+  const u = String(url || '').trim();
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/\s]+\/exec(?:\?.*)?$/.test(u)) {
+    return {
+      ok: false,
+      message: '連携URLの形式が違います（HTTP 405防止）。https://script.google.com/macros/s/.../exec で終わる「個人用GASのウェブアプリURL」を貼り付けてください。'
+    };
+  }
+  return { ok: true, message: '' };
+}
+
 async function saveConfig() {
   const url = document.getElementById('cfgUrl').value.trim();
   const token = document.getElementById('cfgToken').value.trim();
   if (!url || !token) return toast('URLと合言葉の両方を入力してください');
-  if (!/^https:\/\/.+/.test(url)) return toast('GAS URLは https:// から始まる正しいURLを入力してください');
+  const urlCheck = validateGasExecUrl(url);
+  if (!urlCheck.ok) return toast(urlCheck.message);
   const prevUrl = localStorage.getItem('kakeibo_gas_url') || '';
   if (prevUrl && prevUrl !== url) {
     const unsynced = loadSyncOutbox().length;
@@ -4432,6 +4684,7 @@ async function saveConfig() {
   localStorage.setItem('kakeibo_token', token);
   localStorage.removeItem('kakeibo_cache');
   lastRenderedSnapshot = '';
+  renderSettingsSummaries();
   const ok = await syncData(false);
   if (ok) {
     showCenterHud('連携完了しました');
@@ -4462,6 +4715,7 @@ function renderSettingsCats() {
         <button type="button" class="cat-act-btn danger" onclick="removeCategory('${esc(c.id)}')">削除</button>
       </div>
     </div>`).join('');
+  renderSettingsSummaries();
 }
 
 const CAT_PRESET_COLORS = [
@@ -4663,6 +4917,7 @@ function renderMaintenanceStatus() {
       discardBtn.innerHTML = `${uiIcon('trash', 15)}<span>未送信エラーを削除（${totalFailed}件）</span>`;
     }
   }
+  renderSettingsSummaries();
 }
 
 function reloadLatestApp() {
@@ -4907,6 +5162,20 @@ function hasCalcOperator(raw) {
   return /[0-9][+\-*/]/.test(s);
 }
 
+function formatCalcDisplay(raw) {
+  const s = String(raw || '').replace(/,/g, '');
+  if (!s) return '';
+  return s.replace(/(\d+)(\.\d*)?/g, (_, intPart, decPart) => {
+    const formatted = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return decPart ? `${formatted}${decPart}` : formatted;
+  });
+}
+
+function isCalcTargetInput(el) {
+  if (!el) return false;
+  return el.id === 'inAmount' || el.id === 'edAmount' || (el.classList && el.classList.contains('p-amt'));
+}
+
 function initCalcPadHandlers() {
   const isTouch = ('ontouchstart' in window) && (navigator.maxTouchPoints > 0);
   ['inAmount', 'edAmount'].forEach(id => {
@@ -4931,7 +5200,7 @@ function initCalcPadHandlers() {
     if (!activeCalcInput) return;
     const t = e.target;
     if (!t || t === activeCalcInput) return;
-    if (t.id === 'inAmount' || t.id === 'edAmount') return;
+    if (isCalcTargetInput(t)) return;
     if (t.closest && t.closest('#calcPadWrap')) return;
     closeCalcPad(true);
   });
@@ -4942,7 +5211,7 @@ function initCalcPadHandlers() {
     const t = e.target;
     if (!t || t === activeCalcInput) return;
     if (t.closest && t.closest('#calcPadWrap')) return;
-    if (t.tagName === 'SELECT' || (t.tagName === 'INPUT' && t.id !== 'inAmount' && t.id !== 'edAmount')) {
+    if (t.tagName === 'SELECT' || (t.tagName === 'INPUT' && !isCalcTargetInput(t))) {
       closeCalcPad(true);
     }
   }, { passive: true });
@@ -4950,9 +5219,22 @@ function initCalcPadHandlers() {
 
 function openCalcPad(inputEl) {
   if (!inputEl) return;
+  if (activeCalcInput && activeCalcInput !== inputEl) {
+    if (hasCalcOperator(activeCalcInput.value)) {
+      const prevRes = evalCalcExpr(activeCalcInput.value);
+      if (prevRes !== null) activeCalcInput.value = prevRes > 0 ? prevRes.toLocaleString() : '';
+    } else if (activeCalcInput.value) {
+      activeCalcInput.value = formatCalcDisplay(activeCalcInput.value);
+    }
+    if (activeCalcInput.classList && activeCalcInput.classList.contains('p-amt')) {
+      updatePendingSplitUi(activeCalcInput);
+    }
+  }
   document.querySelectorAll('.calc-focused').forEach(el => el.classList.remove('calc-focused'));
   activeCalcInput = inputEl;
-  const hostBox = inputEl.closest && (inputEl.closest('.amount-box') || inputEl.closest('.form-row'));
+  const hostBox = (inputEl.classList && inputEl.classList.contains('p-amt'))
+    ? inputEl
+    : (inputEl.closest && (inputEl.closest('.amount-box') || inputEl.closest('.form-row')));
   if (hostBox) hostBox.classList.add('calc-focused');
   const wrap = document.getElementById('calcPadWrap');
   wrap.classList.add('open');
@@ -4969,10 +5251,18 @@ function openCalcPad(inputEl) {
 }
 
 function closeCalcPad(evaluateFirst = true) {
-  if (evaluateFirst && activeCalcInput && hasCalcOperator(activeCalcInput.value)) {
-    const result = evalCalcExpr(activeCalcInput.value);
-    if (result !== null) {
-      activeCalcInput.value = result > 0 ? String(result) : '';
+  const prevInput = activeCalcInput;
+  if (evaluateFirst && prevInput) {
+    if (hasCalcOperator(prevInput.value)) {
+      const result = evalCalcExpr(prevInput.value);
+      if (result !== null) {
+        prevInput.value = result > 0 ? result.toLocaleString() : '';
+      }
+    } else if (prevInput.value) {
+      prevInput.value = formatCalcDisplay(prevInput.value);
+    }
+    if (prevInput.classList && prevInput.classList.contains('p-amt')) {
+      updatePendingSplitUi(prevInput);
     }
   }
   document.querySelectorAll('.calc-focused').forEach(el => el.classList.remove('calc-focused'));
@@ -5036,78 +5326,72 @@ function pulseCalcInput(input, cls = 'num-pop') {
 function calcPress(key) {
   const input = activeCalcInput || document.getElementById('inAmount');
   if (!input) return;
-  let val = String(input.value || '');
+  const rawVal = String(input.value || '').replace(/,/g, '');
+  const finishCalcInput = (nextRaw, popCls = 'num-pop') => {
+    input.value = formatCalcDisplay(nextRaw);
+    pulseCalcInput(input, popCls);
+    updateCalcPreview();
+    if (input.classList && input.classList.contains('p-amt')) {
+      updatePendingSplitUi(input);
+    }
+  };
 
   if (key === 'AC') {
     sfxTap();
-    input.value = '';
-    pulseCalcInput(input, 'num-pop');
-    updateCalcPreview();
+    finishCalcInput('', 'num-pop');
     return;
   }
   if (key === 'BS') {
     sfxTap();
-    input.value = val.slice(0, -1);
-    pulseCalcInput(input, 'num-pop');
-    updateCalcPreview();
+    finishCalcInput(rawVal.slice(0, -1), 'num-pop');
     return;
   }
   if (key === '=') {
-    if (!val) return;
-    const norm = normalizeCalcExpr(val);
+    if (!rawVal) return;
+    const norm = normalizeCalcExpr(rawVal);
     if (/\/0+(?:\.0+)?(?![0-9.])/.test(norm)) {
       toast('0では割れません');
       return;
     }
-    const result = evalCalcExpr(val);
+    const result = evalCalcExpr(rawVal);
     if (result === null) {
       toast('計算式を確認してください');
       return;
     }
     sfxSwitch();
-    input.value = String(result);
-    pulseCalcInput(input, 'eq-pop');
-    updateCalcPreview();
+    finishCalcInput(String(result), 'eq-pop');
     return;
   }
 
-  if (val.length >= 30) return;
+  if (rawVal.length >= 30) return;
   sfxTap();
 
   const isOp = ['+', '-', '×', '÷'].includes(key);
   if (isOp) {
-    if (!val) return;
-    if (/[+\-×÷]$/.test(val)) {
-      input.value = val.slice(0, -1) + key;
-    } else if (val.endsWith('.')) {
-      input.value = val.slice(0, -1) + key;
+    if (!rawVal) return;
+    if (/[+\-×÷]$/.test(rawVal) || rawVal.endsWith('.')) {
+      finishCalcInput(rawVal.slice(0, -1) + key, 'num-pop');
     } else {
-      input.value = val + key;
+      finishCalcInput(rawVal + key, 'num-pop');
     }
-    pulseCalcInput(input, 'num-pop');
-    updateCalcPreview();
     return;
   }
 
   if (key === '.') {
-    const lastSegment = val.split(/[+\-×÷]/).pop() || '';
+    const lastSegment = rawVal.split(/[+\-×÷]/).pop() || '';
     if (lastSegment.includes('.')) return;
-    input.value = lastSegment === '' ? `${val}0.` : `${val}.`;
-    pulseCalcInput(input, 'num-pop');
-    updateCalcPreview();
+    finishCalcInput(lastSegment === '' ? `${rawVal}0.` : `${rawVal}.`, 'num-pop');
     return;
   }
 
   // 数字 0-9
-  const lastSegment = val.split(/[+\-×÷]/).pop() || '';
+  const lastSegment = rawVal.split(/[+\-×÷]/).pop() || '';
   if (lastSegment === '0' && key === '0') return;
   if (lastSegment === '0' && key !== '0') {
-    input.value = val.slice(0, -1) + key;
+    finishCalcInput(rawVal.slice(0, -1) + key, 'num-pop');
   } else {
-    input.value = val + key;
+    finishCalcInput(rawVal + key, 'num-pop');
   }
-  pulseCalcInput(input, 'num-pop');
-  updateCalcPreview();
 }
 
 /* ===== このアプリの仕組み（アーキテクチャ図解） ===== */
@@ -5259,6 +5543,7 @@ function toDateStr(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padS
 function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function closeModal(id) {
   if (id === 'editModal') closeCalcPad(false);
+  if (id === 'pendingModal') closeCalcPad(true);
   if (id === 'archModal') closeArchPop();
   document.getElementById(id).classList.remove('open');
 }
