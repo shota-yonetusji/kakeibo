@@ -67,6 +67,7 @@
     --btn-pad-y: 14px;
     --calc-key-h: 52px;
     --calc-key-fs: 22px;
+    --calc-open-pad: 350px;
     --theme-cols: 2;
   }
   html[data-text-size="large"] {
@@ -83,6 +84,7 @@
     --btn-pad-y: 15px;
     --calc-key-h: 56px;
     --calc-key-fs: 24px;
+    --calc-open-pad: 380px;
     --theme-cols: 2;
   }
   html[data-text-size="xlarge"] {
@@ -99,6 +101,7 @@
     --btn-pad-y: 16px;
     --calc-key-h: 60px;
     --calc-key-fs: 26px;
+    --calc-open-pad: 420px;
     --theme-cols: 1;
   }
   html[data-clear="on"] {
@@ -835,9 +838,9 @@
   .ios-dialog-ok { color: var(--primary); font-weight: 700; }
   .ios-dialog-ok.danger { color: var(--red); }
 
-  /* iOS風 カスタム電卓キーパッド */
-  body.calc-open { padding-bottom: calc(340px + env(safe-area-inset-bottom)); }
-  .modal-sheet.calc-open { padding-bottom: calc(330px + env(safe-area-inset-bottom)); }
+  /* iOS風 カスタム電卓キーパッド（v2.5.1: ツールバーをシート内包にして背面ボタン重なりを構造的に根絶） */
+  body.calc-open { padding-bottom: calc(var(--calc-open-pad) + env(safe-area-inset-bottom)); }
+  .modal-sheet.calc-open { padding-bottom: calc(var(--calc-open-pad) + env(safe-area-inset-bottom)); }
   #calcPadWrap {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 65;
     transform: translateY(108%);
@@ -848,43 +851,42 @@
     transform: translateY(0);
     pointer-events: auto;
   }
+  .calc-sheet {
+    background: rgba(242, 244, 250, 0.96);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    backdrop-filter: saturate(180%) blur(24px);
+    border-top: 1px solid rgba(255, 255, 255, 0.92);
+    border-radius: 24px 24px 0 0;
+    padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+    box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.14);
+  }
   .calc-top-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 0 14px 10px;
-    pointer-events: none;
+    max-width: 520px; margin: 0 auto 10px;
+    padding: 0 2px 8px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
   }
   .calc-pill {
     pointer-events: auto;
-    border: 1px solid rgba(255, 255, 255, 0.85);
-    background: rgba(255, 255, 255, 0.92);
-    -webkit-backdrop-filter: saturate(180%) blur(18px);
-    backdrop-filter: saturate(180%) blur(18px);
+    border: 1px solid var(--border);
+    background: #FFFFFF;
     color: var(--primary);
-    border-radius: 999px; padding: 8px 18px;
+    border-radius: 999px; padding: 7px 16px;
     font-size: 14.5px; font-weight: 700; cursor: pointer;
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
     touch-action: manipulation;
-    flex-shrink: 0;
+    flex-shrink: 0; white-space: nowrap;
   }
   .calc-pill:active { transform: scale(0.96); }
   .calc-pill.done { background: linear-gradient(135deg, var(--primary-1), var(--primary-2)); color: #fff; border-color: transparent; box-shadow: var(--btn-shadow); }
   .calc-preview-pill {
     pointer-events: none;
-    display: none; max-width: 52vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    background: rgba(31, 36, 48, 0.86); color: #fff;
-    border-radius: 999px; padding: 6px 13px;
+    display: none; max-width: 48vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    background: rgba(31, 36, 48, 0.88); color: #fff;
+    border-radius: 999px; padding: 5px 12px;
     font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums;
   }
   .calc-preview-pill.show { display: inline-block; }
-  .calc-sheet {
-    background: rgba(242, 244, 250, 0.94);
-    -webkit-backdrop-filter: saturate(180%) blur(24px);
-    backdrop-filter: saturate(180%) blur(24px);
-    border-top: 1px solid rgba(255, 255, 255, 0.85);
-    border-radius: 26px 26px 0 0;
-    padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
-    box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.12);
-  }
   .calc-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -948,12 +950,14 @@
   button:focus:not(:focus-visible) { outline: none; }
   .month-nav { gap: var(--sp-2); font-size: clamp(16px, var(--fs-lg), 18px); letter-spacing: -0.01em; }
   html[data-text-size="xlarge"] .month-nav { gap: var(--sp-1); transform: translateX(-14px); }
+  .month-nav.has-pill { transform: translateX(-20px); }
+  html[data-text-size="xlarge"] .month-nav.has-pill { gap: 2px; transform: translateX(-30px); font-size: 16.5px; }
   .month-nav button { width: 40px; height: 40px; background: transparent; position: relative; }
   .month-nav button::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: rgba(255,255,255,0.16); transition: background 0.15s ease; z-index: -1; }
   .month-nav button:active::before { background: rgba(255,255,255,0.3); }
   .icon-btn { right: var(--sp-2); bottom: 6px; min-width: 44px; height: 44px; background: transparent; }
   .icon-btn::before { content: ""; position: absolute; inset: 4px; border-radius: var(--r-pill); background: rgba(255,255,255,0.2); z-index: -1; }
-  .icon-btn[style*="width:auto"] { right: var(--layout-margin); height: 36px; bottom: 10px; padding: 0 var(--sp-3) !important; background: rgba(255,255,255,0.22); }
+  .icon-btn[style*="width:auto"] { right: var(--layout-margin); height: 36px; bottom: 10px; padding: 0 var(--sp-3) !important; background: rgba(255,255,255,0.22); white-space: nowrap; }
   .icon-btn[style*="width:auto"]::before { display: none; }
   .card { margin: var(--section-gap) var(--layout-margin); border-radius: var(--r-lg); border: 1px solid var(--border); box-shadow: var(--shadow-card); }
   #view-settings .card { padding: var(--card-pad-x) !important; }
@@ -964,7 +968,8 @@
   .amount-box input { letter-spacing: -0.025em; }
   .form-row { min-height: 48px; padding: var(--row-pad-y) var(--card-pad-x); gap: var(--sp-3); }
   .form-row::after { left: var(--card-pad-x); right: var(--card-pad-x); }
-  .form-row label { color: var(--sub); font-weight: 600; width: 96px; }
+  .form-row label { color: var(--sub); font-weight: 600; width: 96px; white-space: nowrap; }
+  html[data-text-size="xlarge"] .form-row label { width: 114px; }
   .btn-primary { width: calc(100% - (var(--layout-margin) * 2)); margin: var(--sp-3) var(--layout-margin) var(--sp-2); min-height: 48px; padding: var(--btn-pad-y) var(--card-pad-x); border-radius: var(--r-pill); box-shadow: var(--btn-shadow); }
   .btn-sub { width: calc(100% - (var(--layout-margin) * 2)); margin: 0 var(--layout-margin) var(--sp-2); min-height: 44px; padding: calc(var(--btn-pad-y) - 2px) var(--card-pad-x); gap: var(--sp-2); border-radius: var(--r-pill); box-shadow: var(--shadow-card); }
   #view-settings .btn-primary, #view-settings .btn-sub { width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
@@ -999,7 +1004,8 @@
   .modal-sheet { border-radius: var(--r-sheet) var(--r-sheet) 0 0; }
   .modal-close-btn { width: 34px; height: 34px; }
   .pending-card { margin: var(--sp-3) var(--layout-margin); padding: var(--sp-3); border-radius: var(--r-md); box-shadow: var(--shadow-card); }
-  .pending-row input, .pending-row select { height: 40px; border-radius: var(--r-sm); background: var(--surface-subtle); }
+  .pending-row input, .pending-row select { height: 42px; min-height: 42px; border-radius: var(--r-sm); background: var(--surface-subtle); }
+  .pending-row input[type="date"] { -webkit-appearance: none; appearance: none; line-height: 26px; }
   .p-amt.calc-focused { border-color: var(--primary) !important; background: color-mix(in srgb, var(--primary-light) 45%, #fff) !important; box-shadow: 0 0 0 3px var(--primary-light); outline: none; }
   .p-split-bar { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); justify-content: flex-end; }
   .p-split-bar.show { display: flex; }
@@ -1028,6 +1034,9 @@
   .settings-acc-left { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; font-size: var(--fs-md); font-weight: 800; letter-spacing: -0.01em; }
   .settings-acc-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; max-width: 48%; }
   .settings-acc-summary { font-size: var(--fs-xs); font-weight: 700; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center; gap: 5px; }
+  html[data-text-size="xlarge"] .settings-acc-head { gap: 6px; }
+  html[data-text-size="xlarge"] .settings-acc-left { font-size: 16px; letter-spacing: -0.025em; }
+  html[data-text-size="xlarge"] .settings-acc-summary { font-size: 12.5px; }
   .settings-acc-summary.ok { color: #0F9D6E; }
   .settings-acc-summary.warn { color: #D97706; }
   .settings-acc-chev { color: var(--sub); display: inline-flex; flex-shrink: 0; transition: transform 0.2s var(--spring); }
@@ -1065,12 +1074,16 @@
     position: sticky; top: 0; z-index: 5;
   }
   .cat-picker-bar {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 6px;
+  }
+  .cat-picker-title {
+    font-size: clamp(14px, var(--fs-md), 17px); font-weight: 800; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; text-align: center;
   }
   .cat-picker-pill {
     border: 1px solid var(--border); background: var(--surface-subtle); color: var(--sub);
-    border-radius: var(--r-pill); padding: 6px 13px; font-size: var(--fs-xs); font-weight: 700;
-    cursor: pointer; flex-shrink: 0; transition: transform 0.1s var(--spring);
+    border-radius: var(--r-pill); padding: 6px 12px; font-size: clamp(12px, var(--fs-xs), 13.5px); font-weight: 700;
+    cursor: pointer; flex-shrink: 0; white-space: nowrap; transition: transform 0.1s var(--spring);
   }
   .cat-picker-pill:active { transform: scale(0.95); }
   .cat-picker-pill.primary {
@@ -1860,7 +1873,7 @@
       <div class="sheet-grabber"></div>
       <div class="cat-picker-bar">
         <button type="button" class="cat-picker-pill" onclick="closeModal('catPickerModal')">閉じる</button>
-        <span style="font-size:var(--fs-md); font-weight:800; color:var(--text);">カテゴリーを選択</span>
+        <span class="cat-picker-title">カテゴリーを選択</span>
         <button type="button" class="cat-picker-pill primary" onclick="openCatManageModal()">追加/編集</button>
       </div>
     </div>
@@ -2196,14 +2209,14 @@
   </div>
 </div>
 
-<!-- iOS風 カスタム電卓キーパッド -->
+<!-- iOS風 カスタム電卓キーパッド（ツールバー内包型） -->
 <div id="calcPadWrap" aria-hidden="true">
-  <div class="calc-top-bar">
-    <button type="button" class="calc-pill" onclick="closeCalcPad(true)">閉じる</button>
-    <div id="calcPreviewPill" class="calc-preview-pill"></div>
-    <button type="button" class="calc-pill done" onclick="closeCalcPad(true)">完了</button>
-  </div>
   <div class="calc-sheet">
+    <div class="calc-top-bar">
+      <button type="button" class="calc-pill" onclick="closeCalcPad(true)">閉じる</button>
+      <div id="calcPreviewPill" class="calc-preview-pill"></div>
+      <button type="button" class="calc-pill done" onclick="closeCalcPad(true)">完了</button>
+    </div>
     <div class="calc-grid">
       <button type="button" class="calc-key" onclick="calcPress('1')">1</button>
       <button type="button" class="calc-key" onclick="calcPress('2')">2</button>
@@ -2233,7 +2246,7 @@
 </div>
 
 <script>
-const APP_VERSION = 'v2.5.0';
+const APP_VERSION = 'v2.5.1';
 const APP_UPDATED = '2026-12-29';
 const CACHE_SCHEMA_VERSION = 2;
 const ERROR_LOG_KEY = 'kakeibo_error_log';
@@ -3377,7 +3390,7 @@ function renderHeader() {
   } else if (state.tab === 'graph') {
     const title = state.graphPeriod === 'year' ? `${state.curYear}年` : `${state.curYear}年${state.curMonth}月`;
     const toggleLbl = state.graphPeriod === 'year' ? '月間へ' : '年間へ';
-    h.innerHTML = `<div class="month-nav" style="gap:10px;"><button type="button" aria-label="前へ" onclick="shiftGraphNav(-1)">${uiIcon('chevronLeft', 18)}</button><span>${title}</span><button type="button" aria-label="次へ" onclick="shiftGraphNav(1)">${uiIcon('chevronRight', 18)}</button></div><button class="icon-btn" onclick="toggleGraphPeriod()" style="width:auto;padding:0 12px;border-radius:999px;font-size:var(--fs-xs);">${toggleLbl}</button>`;
+    h.innerHTML = `<div class="month-nav has-pill"><button type="button" aria-label="前へ" onclick="shiftGraphNav(-1)">${uiIcon('chevronLeft', 18)}</button><span>${title}</span><button type="button" aria-label="次へ" onclick="shiftGraphNav(1)">${uiIcon('chevronRight', 18)}</button></div><button class="icon-btn" onclick="toggleGraphPeriod()" style="width:auto;padding:0 12px;border-radius:999px;font-size:var(--fs-xs);">${toggleLbl}</button>`;
   } else {
     h.innerHTML = `<div style="font-size:var(--fs-lg);font-weight:800;">設定</div>`;
   }
@@ -5330,14 +5343,20 @@ function bindCatSortDragHandlers() {
       const fromIdx = rows.indexOf(dragged);
       if (fromIdx < 0) { isCatDragging = false; return; }
 
-      const rowH = dragged.getBoundingClientRect().height || 48;
+      const rowH = rows.length > 1
+        ? (rows[1].offsetTop - rows[0].offsetTop || dragged.getBoundingClientRect().height || 48)
+        : (dragged.getBoundingClientRect().height || 48);
       const startY = ev.clientY;
+      const startScrollTop = scrollEl ? scrollEl.scrollTop : 0;
       const pointerId = ev.pointerId;
+      let curClientY = ev.clientY;
       let toIdx = fromIdx;
       let finished = false;
+      let autoScrollRaf = 0;
 
       dragged.classList.add('is-lifted');
       dragged.style.transform = 'translate3d(0, 0, 0)';
+      if (scrollEl) scrollEl.style.scrollBehavior = 'auto';
       if (handle.setPointerCapture) {
         try { handle.setPointerCapture(pointerId); } catch (_) {}
       }
@@ -5346,9 +5365,10 @@ function bindCatSortDragHandlers() {
       const blockTouchWhileDrag = e => { if (isCatDragging && e.cancelable) e.preventDefault(); };
       if (scrollEl) scrollEl.addEventListener('touchmove', blockTouchWhileDrag, { passive: false });
 
-      const onMove = e => {
-        if (!isCatDragging) return;
-        const dy = e.clientY - startY;
+      // SortableJS / iOS UITableView 準拠: スクロール移動量を含めた指追従＋上下端オートスクロール
+      const updateDragVisual = () => {
+        const scrollDelta = scrollEl ? (scrollEl.scrollTop - startScrollTop) : 0;
+        const dy = (curClientY - startY) + scrollDelta;
         const minDy = -fromIdx * rowH - 6;
         const maxDy = (rows.length - 1 - fromIdx) * rowH + 6;
         const clampedDy = Math.round(Math.max(minDy, Math.min(maxDy, dy)));
@@ -5368,10 +5388,50 @@ function bindCatSortDragHandlers() {
         }
       };
 
+      const EDGE_ZONE = 64;
+      const autoScrollLoop = () => {
+        if (!isCatDragging || finished) { autoScrollRaf = 0; return; }
+        if (scrollEl) {
+          const maxScroll = Math.max(0, scrollEl.scrollHeight - scrollEl.clientHeight);
+          if (maxScroll > 0) {
+            const rect = scrollEl.getBoundingClientRect();
+            let scrolled = false;
+            if (curClientY < rect.top + EDGE_ZONE && scrollEl.scrollTop > 0) {
+              const depth = (rect.top + EDGE_ZONE) - curClientY;
+              const ratio = Math.min(1.6, Math.max(0.18, depth / EDGE_ZONE));
+              const step = Math.max(2, Math.round(ratio * 10));
+              scrollEl.scrollTop = Math.max(0, scrollEl.scrollTop - step);
+              scrolled = true;
+            } else if (curClientY > rect.bottom - EDGE_ZONE && scrollEl.scrollTop < maxScroll) {
+              const depth = curClientY - (rect.bottom - EDGE_ZONE);
+              const ratio = Math.min(1.6, Math.max(0.18, depth / EDGE_ZONE));
+              const step = Math.max(2, Math.round(ratio * 10));
+              scrollEl.scrollTop = Math.min(maxScroll, scrollEl.scrollTop + step);
+              scrolled = true;
+            }
+            if (scrolled) updateDragVisual();
+          }
+        }
+        autoScrollRaf = requestAnimationFrame(autoScrollLoop);
+      };
+      if (scrollEl) autoScrollRaf = requestAnimationFrame(autoScrollLoop);
+
+      const onMove = e => {
+        if (!isCatDragging) return;
+        curClientY = e.clientY;
+        updateDragVisual();
+      };
+
       const finish = () => {
         if (finished) return;
         finished = true;
         isCatDragging = false;
+
+        if (autoScrollRaf) {
+          cancelAnimationFrame(autoScrollRaf);
+          autoScrollRaf = 0;
+        }
+        if (scrollEl) scrollEl.style.scrollBehavior = '';
 
         // ポインター捕捉・イベントリスナーを確実に全解放
         if (handle.releasePointerCapture) {
