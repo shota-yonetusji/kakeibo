@@ -755,7 +755,7 @@
     width: 185%; max-width: none; max-height: none; cursor: zoom-out;
   }
 
-  #toast { position: fixed; top: calc(66px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); background: rgba(31,36,48,0.92); color: #fff; padding: 10px 18px; border-radius: 16px; font-size: 13px; font-weight: 600; z-index: 100; display: none; max-width: 90vw; width: max-content; text-align: center; word-break: break-word; }
+  #toast { position: fixed; top: calc(66px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); background: rgba(31,36,48,0.92); color: #fff; padding: 10px 18px; border-radius: 16px; font-size: 13px; font-weight: 600; z-index: 100; display: none; max-width: 90vw; width: max-content; text-align: center; word-break: break-word; pointer-events: none; }
   #loader { display: none; position: fixed; inset: 0; background: rgba(255,255,255,0.65); z-index: 90; align-items: center; justify-content: center; font-weight: 700; color: var(--primary); }
 
   /* Duolingo風 中央フロート保存HUD（チェック手描き＋紙吹雪・操作をブロックしない） */
@@ -1032,8 +1032,19 @@
   .settings-acc-summary.warn { color: #D97706; }
   .settings-acc-chev { color: var(--sub); display: inline-flex; flex-shrink: 0; transition: transform 0.2s var(--spring); }
   .settings-acc.open .settings-acc-chev { transform: rotate(180deg); }
-  .settings-acc-body { display: none; padding: 12px var(--card-pad-x) var(--card-pad-x); border-top: 1px solid var(--border); }
-  .settings-acc.open .settings-acc-body { display: block; }
+  .settings-acc-wrap {
+    display: grid; grid-template-rows: 0fr;
+    transition: grid-template-rows 0.24s var(--spring);
+  }
+  .settings-acc.open .settings-acc-wrap { grid-template-rows: 1fr; }
+  .settings-acc-inner { overflow: hidden; min-height: 0; }
+  .settings-acc-body {
+    padding: 12px var(--card-pad-x) var(--card-pad-x);
+    border-top: 1px solid var(--border);
+    opacity: 0; transform: translateY(-4px);
+    transition: opacity 0.2s ease, transform 0.24s var(--spring);
+  }
+  .settings-acc.open .settings-acc-body { opacity: 1; transform: translateY(0); }
   .settings-theme-dot { width: 12px; height: 12px; border-radius: 999px; flex-shrink: 0; display: inline-block; }
 
   /* カテゴリー選択（案C：iOS洗練チェックリスト）・専用編集画面・安全削除（v2.4.0） */
@@ -1092,35 +1103,64 @@
   }
   .radio-cat-row.selected .radio-circle { border-color: var(--primary); background: var(--primary); color: #fff; }
 
-  /* 動画準拠 カテゴリー編集画面（iOS 滑らかドラッグ・画質劣化なし） */
+  /* 動画準拠 カテゴリー編集画面（固定高さ・iOSスクロール安定・一覧内のみ選択/長押し無効） */
+  #catManageModal, #catManageModal * {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
   .cat-manage-sheet {
-    max-height: 92vh; display: flex; flex-direction: column; padding-bottom: 0; overflow: hidden;
+    height: 86vh;
+    height: 86svh;
+    height: min(86dvh, 740px);
+    max-height: 92dvh;
+    display: flex; flex-direction: column; padding-bottom: 0; overflow: hidden;
   }
   .cat-manage-top {
     background: var(--bg); padding: 10px var(--layout-margin) 6px; flex-shrink: 0;
   }
   .cat-manage-seg {
+    position: relative;
     display: grid; grid-template-columns: 1fr 1fr; background: #E6ECF8;
     border-radius: var(--r-pill); padding: 3px; margin-bottom: 8px;
   }
-  .cat-manage-seg button {
-    border: none; border-radius: var(--r-pill); padding: 7px 6px; font-size: var(--fs-xs); font-weight: 800;
-    background: transparent; color: var(--sub); cursor: pointer; transition: background 0.15s ease, color 0.15s ease;
+  .cat-manage-seg-thumb {
+    position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 2);
+    background: #fff; border-radius: var(--r-pill);
+    box-shadow: 0 1px 5px rgba(15,23,42,0.1);
+    transition: transform 0.26s var(--spring);
+    pointer-events: none; z-index: 0;
   }
-  .cat-manage-seg button.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(15,23,42,0.08); }
+  .cat-manage-seg button {
+    position: relative; z-index: 1;
+    border: none; border-radius: var(--r-pill); padding: 7px 6px; font-size: var(--fs-xs); font-weight: 800;
+    background: transparent; color: var(--sub); cursor: pointer; transition: color 0.18s ease;
+  }
+  .cat-manage-seg button.active { color: var(--primary); }
   .cat-manage-hint {
     display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--sub); padding: 0 4px;
   }
   .cat-manage-scroll {
-    flex: 1; overflow-y: auto; padding: 4px var(--layout-margin) 16px;
+    flex: 1; min-height: 0; overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    padding: 4px var(--layout-margin) 18px;
   }
   .cat-sort-list {
     position: relative; background: #E8EDF7; border-radius: var(--r-lg);
     border: 1px solid var(--border); box-shadow: var(--shadow-card);
   }
+  .cat-sort-list.swap-anim { animation: catListSwap 0.18s var(--spring); }
+  @keyframes catListSwap {
+    from { opacity: 0.45; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
   .cat-sort-row {
     display: flex; align-items: center; background: #fff; border-bottom: 1px solid var(--border);
-    padding: 0 6px 0 12px; min-height: 48px; user-select: none; position: relative;
+    padding: 0 6px 0 12px; min-height: 48px;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    touch-action: pan-y; position: relative;
     will-change: transform;
     transition: transform 180ms cubic-bezier(0.2, 0.85, 0.25, 1), box-shadow 150ms ease;
   }
@@ -1603,7 +1643,7 @@
         <span class="settings-acc-chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
       </span>
     </button>
-    <div class="settings-acc-body">
+    <div class="settings-acc-wrap"><div class="settings-acc-inner"><div class="settings-acc-body">
       <div id="textSizeSeg" class="size-seg">
         <button type="button" data-size="standard" class="active" onclick="applyTextSize('standard', true)">
           <span style="font-size:13px; font-weight:800;">あ</span>
@@ -1632,7 +1672,7 @@
         </div>
         <div id="soundToggleSwitch" class="ios-switch on"></div>
       </div>
-    </div>
+    </div></div></div>
   </div>
 
   <div class="card settings-acc" data-acc="theme">
@@ -1646,9 +1686,9 @@
         <span class="settings-acc-chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
       </span>
     </button>
-    <div class="settings-acc-body">
+    <div class="settings-acc-wrap"><div class="settings-acc-inner"><div class="settings-acc-body">
       <div id="themePickerGrid" class="theme-grid"></div>
-    </div>
+    </div></div></div>
   </div>
 
   <div class="card settings-acc" data-acc="sync">
@@ -1662,7 +1702,7 @@
         <span class="settings-acc-chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
       </span>
     </button>
-    <div class="settings-acc-body">
+    <div class="settings-acc-wrap"><div class="settings-acc-inner"><div class="settings-acc-body">
       <div style="font-size:var(--fs-xs); color:var(--sub); font-weight:var(--fw-sub); margin-bottom:4px;">連携URL</div>
       <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:10px; margin-bottom:10px; font-size:var(--fs-sm);">
       <div style="font-size:var(--fs-xs); color:var(--sub); font-weight:var(--fw-sub); margin-bottom:4px;">合言葉</div>
@@ -1672,7 +1712,7 @@
         <svg class="ui-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
         <span>引き継ぎリンクをコピー</span>
       </button>
-    </div>
+    </div></div></div>
   </div>
 
   <div class="card settings-acc" data-acc="info">
@@ -1686,7 +1726,7 @@
         <span class="settings-acc-chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
       </span>
     </button>
-    <div class="settings-acc-body">
+    <div class="settings-acc-wrap"><div class="settings-acc-inner"><div class="settings-acc-body">
       <div id="maintStatusText" style="font-size:var(--fs-xs); color:var(--sub); font-weight:var(--fw-sub); line-height:1.6; margin-bottom:10px;"></div>
       <button class="btn-sub" style="width:100%; margin:0 0 8px;" onclick="reloadLatestApp()">
         <svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
@@ -1709,7 +1749,7 @@
         <span>不具合ログをコピー</span>
       </button>
       <div style="font-size:var(--fs-xs); color:var(--sub); margin-top:6px;">※個人情報は含まれません</div>
-    </div>
+    </div></div></div>
   </div>
 </section>
 
@@ -1840,6 +1880,7 @@
     </div>
     <div class="cat-manage-top">
       <div class="cat-manage-seg">
+        <span id="catMgrSegThumb" class="cat-manage-seg-thumb"></span>
         <button type="button" id="catMgrTabExp" class="active" onclick="setCatManageType('支出')">支出</button>
         <button type="button" id="catMgrTabInc" onclick="setCatManageType('収入')">収入</button>
       </div>
@@ -1848,7 +1889,7 @@
         <span>右端をドラッグで並び替え ↓</span>
       </div>
     </div>
-    <div class="cat-manage-scroll">
+    <div id="catManageScroll" class="cat-manage-scroll">
       <div id="catManageList" class="cat-sort-list"></div>
     </div>
     <div class="cat-manage-foot">
@@ -2192,7 +2233,7 @@
 </div>
 
 <script>
-const APP_VERSION = 'v2.4.0';
+const APP_VERSION = 'v2.5.0';
 const APP_UPDATED = '2026-12-29';
 const CACHE_SCHEMA_VERSION = 2;
 const ERROR_LOG_KEY = 'kakeibo_error_log';
@@ -2643,9 +2684,10 @@ window.addEventListener('DOMContentLoaded', async () => {
   const parsed = loadCacheSafe();
   if (parsed) {
     state.transactions = applyOutboxOverlay(normalizeTxList(parsed.transactions || []));
-    state.categories = parsed.categories || [];
+    state.categories = applyCatOutboxOverlay(parsed.categories || []);
   } else {
     state.transactions = applyOutboxOverlay([]);
+    state.categories = applyCatOutboxOverlay([]);
   }
 
   // 0.1秒でキャッシュから即描画
@@ -2769,6 +2811,7 @@ let inFlightSyncOpId = null;
 let lastRenderedSnapshot = '';
 let mutationEpoch = 0;
 const remappedIdMap = {};
+const remappedCatIdMap = {};
 const deletingTxIds = new Set();
 
 function resolveTxId(id) {
@@ -2776,6 +2819,16 @@ function resolveTxId(id) {
   let guard = 0;
   while (cur && remappedIdMap[cur] && guard < 10) {
     cur = remappedIdMap[cur];
+    guard++;
+  }
+  return cur;
+}
+
+function resolveCatId(id) {
+  let cur = String(id || '');
+  let guard = 0;
+  while (cur && remappedCatIdMap[cur] && guard < 10) {
+    cur = remappedCatIdMap[cur];
     guard++;
   }
   return cur;
@@ -2845,6 +2898,54 @@ function applyOutboxOverlay(baseTxs) {
         const idx = list.findIndex(t => t.id === item.id);
         if (idx >= 0) list[idx] = { ...list[idx], ...item, status: '確定' };
       });
+    } else if (op.action === 'update_category' && op.meta && op.meta.oldName && op.payload && op.payload.category) {
+      const cat = op.payload.category;
+      if (cat.name && cat.name !== op.meta.oldName) {
+        list.forEach(t => {
+          if (t && t.type === op.meta.type && t.category === op.meta.oldName) t.category = cat.name;
+        });
+      }
+    } else if ((op.action === 'delete_category' || op.action === 'delete_category_safe') && op.meta && op.meta.oldName && op.payload && op.payload.reassignTo) {
+      const dest = op.payload.reassignTo;
+      list.forEach(t => {
+        if (t && t.type === op.meta.type && t.category === op.meta.oldName) t.category = dest;
+      });
+    }
+  }
+  return list;
+}
+
+function applyCatOutboxOverlay(baseCats) {
+  let list = Array.isArray(baseCats) ? baseCats.map(c => ({ ...c })) : [];
+  const ops = loadSyncOutbox();
+  for (const op of ops) {
+    if (op.action === 'add_category' && op.payload && op.payload.category) {
+      const id = op.tempId || op.payload.category.id;
+      if (id && !list.some(c => c.id === id)) {
+        const same = list.filter(c => c.type === op.payload.category.type);
+        list.push({
+          id,
+          type: op.payload.category.type,
+          name: op.payload.category.name,
+          color: op.payload.category.color || '#607D8B',
+          sort_order: same.length + 1
+        });
+      }
+    } else if (op.action === 'update_category' && op.payload && op.payload.category) {
+      const cat = op.payload.category;
+      const idx = list.findIndex(c => c.id === cat.id);
+      if (idx >= 0) list[idx] = { ...list[idx], name: cat.name, color: cat.color };
+    } else if ((op.action === 'delete_category' || op.action === 'delete_category_safe') && op.payload && op.payload.id) {
+      list = list.filter(c => c.id !== op.payload.id);
+    } else if (op.action === 'reorder_categories' && op.payload && Array.isArray(op.payload.orderedIds)) {
+      const t = op.payload.type;
+      const orderMap = {};
+      op.payload.orderedIds.forEach((cid, i) => { orderMap[String(cid)] = i + 1; });
+      const same = list.filter(c => c.type === t);
+      const others = list.filter(c => c.type !== t);
+      same.sort((a, b) => (orderMap[a.id] || 9999) - (orderMap[b.id] || 9999));
+      same.forEach((c, i) => { c.sort_order = i + 1; });
+      list = t === '支出' ? [...same, ...others] : [...others, ...same];
     }
   }
   return list;
@@ -2890,6 +2991,52 @@ function enqueueSyncOp(op) {
       if (!syncOutboxRunning && navigator.onLine !== false) flushSyncOutbox();
       return;
     }
+  } else if ((op.action === 'delete_category' || op.action === 'delete_category_safe') && op.payload && op.payload.id) {
+    const targetCatId = op.payload.id;
+    const unsentCatAdd = list.find(o => o.action === 'add_category' && o.tempId === targetCatId && o.opId !== inFlightSyncOpId);
+    if (unsentCatAdd) {
+      // 未送信の新規カテゴリーを即削除した場合は追加・更新・削除をまとめて相殺
+      const filtered = list.filter(o =>
+        !(o.action === 'add_category' && o.tempId === targetCatId && o.opId !== inFlightSyncOpId) &&
+        !(o.action === 'update_category' && o.payload && o.payload.category && o.payload.category.id === targetCatId && o.opId !== inFlightSyncOpId)
+      );
+      filtered.forEach(o => {
+        if (o.action === 'reorder_categories' && o.payload && Array.isArray(o.payload.orderedIds)) {
+          o.payload.orderedIds = o.payload.orderedIds.filter(cid => cid !== targetCatId);
+        }
+      });
+      saveSyncOutbox(filtered);
+      return;
+    }
+  } else if (op.action === 'update_category' && op.payload && op.payload.category) {
+    const cat = op.payload.category;
+    const unsentCatAdd = list.find(o => o.action === 'add_category' && o.tempId === cat.id && o.opId !== inFlightSyncOpId);
+    if (unsentCatAdd && unsentCatAdd.payload && unsentCatAdd.payload.category) {
+      unsentCatAdd.payload.category.name = cat.name;
+      unsentCatAdd.payload.category.color = cat.color;
+      unsentCatAdd.status = 'pending';
+      saveSyncOutbox(list);
+      if (!syncOutboxRunning && navigator.onLine !== false) flushSyncOutbox();
+      return;
+    }
+    const existingCatUpd = list.find(o => o.action === 'update_category' && o.payload && o.payload.category && o.payload.category.id === cat.id && o.opId !== inFlightSyncOpId);
+    if (existingCatUpd) {
+      existingCatUpd.payload.category = { ...cat };
+      existingCatUpd.status = 'pending';
+      saveSyncOutbox(list);
+      if (!syncOutboxRunning && navigator.onLine !== false) flushSyncOutbox();
+      return;
+    }
+  } else if (op.action === 'reorder_categories' && op.payload && op.payload.type) {
+    // 同じ種別の連続並び替えは最新1件へ自動圧縮（GASへの無駄な連打を防止）
+    const existingReorder = list.find(o => o.action === 'reorder_categories' && o.payload && o.payload.type === op.payload.type && o.opId !== inFlightSyncOpId);
+    if (existingReorder) {
+      existingReorder.payload.orderedIds = [...op.payload.orderedIds];
+      existingReorder.status = 'pending';
+      saveSyncOutbox(list);
+      if (!syncOutboxRunning && navigator.onLine !== false) flushSyncOutbox();
+      return;
+    }
   }
 
   list.push({
@@ -2929,6 +3076,42 @@ function remapTempId(tempId, realId) {
     } else if (op.action === 'delete_tx' && op.payload && op.payload.id === tempId) {
       op.payload.id = realId;
       changed = true;
+    }
+  }
+  if (changed) saveSyncOutbox(list);
+  saveCache();
+}
+
+function remapTempCatId(tempId, realId) {
+  if (!tempId || !realId || tempId === realId) return;
+  remappedCatIdMap[tempId] = realId;
+  const cat = state.categories.find(c => c.id === tempId);
+  if (cat) cat.id = realId;
+  const edCatIdEl = document.getElementById('edCatId');
+  if (edCatIdEl && edCatIdEl.value === tempId) edCatIdEl.value = realId;
+  if (pendingCatDeleteId === tempId) pendingCatDeleteId = realId;
+  if (pendingCatReassignId === tempId) pendingCatReassignId = realId;
+
+  if (document.querySelectorAll) {
+    document.querySelectorAll(`[data-cat-id="${tempId}"]`).forEach(el => { el.dataset.catId = realId; });
+    document.querySelectorAll(`[data-drag-id="${tempId}"]`).forEach(el => { el.dataset.dragId = realId; });
+  }
+
+  const list = loadSyncOutbox();
+  let changed = false;
+  for (const op of list) {
+    if (op.action === 'update_category' && op.payload && op.payload.category && op.payload.category.id === tempId) {
+      op.payload.category.id = realId;
+      changed = true;
+    } else if ((op.action === 'delete_category' || op.action === 'delete_category_safe') && op.payload && op.payload.id === tempId) {
+      op.payload.id = realId;
+      changed = true;
+    } else if (op.action === 'reorder_categories' && op.payload && Array.isArray(op.payload.orderedIds)) {
+      const idx = op.payload.orderedIds.indexOf(tempId);
+      if (idx >= 0) {
+        op.payload.orderedIds[idx] = realId;
+        changed = true;
+      }
     }
   }
   if (changed) saveSyncOutbox(list);
@@ -2996,9 +3179,19 @@ async function flushSyncOutbox() {
             }
           }
         } else {
-          res = await callApi(op.action, op.payload, true);
+          const sendPayload = op.payload ? JSON.parse(JSON.stringify(op.payload)) : {};
+          if (op.action === 'update_category' && sendPayload.category && sendPayload.category.id) {
+            sendPayload.category.id = resolveCatId(sendPayload.category.id);
+          } else if ((op.action === 'delete_category' || op.action === 'delete_category_safe') && sendPayload.id) {
+            sendPayload.id = resolveCatId(sendPayload.id);
+          } else if (op.action === 'reorder_categories' && Array.isArray(sendPayload.orderedIds)) {
+            sendPayload.orderedIds = sendPayload.orderedIds.map(resolveCatId);
+          }
+          res = await callApi(op.action, sendPayload, true);
           if (op.action === 'add_tx' && op.tempId && res && res.id) {
             remapTempId(op.tempId, res.id);
+          } else if (op.action === 'add_category' && op.tempId && res && res.id) {
+            remapTempCatId(op.tempId, res.id);
           }
         }
         const remaining = loadSyncOutbox().filter(o => o.opId !== op.opId);
@@ -3007,6 +3200,13 @@ async function flushSyncOutbox() {
         if (document.visibilityState === 'hidden' || navigator.onLine === false) {
           interrupted = true;
           break;
+        }
+        const errMsg = err && err.message ? err.message : String(err);
+        // 旧個人用GAS(v2.0.0以下)で未対応の新カテゴリー操作は無限リトライさせず安全に案内して取り除く
+        if (errMsg.includes('不明なアクション') && (op.action === 'reorder_categories' || op.action === 'delete_category_safe' || op.action === 'update_category')) {
+          saveSyncOutbox(loadSyncOutbox().filter(o => o.opId !== op.opId));
+          toast('このカテゴリー操作の保存には個人用GASを最新版（v3.0.0）へ更新してください');
+          continue;
         }
         // add_tx失敗時に同じ仮IDのdelete_txが待機していれば両方キャンセル
         if (op.action === 'add_tx' && op.tempId) {
@@ -3106,7 +3306,7 @@ async function syncData(silent = false) {
       return true;
     }
     const nextTxs = applyOutboxOverlay(normalizeTxList(data.transactions || []));
-    const nextCats = Array.isArray(data.categories) ? data.categories : [];
+    const nextCats = applyCatOutboxOverlay(Array.isArray(data.categories) ? data.categories : []);
     const nextSnap = JSON.stringify({ transactions: nextTxs, categories: nextCats });
     state.transactions = nextTxs;
     state.categories = nextCats;
@@ -5037,23 +5237,35 @@ function countCategoryTxs(type, name) {
 function openCatManageModal(initialType = null) {
   closeModal('catPickerModal');
   catManageType = initialType === '収入' || initialType === '支出' ? initialType : state.inputType;
-  renderSettingsCats();
+  renderSettingsCats({ preserveScroll: false, animateSwap: false });
   const modal = document.getElementById('catManageModal');
-  if (modal) modal.classList.add('open');
+  if (modal) {
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => modal.classList.add('open'));
+    else modal.classList.add('open');
+  }
 }
 
 function setCatManageType(type) {
-  catManageType = type === '収入' ? '収入' : '支出';
+  const next = type === '収入' ? '収入' : '支出';
+  if (next === catManageType) return;
+  catManageType = next;
   sfxSwitch();
-  renderSettingsCats();
+  const scrollEl = document.getElementById('catManageScroll');
+  if (scrollEl) scrollEl.scrollTop = 0;
+  renderSettingsCats({ preserveScroll: false, animateSwap: true });
 }
 
-function renderSettingsCats() {
+function renderSettingsCats({ preserveScroll = true, animateSwap = false } = {}) {
   const listEl = document.getElementById('catManageList');
+  const scrollEl = document.getElementById('catManageScroll');
+  const savedScrollTop = preserveScroll && scrollEl ? scrollEl.scrollTop : 0;
+
   const expCount = state.categories.filter(c => c.type === '支出').length;
   const incCount = state.categories.filter(c => c.type === '収入').length;
   const expBtn = document.getElementById('catMgrTabExp');
   const incBtn = document.getElementById('catMgrTabInc');
+  const thumb = document.getElementById('catMgrSegThumb');
+  if (thumb) thumb.style.transform = `translateX(${catManageType === '収入' ? '100%' : '0%'})`;
   if (expBtn) {
     expBtn.textContent = `支出（${expCount}）`;
     expBtn.classList.toggle('active', catManageType === '支出');
@@ -5083,32 +5295,59 @@ function renderSettingsCats() {
         <div class="cat-drag-handle" data-drag-id="${esc(c.id)}" aria-label="ドラッグで並び替え">${uiIcon('grip', 16)}</div>
       </div>`;
   }).join('');
+
+  if (animateSwap && !prefersReducedMotion()) {
+    listEl.classList.remove('swap-anim');
+    void listEl.offsetWidth;
+    listEl.classList.add('swap-anim');
+  }
   bindCatSortDragHandlers();
   renderSettingsSummaries();
+
+  // iOS WebKit で再描画後にスクロール位置・スクロール層が飛ばないよう安全に復元
+  if (scrollEl && preserveScroll && savedScrollTop > 0) {
+    scrollEl.scrollTop = savedScrollTop;
+    requestAnimationFrame(() => { scrollEl.scrollTop = savedScrollTop; });
+  }
 }
+
+let isCatDragging = false;
 
 function bindCatSortDragHandlers() {
   const container = document.getElementById('catManageList');
+  const scrollEl = document.getElementById('catManageScroll');
   if (!container || !container.querySelectorAll) return;
+
   container.querySelectorAll('.cat-drag-handle').forEach(handle => {
     handle.onpointerdown = ev => {
+      if (isCatDragging) return;
       ev.preventDefault();
+      isCatDragging = true;
+      try { window.getSelection && window.getSelection().removeAllRanges(); } catch (_) {}
+
       const rows = Array.from(container.querySelectorAll('.cat-sort-row'));
       const dragged = handle.closest('.cat-sort-row');
       const fromIdx = rows.indexOf(dragged);
-      if (fromIdx < 0) return;
+      if (fromIdx < 0) { isCatDragging = false; return; }
 
       const rowH = dragged.getBoundingClientRect().height || 48;
       const startY = ev.clientY;
+      const pointerId = ev.pointerId;
       let toIdx = fromIdx;
+      let finished = false;
 
       dragged.classList.add('is-lifted');
       dragged.style.transform = 'translate3d(0, 0, 0)';
       if (handle.setPointerCapture) {
-        try { handle.setPointerCapture(ev.pointerId); } catch (_) {}
+        try { handle.setPointerCapture(pointerId); } catch (_) {}
       }
 
+      // ドラッグ中だけ一覧の縦スクロールを止め、終了時に必ず即解除する（iOS Safari スクロール固まり防止）
+      const blockTouchWhileDrag = e => { if (isCatDragging && e.cancelable) e.preventDefault(); };
+      if (scrollEl) scrollEl.addEventListener('touchmove', blockTouchWhileDrag, { passive: false });
+
       const onMove = e => {
+        if (!isCatDragging) return;
         const dy = e.clientY - startY;
         const minDy = -fromIdx * rowH - 6;
         const maxDy = (rows.length - 1 - fromIdx) * rowH + 6;
@@ -5130,9 +5369,20 @@ function bindCatSortDragHandlers() {
       };
 
       const finish = () => {
+        if (finished) return;
+        finished = true;
+        isCatDragging = false;
+
+        // ポインター捕捉・イベントリスナーを確実に全解放
+        if (handle.releasePointerCapture) {
+          try { handle.releasePointerCapture(pointerId); } catch (_) {}
+        }
         handle.removeEventListener('pointermove', onMove);
         handle.removeEventListener('pointerup', finish);
         handle.removeEventListener('pointercancel', finish);
+        handle.removeEventListener('lostpointercapture', finish);
+        if (scrollEl) scrollEl.removeEventListener('touchmove', blockTouchWhileDrag);
+        try { window.getSelection && window.getSelection().removeAllRanges(); } catch (_) {}
 
         const finalDy = Math.round((toIdx - fromIdx) * rowH);
         dragged.style.transition = 'transform 160ms cubic-bezier(0.2, 0.85, 0.25, 1), box-shadow 160ms ease';
@@ -5142,7 +5392,7 @@ function bindCatSortDragHandlers() {
           if (toIdx !== fromIdx) {
             commitCategoryReorder(catManageType, fromIdx, toIdx);
           } else {
-            renderSettingsCats();
+            renderSettingsCats({ preserveScroll: true });
           }
         }, 165);
       };
@@ -5150,6 +5400,7 @@ function bindCatSortDragHandlers() {
       handle.addEventListener('pointermove', onMove);
       handle.addEventListener('pointerup', finish);
       handle.addEventListener('pointercancel', finish);
+      handle.addEventListener('lostpointercapture', finish);
     };
   });
 }
@@ -5167,34 +5418,21 @@ function applyLocalCategoryReorder(type, fromIdx, toIdx) {
   return same.map(c => c.id);
 }
 
-async function commitCategoryReorder(type, fromIdx, toIdx) {
-  const prevBackup = state.categories.map(c => ({ ...c }));
+// v2.5.0 楽観的UI＋共通アウトボックス裏送信（ロード待ちゼロ・圏外＆即閉じ耐性）
+function commitCategoryReorder(type, fromIdx, toIdx) {
   const orderedIds = applyLocalCategoryReorder(type, fromIdx, toIdx);
   if (!orderedIds) {
-    renderSettingsCats();
+    renderSettingsCats({ preserveScroll: true });
     return;
   }
   mutationEpoch++;
   saveCache();
+  lastRenderedSnapshot = '';
   renderAll();
-  renderSettingsCats();
+  renderSettingsCats({ preserveScroll: true });
   sfxTap();
-
-  try {
-    await callApi('reorder_categories', { type, orderedIds }, true);
-    toast('並び順を保存しました');
-  } catch (e) {
-    const msg = e && e.message ? e.message : String(e);
-    if (msg.includes('不明なアクション')) {
-      toast('並び替えの保存には個人用GASを最新版（v3.0.0）へ更新してください');
-    } else {
-      state.categories = prevBackup;
-      saveCache();
-      renderAll();
-      renderSettingsCats();
-      toast('並び替え保存エラー: ' + msg);
-    }
-  }
+  toast('並び順を保存しました');
+  enqueueSyncOp({ action: 'reorder_categories', payload: { type, orderedIds } });
 }
 
 const CAT_PRESET_COLORS = [
@@ -5265,7 +5503,8 @@ function openCatCreateModal() {
   document.getElementById('catEditModal').classList.add('open');
 }
 
-function openCatEditModal(id) {
+function openCatEditModal(rawId) {
+  const id = resolveCatId(rawId);
   const cat = state.categories.find(c => c.id === id);
   if (!cat) return;
   document.getElementById('edCatId').value = cat.id;
@@ -5360,37 +5599,36 @@ function applyLocalCategoryReassignDelete(id, reassignToName = '') {
   return { reassignedCount };
 }
 
-async function submitSaveCategory() {
-  if (!canRunAction('submitSaveCategory', 600)) return;
-  const id = (document.getElementById('edCatId') || {}).value || '';
+// v2.5.0 カテゴリー作成・編集も楽観的UI＋共通アウトボックスで爆速化（ロード待ちゼロ・圏外対応）
+function submitSaveCategory() {
+  if (!canRunAction('submitSaveCategory', 450)) return;
+  const rawId = (document.getElementById('edCatId') || {}).value || '';
+  const id = rawId ? resolveCatId(rawId) : '';
   const type = (document.getElementById('edCatType') || {}).value === '収入' ? '収入' : '支出';
   const name = ((document.getElementById('edCatName') || {}).value || '').trim();
   const color = (document.getElementById('edCatColor') || {}).value || '#3F51B5';
   if (!name) return toast('カテゴリー名を入力してください');
 
   if (!id) {
-    // 新規作成
     if (state.categories.some(c => c.type === type && c.name === name)) {
       return toast('同じ名前のカテゴリーがすでにあります');
     }
-    try {
-      const added = await callApi('add_category', { category: { type, name, color } });
-      mutationEpoch++;
-      state.categories.push(added);
-      saveCache();
-      lastRenderedSnapshot = '';
-      closeModal('catEditModal');
-      renderAll();
-      renderSettingsCats();
-      sfxSuccess();
-      showCenterHud('追加しました', true);
-    } catch (e) {
-      toast('カテゴリー追加エラー: ' + (e && e.message ? e.message : String(e)));
-    }
+    const tempId = `tmp_cat_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const sameCount = state.categories.filter(c => c.type === type).length;
+    const newCat = { id: tempId, type, name, color, sort_order: sameCount + 1 };
+    mutationEpoch++;
+    state.categories.push(newCat);
+    saveCache();
+    lastRenderedSnapshot = '';
+    closeModal('catEditModal');
+    renderAll();
+    renderSettingsCats({ preserveScroll: true });
+    sfxSuccess();
+    showCenterHud('追加しました', true);
+    enqueueSyncOp({ action: 'add_category', tempId, payload: { category: { type, name, color } } });
     return;
   }
 
-  // 既存編集
   const cat = state.categories.find(c => c.id === id);
   if (!cat) return closeModal('catEditModal');
   if (state.categories.some(c => c.id !== id && c.type === cat.type && c.name === name)) {
@@ -5399,28 +5637,33 @@ async function submitSaveCategory() {
   if (name === cat.name && String(color).toUpperCase() === String(cat.color || '').toUpperCase()) {
     return closeModal('catEditModal');
   }
-  try {
-    await callApi('update_category', { category: { id, name, color } });
-    mutationEpoch++;
-    applyLocalCategoryUpdate(id, name, color);
-    saveCache();
-    lastRenderedSnapshot = '';
-    closeModal('catEditModal');
-    renderAll();
-    renderSettingsCats();
-    sfxSuccess();
-    showCenterHud('更新しました', true);
-  } catch (e) {
-    const msg = e && e.message ? e.message : String(e);
-    if (msg.includes('不明なアクション')) {
-      toast('個人用GASを最新版へ更新すると編集できるようになります');
-    } else {
-      toast('カテゴリー更新エラー: ' + msg);
-    }
-  }
+  const oldName = cat.name;
+  const catType = cat.type;
+  mutationEpoch++;
+  applyLocalCategoryUpdate(id, name, color);
+  saveCache();
+  lastRenderedSnapshot = '';
+  closeModal('catEditModal');
+  renderAll();
+  renderSettingsCats({ preserveScroll: true });
+  sfxSuccess();
+  showCenterHud('更新しました', true);
+  enqueueSyncOp({
+    action: 'update_category',
+    payload: { category: { id, name, color } },
+    meta: { type: catType, oldName }
+  });
 }
 
-async function removeCategory(id) {
+function updateCatDeleteActionBtn() {
+  const btn = document.getElementById('catDeleteSubmitBtn');
+  if (!btn) return;
+  const dest = pendingCatReassignId ? state.categories.find(c => c.id === pendingCatReassignId) : null;
+  btn.textContent = dest ? `「${dest.name}」へ移動して削除する` : '移動せずそのまま削除する';
+}
+
+async function removeCategory(rawId) {
+  const id = resolveCatId(rawId);
   const cat = state.categories.find(c => c.id === id);
   if (!cat) return;
   const sameType = state.categories.filter(c => c.type === cat.type);
@@ -5436,11 +5679,11 @@ async function removeCategory(id) {
       danger: true
     });
     if (!ok) return;
-    await executeCategoryDelete(id, '', 0);
+    executeCategoryDelete(id, '', 0);
     return;
   }
 
-  // 既存明細あり：統一ラジオ一覧の移動先選択シートを開く
+  // 既存明細あり：統一ラジオ一覧の移動先選択シート（再タップで「移動先を指定しない＝案1」へ切替可能）
   const others = sameType.filter(c => c.id !== id);
   const def = others.find(c => c.name.includes('その他')) || others[0];
   pendingCatDeleteId = id;
@@ -5451,9 +5694,9 @@ async function removeCategory(id) {
   body.innerHTML = `
     <div style="background:#FEF2F2; border:1px solid #FECACA; border-radius:12px; padding:11px 12px; margin-bottom:10px; font-size:var(--fs-xs); color:#991B1B; line-height:1.55;">
       <strong>「${esc(cat.name)}」には ${txCount} 件の明細があります。</strong><br>
-      削除前に、過去明細の移動先カテゴリーをタップで選んでください。
+      移動先を選ぶか、選択中の項目をもう一度タップして「移動せず元の名前で履歴保存」も選べます。
     </div>
-    <div style="font-size:var(--fs-xs); font-weight:700; color:var(--sub); margin:0 4px 6px;">移動先カテゴリー</div>
+    <div style="font-size:var(--fs-xs); font-weight:700; color:var(--sub); margin:0 4px 6px;">移動先カテゴリー（再タップで選択解除）</div>
     <div class="radio-cat-list" style="margin:0 0 14px; max-height:40vh; overflow-y:auto;">
       ${others.map(o => {
         const sel = o.id === pendingCatReassignId;
@@ -5469,61 +5712,76 @@ async function removeCategory(id) {
           </button>`;
       }).join('')}
     </div>
-    <button type="button" class="btn-primary" style="width:100%; margin:0 0 8px; background:var(--red); box-shadow:none;" onclick="confirmReassignDeleteCategory()">明細を移動して削除する</button>
+    <button type="button" id="catDeleteSubmitBtn" class="btn-primary" style="width:100%; margin:0 0 8px; background:var(--red); box-shadow:none;" onclick="confirmReassignDeleteCategory()"></button>
     <button type="button" class="btn-sub" style="width:100%; margin:0;" onclick="closeModal('catDeleteModal')">キャンセル</button>
   `;
+  updateCatDeleteActionBtn();
   document.getElementById('catDeleteModal').classList.add('open');
 }
 
 function selectCatDeleteDest(destId) {
-  pendingCatReassignId = destId;
-  // シート全体を再描画せずDOMクラスだけ切り替えてガタつきゼロ
+  // 選択中のカテゴリーをもう一度タップすると「移動先を指定しない（案1）」へトグル
+  pendingCatReassignId = (pendingCatReassignId === destId) ? '' : destId;
   document.querySelectorAll('#catDeleteBody .radio-cat-row').forEach(row => {
-    const on = row.dataset && row.dataset.reassignId === destId;
+    const on = Boolean(pendingCatReassignId) && row.dataset && row.dataset.reassignId === pendingCatReassignId;
     row.classList.toggle('selected', on);
     const circle = row.querySelector('.radio-circle');
     if (circle) circle.innerHTML = on ? uiIcon('check', 13) : '';
   });
+  updateCatDeleteActionBtn();
   sfxTap();
 }
 
 async function confirmReassignDeleteCategory() {
-  const cat = state.categories.find(c => c.id === pendingCatDeleteId);
-  const dest = state.categories.find(c => c.id === pendingCatReassignId);
-  if (!cat || !dest) return;
+  const cat = state.categories.find(c => c.id === resolveCatId(pendingCatDeleteId));
+  if (!cat) return;
+  const dest = pendingCatReassignId ? state.categories.find(c => c.id === resolveCatId(pendingCatReassignId)) : null;
   const txCount = countCategoryTxs(cat.type, cat.name);
+  const message = dest
+    ? `「${cat.name}」の ${txCount} 件の明細を「${dest.name}」へ移動し、このカテゴリーを削除します。`
+    : `「${cat.name}」を入力一覧から削除します。過去の ${txCount} 件の明細は「${cat.name}」のまま（グレー表示）履歴に残ります。`;
   const ok = await showIosConfirm({
     title: '本当に削除しますか？',
-    message: `「${cat.name}」の ${txCount} 件の明細を「${dest.name}」へ移動し、このカテゴリーを削除します。`,
+    message,
     okText: '削除する',
     danger: true
   });
   if (!ok) return;
-  await executeCategoryDelete(cat.id, dest.name, txCount);
+  executeCategoryDelete(cat.id, dest ? dest.name : '', txCount);
 }
 
-async function executeCategoryDelete(id, reassignToName, txCount) {
-  const action = txCount > 0 ? 'delete_category_safe' : 'delete_category';
-  const payload = txCount > 0 ? { id, reassignTo: reassignToName } : { id };
-  try {
-    await callApi(action, payload);
-    mutationEpoch++;
-    applyLocalCategoryReassignDelete(id, reassignToName);
-    saveCache();
-    lastRenderedSnapshot = '';
+// v2.5.0 楽観的UI＋共通アウトボックスで爆速削除（移動あり/なし両対応・圏外＆即閉じ耐性）
+function executeCategoryDelete(rawId, reassignToName, txCount) {
+  const id = resolveCatId(rawId);
+  const cat = state.categories.find(c => c.id === id);
+  if (!cat) {
     closeModal('catDeleteModal');
-    renderAll();
-    renderSettingsCats();
-    sfxDelete();
-    toast(txCount > 0 ? `${txCount}件を「${reassignToName}」へ移動して削除しました` : 'カテゴリーを削除しました');
-  } catch (e) {
-    const msg = e && e.message ? e.message : String(e);
-    if (msg.includes('不明なアクション')) {
-      toast('過去明細の移行削除には個人用GASを最新版（v3.0.0）へ更新してください');
-    } else {
-      toast('カテゴリー削除エラー: ' + msg);
-    }
+    return;
   }
+  const oldName = cat.name;
+  const catType = cat.type;
+  const hasReassign = txCount > 0 && Boolean(reassignToName);
+  const action = hasReassign ? 'delete_category_safe' : 'delete_category';
+  const payload = hasReassign
+    ? { id, reassignTo: reassignToName }
+    : { id, keepOriginal: true };
+
+  mutationEpoch++;
+  applyLocalCategoryReassignDelete(id, hasReassign ? reassignToName : '');
+  saveCache();
+  lastRenderedSnapshot = '';
+  closeModal('catDeleteModal');
+  renderAll();
+  renderSettingsCats({ preserveScroll: true });
+  sfxDelete();
+  if (hasReassign) {
+    toast(`${txCount}件を「${reassignToName}」へ移動して削除しました`);
+  } else if (txCount > 0) {
+    toast(`「${oldName}」を削除しました（過去${txCount}件はそのまま保持）`);
+  } else {
+    toast('カテゴリーを削除しました');
+  }
+  enqueueSyncOp({ action, payload, meta: { type: catType, oldName } });
 }
 
 /* ===== メンテナンス・診断サポート機能 ===== */
