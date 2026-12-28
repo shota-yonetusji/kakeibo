@@ -1001,6 +1001,325 @@
   .pending-row input, .pending-row select { height: 40px; border-radius: var(--r-sm); background: var(--surface-subtle); }
   .calc-sheet { border-radius: var(--r-sheet) var(--r-sheet) 0 0; }
   .calc-key { border-radius: var(--r-sm); }
+
+  /* ===== アプリの仕組み（アーキテクチャ図解ボトムシート v2.2.0） ===== */
+  #archModal { z-index: 55; }
+  #archPopModal {
+    z-index: 62;
+    align-items: flex-end;
+    padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+  }
+  .arch-sheet {
+    max-height: 93vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: env(safe-area-inset-bottom);
+    overscroll-behavior: contain;
+  }
+  .arch-head {
+    background: #fff;
+    padding: 4px 14px 8px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .arch-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 4px;
+    margin-bottom: 7px;
+  }
+  .arch-head-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .arch-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .arch-legend {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    color: var(--sub);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .arch-leg-item { display: inline-flex; align-items: center; gap: 3.5px; }
+  .arch-leg-dot { width: 7.5px; height: 7.5px; border-radius: 50%; flex-shrink: 0; }
+  .arch-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .arch-mode-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--sub);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.1s var(--spring), background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .arch-mode-btn:active { transform: scale(0.95); }
+  .arch-mode-btn.active {
+    background: var(--primary-2);
+    border-color: var(--primary-2);
+    color: #fff;
+  }
+  .arch-subbar {
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--border);
+    padding: 6px 14px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--sub);
+    flex-shrink: 0;
+  }
+  .arch-subbar-badge {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 800;
+  }
+  .arch-body {
+    padding: 8px 10px 10px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+  }
+  .arch-zone {
+    border-radius: 12px;
+    padding: 6px 8px;
+    transition: opacity 0.2s ease;
+  }
+  .arch-zone-dev { background: #fff; border: 1.5px dashed #CBD5E1; }
+  .arch-zone-adm { background: #F0F9FF; border: 1.5px dashed #7DD3FC; }
+  .arch-zone-usr {
+    background: #ECFDF5;
+    border: 1.5px dashed #6EE7B7;
+    box-shadow: 3px 3px 0 0 rgba(16, 185, 129, 0.14), 6px 6px 0 0 rgba(16, 185, 129, 0.07);
+    margin-right: 6px;
+    padding-bottom: 0;
+  }
+  .arch-zone-ext { background: #FDF2F8; border: 1.5px dashed #F9A8D4; }
+  html[data-clear="on"] .arch-zone-dev { border-color: #64748B; }
+  html[data-clear="on"] .arch-zone-adm { border-color: #0284C7; }
+  html[data-clear="on"] .arch-zone-usr { border-color: #059669; }
+  html[data-clear="on"] .arch-zone-ext { border-color: #DB2777; }
+  .arch-zone-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    margin-bottom: 5px;
+  }
+  .arch-zone-title {
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .arch-start-pill {
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .arch-owner-pill {
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .arch-owner-usr { background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.45); color: #047857; }
+  .arch-owner-adm { background: rgba(14, 165, 233, 0.14); border: 1px solid rgba(14, 165, 233, 0.45); color: #0369A1; }
+  .arch-owner-ext { background: rgba(236, 72, 153, 0.14); border: 1px solid rgba(236, 72, 153, 0.45); color: #BE185D; }
+  .arch-comp {
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+    background: #fff;
+    border-radius: 9px;
+    padding: 5px 8px;
+    cursor: pointer;
+    touch-action: manipulation;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    transition: transform 0.12s ease, opacity 0.2s ease, box-shadow 0.18s ease;
+  }
+  .arch-comp:active { transform: scale(0.985); }
+  .arch-comp.selected { box-shadow: 0 0 0 2px var(--primary); }
+  .arch-comp-main { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .arch-comp-txt { min-width: 0; }
+  .arch-comp-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .arch-comp-sub {
+    font-size: 11.5px;
+    color: var(--sub);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .arch-app-ico {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+  .arch-q {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 11.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .arch-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  .arch-mid-grid { display: grid; grid-template-columns: 1fr 94px; gap: 6px; align-items: stretch; }
+  .arch-z3-grid { display: grid; grid-template-columns: 1fr 98px; gap: 6px; align-items: stretch; }
+  .arch-bridge-grid { display: grid; grid-template-columns: 1fr 98px; gap: 6px; margin-right: 6px; padding: 0 8px; }
+  .arch-bottom-grid { display: grid; grid-template-columns: 1fr 24px 1fr; gap: 2px; align-items: stretch; }
+  .arch-bypass-lane {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 0 6px;
+    transition: opacity 0.2s ease;
+  }
+  .arch-bypass-box {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    border-radius: 8px;
+    padding: 4px 5px;
+    text-align: center;
+    font-size: 11.5px;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .arch-uchips {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    margin-bottom: 5px;
+    font-size: 11px;
+  }
+  .arch-uchip {
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.38);
+    color: #047857;
+  }
+  .arch-edge-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding-left: 10px;
+    font-size: 11.5px;
+    transition: opacity 0.2s ease;
+  }
+  .arch-dimmed { opacity: 0.18 !important; }
+  .arch-flow-dash { stroke-dasharray: 4 6; animation: archFlowMove 1.1s linear infinite; }
+  @keyframes archFlowMove { from { stroke-dashoffset: 20; } to { stroke-dashoffset: 0; } }
+  .arch-pop-card {
+    width: 100%;
+    max-width: 440px;
+    max-height: 80vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: #fff;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-top-width: 3px;
+    border-radius: 18px;
+    padding: 14px 16px 15px;
+    box-shadow: var(--shadow-float);
+    transform: translateY(16px);
+    transition: transform 0.22s var(--spring);
+    overscroll-behavior: contain;
+  }
+  #archPopModal.open .arch-pop-card { transform: translateY(0); }
+  .arch-pop-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .arch-pop-term { font-size: var(--fs-md); font-weight: 800; color: var(--text); line-height: 1.35; }
+  .arch-pop-def { font-size: var(--fs-xs); font-weight: 700; color: var(--primary-2); margin-top: 4px; line-height: 1.5; }
+  .arch-pop-desc { margin: 0 0 12px; font-size: var(--fs-sm); color: var(--text); line-height: 1.6; }
+  .arch-pop-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-size: var(--fs-xs);
+  }
+  .arch-pop-pill {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--surface-subtle);
+    color: var(--sub);
+    font-weight: 600;
+  }
+  @media (max-width: 359px) {
+    .arch-mid-grid { grid-template-columns: 1fr 84px; }
+    .arch-z3-grid, .arch-bridge-grid { grid-template-columns: 1fr 88px; }
+    .arch-bypass-box { font-size: 10.5px; padding: 3px 3px; }
+    .arch-comp-title { font-size: 11px; }
+    .arch-comp-sub { font-size: 10.5px; }
+  }
 </style>
 </head>
 <body>
@@ -1172,7 +1491,11 @@
       <svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
       <span>不具合ログをコピー</span>
     </button>
-    <div style="font-size:var(--fs-xs); color:var(--sub); margin-top:6px;">※個人情報は含まれません</div>
+    <div style="font-size:var(--fs-xs); color:var(--sub); margin:6px 0 12px;">※個人情報は含まれません</div>
+    <button class="btn-sub" style="width:100%; margin:0;" onclick="openArchModal()">
+      <svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+      <span>このアプリの仕組みを見る</span>
+    </button>
   </div>
 </section>
 
@@ -1317,6 +1640,230 @@
   </div>
 </div>
 
+<!-- このアプリの仕組みモーダル（ボトムシート） -->
+<div id="archModal" class="modal-bg" onclick="if(event.target===this)closeModal('archModal')" role="dialog" aria-modal="true" aria-label="このアプリの仕組み">
+  <div class="modal-sheet arch-sheet">
+    <div class="arch-head">
+      <div class="sheet-grabber"></div>
+      <div class="arch-head-row">
+        <div class="arch-head-left">
+          <span class="arch-title">このアプリの仕組み</span>
+          <div class="arch-legend">
+            <span class="arch-leg-item"><span class="arch-leg-dot" style="background:#34D399;"></span>個別</span>
+            <span class="arch-leg-item"><span class="arch-leg-dot" style="background:#38BDF8;"></span>共通</span>
+            <span class="arch-leg-item"><span class="arch-leg-dot" style="background:#F472B6;"></span>外部</span>
+          </div>
+        </div>
+        <button type="button" class="modal-close-btn" aria-label="閉じる" onclick="closeModal('archModal')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+      <div class="arch-tabs" role="tablist" aria-label="フロー切替">
+        <button type="button" data-arch-mode="all" class="arch-mode-btn active" onclick="setArchMode('all')">全体</button>
+        <button type="button" data-arch-mode="normal" class="arch-mode-btn" onclick="setArchMode('normal')">① 記録</button>
+        <button type="button" data-arch-mode="ai" class="arch-mode-btn" onclick="setArchMode('ai')">② レシートAI</button>
+        <button type="button" data-arch-mode="offline" class="arch-mode-btn" onclick="setArchMode('offline')">③ 圏外</button>
+      </div>
+    </div>
+
+    <div class="arch-subbar">
+      <span id="archModeBadge" class="arch-subbar-badge">全体</span>
+      <span id="archModeSummary">各ボックス（?）をタップで用語と役割を表示</span>
+    </div>
+
+    <div class="arch-body">
+      <div class="arch-zone arch-zone-dev" data-arch-flows="all normal ai offline">
+        <div class="arch-zone-head">
+          <span class="arch-zone-title"><span class="arch-start-pill">START</span><span>物理端末（iPhone 本体）</span></span>
+          <span class="arch-owner-pill arch-owner-usr">ユーザー個別</span>
+        </div>
+        <button type="button" class="arch-comp" style="border:1px solid #CBD5E1; margin-bottom:6px;" data-arch-id="pwa" data-arch-flows="all normal ai offline" onclick="openArchPop('pwa', this)">
+          <span class="arch-comp-main">
+            <img src="./icon.png?v=1" alt="アプリアイコン" class="arch-app-ico">
+            <span class="arch-comp-txt">
+              <span class="arch-comp-title" style="display:block;">PWA（Safari / アプリアイコン）</span>
+              <span class="arch-comp-sub" style="display:block;">タップで起動・UIを描画</span>
+            </span>
+          </span>
+          <span class="arch-q">?</span>
+        </button>
+        <div class="arch-grid-2">
+          <button type="button" class="arch-comp" style="border:1px solid rgba(245,158,11,0.6);" data-arch-id="localstorage" data-arch-flows="all normal ai offline" onclick="openArchPop('localstorage', this)">
+            <span class="arch-comp-txt">
+              <span class="arch-comp-title" style="display:block; color:#B45309;">localStorage</span>
+              <span class="arch-comp-sub" style="display:block;">設定・未送信保存</span>
+            </span>
+            <span class="arch-q">?</span>
+          </button>
+          <button type="button" class="arch-comp" style="border:1px dashed rgba(245,158,11,0.6);" data-arch-id="sw" data-arch-flows="all ai offline" onclick="openArchPop('sw', this)">
+            <span class="arch-comp-txt">
+              <span class="arch-comp-title" style="display:block; color:#B45309;">sw.js / IndexedDB</span>
+              <span class="arch-comp-sub" style="display:block;">圏外起動・画像保存</span>
+            </span>
+            <span class="arch-q">?</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="arch-mid-grid">
+        <div>
+          <div class="arch-edge-row" data-arch-flows="all normal">
+            <svg width="16" height="22" viewBox="0 0 16 22" style="flex-shrink:0; display:block;" aria-hidden="true">
+              <line x1="8" y1="1" x2="8" y2="21" stroke="#38BDF8" stroke-width="2" class="arch-flow-dash"></line>
+              <path d="M4 5 L8 1 L12 5" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M4 17 L8 21 L12 17" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><strong style="color:#0284C7;">① HTTPS</strong> <span style="color:var(--sub);">最新画面取得</span></span>
+          </div>
+          <div class="arch-zone arch-zone-adm" style="margin-bottom:8px;" data-arch-flows="all normal">
+            <div class="arch-zone-head">
+              <span class="arch-zone-title" style="color:#0369A1;">Web 公開（GitHub）</span>
+              <span class="arch-owner-pill arch-owner-adm">管理者・共通</span>
+            </div>
+            <button type="button" class="arch-comp" style="border:1px solid #38BDF8;" data-arch-id="github" data-arch-flows="all normal" onclick="openArchPop('github', this)">
+              <span class="arch-comp-txt">
+                <span class="arch-comp-title" style="display:block;">GitHub Pages</span>
+                <span class="arch-comp-sub" style="display:block;">index.html / sw.js 配信</span>
+              </span>
+              <span class="arch-q">?</span>
+            </button>
+          </div>
+        </div>
+        <div class="arch-bypass-lane" data-arch-flows="all normal ai">
+          <svg style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; display:block;" viewBox="0 0 20 100" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="10" y1="4" x2="10" y2="96" stroke="#F59E0B" stroke-width="2.2" vector-effect="non-scaling-stroke" class="arch-flow-dash"></line>
+          </svg>
+          <svg width="14" height="8" viewBox="0 0 14 8" style="position:absolute; top:0; left:50%; transform:translateX(-50%); pointer-events:none; display:block;" aria-hidden="true">
+            <path d="M2 7 L7 1.5 L12 7" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <div class="arch-bypass-box" style="background:#FFFBEB; border:1px solid rgba(245,158,11,0.75);">
+            <div style="font-weight:800; color:#B45309;">② API直通</div>
+            <div style="color:var(--sub);">URL+合言葉</div>
+          </div>
+          <svg width="14" height="8" viewBox="0 0 14 8" style="position:absolute; bottom:0; left:50%; transform:translateX(-50%); pointer-events:none; display:block;" aria-hidden="true">
+            <path d="M2 1 L7 6.5 L12 1" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+      </div>
+
+      <div class="arch-zone arch-zone-usr" data-arch-flows="all normal ai">
+        <div class="arch-zone-head">
+          <span class="arch-zone-title" style="color:#047857;">各自の Google ドライブ</span>
+          <span class="arch-owner-pill arch-owner-usr">ユーザー個別</span>
+        </div>
+        <div class="arch-uchips">
+          <div style="display:flex; gap:4px;">
+            <span class="arch-uchip" style="font-weight:700;">ユーザーA</span>
+            <span class="arch-uchip" style="opacity:0.75;">B</span>
+            <span class="arch-uchip" style="opacity:0.55;">C</span>
+          </div>
+          <span style="color:#047857; font-weight:700;">管理者も閲覧不可</span>
+        </div>
+        <button type="button" class="arch-comp" style="border:1px solid #F59E0B;" data-arch-id="pgas" data-arch-flows="all normal ai" onclick="openArchPop('pgas', this)">
+          <span class="arch-comp-txt">
+            <span class="arch-comp-title" style="display:block;">個人用 GAS（Apps Script）</span>
+            <span class="arch-comp-sub" style="display:block;">合言葉認証・CRUD・AI中継</span>
+          </span>
+          <span class="arch-q">?</span>
+        </button>
+        <div class="arch-z3-grid">
+          <div style="padding-bottom:6px;">
+            <div class="arch-edge-row" data-arch-flows="all normal ai">
+              <svg width="16" height="18" viewBox="0 0 16 18" style="flex-shrink:0; display:block;" aria-hidden="true">
+                <line x1="8" y1="1" x2="8" y2="17" stroke="#10B981" stroke-width="2" class="arch-flow-dash"></line>
+                <path d="M4 5 L8 1 L12 5" fill="none" stroke="#10B981" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path d="M4 13 L8 17 L12 13" fill="none" stroke="#10B981" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              <span style="font-weight:700; color:#047857; white-space:nowrap;">③ DB 読み書き</span>
+            </div>
+            <button type="button" class="arch-comp" style="border:1px solid #10B981;" data-arch-id="sheets" data-arch-flows="all normal ai" onclick="openArchPop('sheets', this)">
+              <span class="arch-comp-txt">
+                <span class="arch-comp-title" style="display:block;">Google スプレッドシート</span>
+                <span class="arch-comp-sub" style="display:block;">個人用 DB（明細・分類）</span>
+              </span>
+              <span class="arch-q">?</span>
+            </button>
+          </div>
+          <div class="arch-bypass-lane" data-arch-flows="all ai">
+            <svg style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; display:block;" viewBox="0 0 20 100" preserveAspectRatio="none" aria-hidden="true">
+              <line x1="10" y1="3" x2="10" y2="100" stroke="#8B5CF6" stroke-width="2.2" vector-effect="non-scaling-stroke" class="arch-flow-dash"></line>
+            </svg>
+            <svg width="14" height="8" viewBox="0 0 14 8" style="position:absolute; top:0; left:50%; transform:translateX(-50%); pointer-events:none; display:block;" aria-hidden="true">
+              <path d="M2 7 L7 1.5 L12 7" fill="none" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <div class="arch-bypass-box" style="background:#F5F3FF; border:1px solid rgba(139,92,246,0.75);">
+              <div style="font-weight:800; color:#6D28D9;">④ 画像+分類</div>
+              <div style="color:var(--sub);">⑤ JSON返却</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-bridge-grid">
+        <div></div>
+        <div class="arch-bypass-lane" style="height:14px; padding:0;" data-arch-flows="all ai">
+          <svg style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; display:block;" viewBox="0 0 20 14" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="10" y1="0" x2="10" y2="11" stroke="#8B5CF6" stroke-width="2.2" vector-effect="non-scaling-stroke" class="arch-flow-dash"></line>
+          </svg>
+          <svg width="14" height="8" viewBox="0 0 14 8" style="position:absolute; bottom:0; left:50%; transform:translateX(-50%); pointer-events:none; display:block;" aria-hidden="true">
+            <path d="M2 1 L7 6.5 L12 1" fill="none" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+      </div>
+
+      <div class="arch-bottom-grid">
+        <div class="arch-zone arch-zone-ext" data-arch-flows="all ai">
+          <div class="arch-zone-head">
+            <span class="arch-zone-title" style="color:#BE185D;">Google AI</span>
+            <span class="arch-owner-pill arch-owner-ext">外部</span>
+          </div>
+          <button type="button" class="arch-comp" style="border:1px solid #F472B6;" data-arch-id="gemini" data-arch-flows="all ai" onclick="openArchPop('gemini', this)">
+            <span class="arch-comp-txt">
+              <span class="arch-comp-title" style="display:block;">Gemini API</span>
+              <span class="arch-comp-sub" style="display:block;">LLM・画像解析</span>
+            </span>
+            <span class="arch-q">?</span>
+          </button>
+        </div>
+        <div data-arch-flows="all ai" style="display:flex; align-items:center; justify-content:center; padding-top:16px; transition:opacity 0.2s ease;">
+          <svg width="24" height="22" viewBox="0 0 24 22" style="display:block;" aria-hidden="true">
+            <line x1="24" y1="6" x2="2" y2="6" stroke="#EC4899" stroke-width="1.9" class="arch-flow-dash"></line>
+            <path d="M6 2.5 L1 6 L6 9.5" fill="none" stroke="#EC4899" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path>
+            <line x1="0" y1="16" x2="22" y2="16" stroke="#94A3B8" stroke-width="1.7"></line>
+            <path d="M18 12.5 L23 16 L18 19.5" fill="none" stroke="#94A3B8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+        <div class="arch-zone arch-zone-adm" data-arch-flows="all ai">
+          <div class="arch-zone-head">
+            <span class="arch-zone-title" style="color:#0369A1;">管理者クラウド</span>
+            <span class="arch-owner-pill arch-owner-adm">共通</span>
+          </div>
+          <button type="button" class="arch-comp" style="border:1px solid #818CF8;" data-arch-id="aigas" data-arch-flows="all ai" onclick="openArchPop('aigas', this)">
+            <span class="arch-comp-txt">
+              <span class="arch-comp-title" style="display:block;">共通 AI 用 GAS</span>
+              <span class="arch-comp-sub" style="display:block;">AI窓口・一括更新</span>
+            </span>
+            <span class="arch-q">?</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- アーキテクチャ用語解説ポップアップ -->
+<div id="archPopModal" class="modal-bg" onclick="if(event.target===this)closeArchPop()" role="dialog" aria-modal="true" aria-label="用語解説">
+  <div id="archPopCard" class="arch-pop-card">
+    <div class="arch-pop-head">
+      <div style="min-width:0;">
+        <div id="archPopTerm" class="arch-pop-term"></div>
+        <div id="archPopDef" class="arch-pop-def"></div>
+      </div>
+      <button type="button" class="modal-close-btn" aria-label="閉じる" onclick="closeArchPop()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+    </div>
+    <p id="archPopDesc" class="arch-pop-desc"></p>
+    <div id="archPopMeta" class="arch-pop-meta"></div>
+  </div>
+</div>
+
 <!-- iOS風 確認ポップアップ -->
 <div id="iosConfirmModal" class="ios-dialog-bg" onclick="if(event.target===this)resolveIosConfirm(false)">
   <div class="ios-dialog-card" role="dialog" aria-modal="true">
@@ -1368,8 +1915,8 @@
 </div>
 
 <script>
-const APP_VERSION = 'v2.1.0';
-const APP_UPDATED = '2026-12-27';
+const APP_VERSION = 'v2.2.0';
+const APP_UPDATED = '2026-12-28';
 const CACHE_SCHEMA_VERSION = 2;
 const ERROR_LOG_KEY = 'kakeibo_error_log';
 const LAST_RECEIPT_AT_KEY = 'kakeibo_last_receipt_at';
@@ -4563,11 +5110,156 @@ function calcPress(key) {
   updateCalcPreview();
 }
 
+/* ===== このアプリの仕組み（アーキテクチャ図解） ===== */
+const ARCH_MODE_INFO = {
+  all: { badge: '全体', text: '各ボックス（?）をタップで用語と役割を表示' },
+  normal: { badge: '① 記録', text: 'iPhone → ①最新画面 → ②個人用GAS → ③シートへ読み書き' },
+  ai: { badge: '② AI', text: '原本をIndexedDB保存 → ②個人用GAS → ④共通AI → Gemini → ⑤結果を③DBへ未確認保存' },
+  offline: { badge: '③ 圏外', text: '通信なし：iPhone 内だけで起動・一時保存（電波復帰後に自動送信）' }
+};
+
+const ARCH_NODE_INFO = {
+  pwa: {
+    color: '#64748B',
+    term: 'PWA（Safari / ホーム画面アイコン）',
+    def: 'Web サイトをスマホのホーム画面に追加し、アプリのように動かせる仕組み',
+    desc: 'ホーム画面のアイコンから起動し、家計簿の画面（器）を表示します。App Store を通さないため、管理者が更新すると次の起動ですぐ全ユーザーに最新画面が反映されます。',
+    place: '場所：物理端末（iPhone本体）',
+    owner: '所有：ユーザー個別'
+  },
+  localstorage: {
+    color: '#F59E0B',
+    term: 'localStorage',
+    def: 'スマホや PC のブラウザ内に、設定などのテキストデータを保存できる機能',
+    desc: '「個人用 GAS の URL」「合言葉」「テーマ・文字サイズ」に加え、高速起動用の表示キャッシュや、圏外で手入力した未送信明細（アウトボックス）をこの端末だけに保存します。',
+    place: '場所：物理端末（iPhone本体）',
+    owner: '所有：ユーザー個別'
+  },
+  sw: {
+    color: '#F59E0B',
+    term: 'Service Worker（sw.js）／ IndexedDB',
+    def: 'オフラインでも画面を起動する裏方プログラムと、ブラウザ内の大容量データ保存庫',
+    desc: 'Service Worker が画面ファイル（HTML・アイコン）を控えているため完全圏外でも起動できます。IndexedDB は容量の大きいレシート原本画像を保存し、圏外時の送信待機や確認トレイでの拡大表示に使います。',
+    place: '場所：物理端末（iPhone本体）',
+    owner: '所有：ユーザー個別'
+  },
+  github: {
+    color: '#38BDF8',
+    term: 'GitHub Pages',
+    def: 'コード保管サービス（GitHub）上のファイルを、無料で Web サイトとして公開できる仕組み',
+    desc: '画面の設計図（index.html / sw.js / icon.png）を配信する静的 Web サーバー（AWS S3 の無料版のような仕組み）。家計データは一切置かず、管理者がここを更新すると全ユーザーの画面が一斉に新しくなります。',
+    place: '場所：Web 上（GitHub サーバー）',
+    owner: '所有：管理者・共通'
+  },
+  pgas: {
+    color: '#F59E0B',
+    term: '個人用 GAS（Google Apps Script）',
+    def: 'スプレッドシートなどを裏で自動操作できる、Google の無料プログラム実行環境',
+    desc: 'Excel マクロのクラウド版のような窓口です。iPhone から直通で届いた「合言葉」を確認し、本人のスプレッドシート読み書きや、レシート解析時の共通 AI 窓口への橋渡しを行います。',
+    place: '場所：各自の Google ドライブ内',
+    owner: '所有：ユーザー個別'
+  },
+  sheets: {
+    color: '#10B981',
+    term: 'Google スプレッドシート（個人用 DB）',
+    def: 'Google ドライブ上で使える表計算ソフト（今回はデータベース代わりに利用）',
+    desc: '毎月の明細（transactions）とカテゴリー（categories）を保存する保管庫です。ユーザーごとに完全に別ファイルのため、プライバシーが守られます。',
+    place: '場所：各自の Google ドライブ内',
+    owner: '所有：ユーザー個別（管理者も閲覧不可）'
+  },
+  aigas: {
+    color: '#818CF8',
+    term: '共通 AI 用 GAS',
+    def: '管理者が1つだけ用意し、全ユーザーで共有する AI 連携用のプログラム窓口',
+    desc: 'レシート撮影時だけ個人用 GAS から「画像とカテゴリー候補」を受け取り、Gemini API へ解析を依頼します。誰の家計データも保存されず、管理者が1箇所改善するだけで全ユーザーの精度が上がります。',
+    place: '場所：管理者の Google クラウド',
+    owner: '所有：管理者・共通'
+  },
+  gemini: {
+    color: '#EC4899',
+    term: 'Gemini API（LLM）',
+    def: 'Google の生成 AI「Gemini」を、他のアプリやプログラムから直接呼び出すための窓口',
+    desc: 'チャット画面ではなくプログラム同士の通信でレシート画像を渡し、「日付・収支・金額・カテゴリー候補・メモ」を JSON 形式で返してもらいます。',
+    place: '場所：Google 外部 AI クラウド',
+    owner: '提供：Google（外部サービス）'
+  }
+};
+
+function openArchModal() {
+  closeCalcPad(true);
+  setArchMode('all', false);
+  const modal = document.getElementById('archModal');
+  if (modal) modal.classList.add('open');
+  sfxSwitch();
+}
+
+function setArchMode(mode, playSfx = true) {
+  const m = ARCH_MODE_INFO[mode] ? mode : 'all';
+  closeArchPop();
+  if (playSfx) sfxSwitch();
+  document.querySelectorAll('#archModal [data-arch-mode]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset && btn.dataset.archMode === m);
+  });
+  document.querySelectorAll('#archModal [data-arch-flows]').forEach(el => {
+    const flows = String((el.dataset && el.dataset.archFlows) || '').split(' ');
+    el.classList.toggle('arch-dimmed', m !== 'all' && !flows.includes(m));
+  });
+  const badge = document.getElementById('archModeBadge');
+  const sum = document.getElementById('archModeSummary');
+  if (badge) badge.textContent = ARCH_MODE_INFO[m].badge;
+  if (sum) sum.textContent = ARCH_MODE_INFO[m].text;
+  return m;
+}
+
+function openArchPop(id, btnEl = null) {
+  const info = ARCH_NODE_INFO[id];
+  if (!info) return false;
+  sfxTap();
+  document.querySelectorAll('#archModal .arch-comp').forEach(el => {
+    el.classList.toggle('selected', btnEl ? el === btnEl : (el.dataset && el.dataset.archId === id));
+  });
+  const card = document.getElementById('archPopCard');
+  if (card) card.style.borderTopColor = info.color;
+  const term = document.getElementById('archPopTerm');
+  const def = document.getElementById('archPopDef');
+  const desc = document.getElementById('archPopDesc');
+  const meta = document.getElementById('archPopMeta');
+  if (term) term.textContent = info.term;
+  if (def) def.textContent = info.def;
+  if (desc) desc.textContent = info.desc;
+  if (meta) {
+    meta.innerHTML = `<span class="arch-pop-pill">${esc(info.place)}</span><span class="arch-pop-pill">${esc(info.owner)}</span>`;
+  }
+  const pop = document.getElementById('archPopModal');
+  if (pop) pop.classList.add('open');
+  return true;
+}
+
+function closeArchPop() {
+  const pop = document.getElementById('archPopModal');
+  if (pop) pop.classList.remove('open');
+  document.querySelectorAll('#archModal .arch-comp.selected').forEach(el => el.classList.remove('selected'));
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const pop = document.getElementById('archPopModal');
+  if (pop && pop.classList && pop.classList.contains('open')) {
+    closeArchPop();
+    return;
+  }
+  const arch = document.getElementById('archModal');
+  if (arch && arch.classList && arch.classList.contains('open')) {
+    closeModal('archModal');
+  }
+});
+
 function getCatColor(name) { const f = state.categories.find(c => c.name === name); return f ? f.color : '#9E9E9E'; }
 function toDateStr(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function closeModal(id) {
   if (id === 'editModal') closeCalcPad(false);
+  if (id === 'archModal') closeArchPop();
   document.getElementById(id).classList.remove('open');
 }
 function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(t._timer); t._timer = setTimeout(() => t.style.display = 'none', 2800); }
