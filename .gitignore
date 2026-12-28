@@ -1,3 +1,5 @@
 gas-ai/
 PROJECT_RULES.md
 verify_local.js
+verify_visual.js
+qa_shots/
