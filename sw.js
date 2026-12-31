@@ -1,5 +1,5 @@
 // 家計簿アプリ 超高速起動＆オフライン対応 Service Worker（v3.2.0: Stale-While-Revalidate ＋ 裏更新検知 / 省エネ設計）
-const CACHE_NAME = 'kakeibo-shell-v3.2.0';
+const CACHE_NAME = 'kakeibo-shell-v3.2.1';
 const APP_SHELL = ['./', './index.html', './icon.png', './icon.png?v=1'];
 
 self.addEventListener('install', event => {
