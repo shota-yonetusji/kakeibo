@@ -1,5 +1,5 @@
-// 家計簿アプリ オフライン起動用 Service Worker（Network-First / 省エネ設計）
-const CACHE_NAME = 'kakeibo-shell-v3.0.0';
+// 家計簿アプリ 超高速起動＆オフライン対応 Service Worker（v3.1.0: Stale-While-Revalidate / 省エネ設計）
+const CACHE_NAME = 'kakeibo-shell-v3.1.0';
 const APP_SHELL = ['./', './index.html', './icon.png', './icon.png?v=1'];
 
 self.addEventListener('install', event => {
@@ -19,10 +19,22 @@ self.addEventListener('activate', event => {
 });
 
 function fetchWithTimeout(req, ms) {
-  if (typeof AbortController === 'undefined') return fetch(req);
+  if (typeof AbortController === 'undefined') return fetch(req, { cache: 'no-cache' });
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
   return fetch(req, { cache: 'no-cache', signal: controller.signal }).finally(() => clearTimeout(timer));
+}
+
+function revalidateShellHtml(req) {
+  return fetchWithTimeout(req, 6000)
+    .then(res => {
+      if (res && res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then(c => c.put('./index.html', copy)).catch(() => {});
+      }
+      return res;
+    })
+    .catch(() => null);
 }
 
 self.addEventListener('fetch', event => {
@@ -32,35 +44,46 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // 画面本体（HTML遷移）は Network-First（オンラインなら常に最新、圏外・弱電波時は即キャッシュ起動）
+  // テスト用 beta.html は常にネット直結（キャッシュ介入なし）
   if (url.pathname.endsWith('/beta.html')) return;
+
+  // 画面本体（HTML遷移）は Stale-While-Revalidate：
+  // 端末内キャッシュから 0.05 秒で即起動し、裏側で最新版を静かに更新（次回起動から自動反映）
   if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
     event.respondWith(
-      fetchWithTimeout(req, 4500)
-        .then(res => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then(c => c.put('./index.html', copy)).catch(() => {});
+      caches.match('./index.html')
+        .then(cached => cached || caches.match('./'))
+        .then(cached => {
+          const networkPromise = revalidateShellHtml(req);
+          if (cached) {
+            event.waitUntil(networkPromise);
+            return cached;
           }
-          return res;
+          return networkPromise.then(res => res || caches.match('./index.html'));
         })
-        .catch(() => caches.match('./index.html').then(cached => cached || caches.match('./')))
     );
     return;
   }
 
-  // アイコンなど同一オリジンの静的ファイルも Network-First + オフラインキャッシュ対応
+  // アイコンなど同一オリジンの静的ファイルも Cache-First + 裏最新化
   if (url.pathname.endsWith('/icon.png')) {
     event.respondWith(
-      fetch(req)
-        .then(res => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then(c => c.put(req, copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => caches.match(req, { ignoreSearch: true }))
+      caches.match(req, { ignoreSearch: true }).then(cached => {
+        const net = fetch(req)
+          .then(res => {
+            if (res && res.ok) {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then(c => c.put(req, copy)).catch(() => {});
+            }
+            return res;
+          })
+          .catch(() => null);
+        if (cached) {
+          event.waitUntil(net);
+          return cached;
+        }
+        return net.then(res => res || caches.match(req, { ignoreSearch: true }));
+      })
     );
   }
 });

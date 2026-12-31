@@ -1821,6 +1821,76 @@
   .cat-manage-seg { background: rgba(17, 19, 24, 0.065); }
   .cat-manage-seg-thumb { transition: transform 240ms var(--ease-in-out); }
   .cat-sort-list, .radio-cat-list { border: none; box-shadow: var(--shadow-card); }
+
+  /* ===== v3.1.0: モーダル背面ロック・ヘッダー中央統一・年月ジャンプ・桁別ロール・スワイプ閉じ ===== */
+  html:has(.modal-bg.open),
+  body:has(.modal-bg.open),
+  html:has(.ios-dialog-bg.open),
+  body:has(.ios-dialog-bg.open),
+  html:has(.receipt-modal.open),
+  body:has(.receipt-modal.open) { overflow: hidden; }
+  .modal-bg { overscroll-behavior: contain; touch-action: none; }
+  .modal-sheet { overscroll-behavior: contain; touch-action: pan-y; }
+  .modal-sheet.is-pulling { transition: none !important; }
+  .modal-head, .cat-picker-head, .arch-head, .sheet-grabber { touch-action: none; }
+  .sheet-grabber { cursor: grab; transition: width 150ms var(--ease-out), background-color 150ms ease; }
+  .modal-sheet.is-pulling .sheet-grabber { width: 48px; background: var(--primary); }
+
+  .month-nav.has-pill { transform: none; }
+  html[data-text-size="xlarge"] .month-nav,
+  html[data-text-size="xlarge"] .month-nav.has-pill { transform: none; }
+  @media (max-width: 400px) {
+    html[data-text-size="xlarge"] .month-nav { gap: 2px; transform: translateX(-16px); font-size: 16.5px; }
+    html[data-text-size="xlarge"] .month-nav.has-pill { gap: 2px; transform: translateX(-24px); font-size: 16px; }
+  }
+  .month-nav .month-title-btn {
+    width: auto; height: 36px;
+    border: none; background: transparent; color: inherit;
+    font: inherit; letter-spacing: inherit; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 0 9px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+    transition: background-color 140ms var(--ease-out), transform 120ms var(--ease-out);
+  }
+  .month-nav .month-title-btn::before { display: none; }
+  .month-nav .month-title-btn:active { background: rgba(17, 19, 24, 0.06); transform: scale(0.96); }
+  .month-nav .month-title-btn .m-chev { opacity: 0.45; flex-shrink: 0; }
+
+  .swipe-slide-left { animation: swipeSlideL 220ms var(--ease-out); }
+  .swipe-slide-right { animation: swipeSlideR 220ms var(--ease-out); }
+  @keyframes swipeSlideL { from { opacity: 0.55; transform: translateX(18px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes swipeSlideR { from { opacity: 0.55; transform: translateX(-18px); } to { opacity: 1; transform: translateX(0); } }
+
+  #monthPickerModal { z-index: 56; }
+  .mp-year-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px 8px; }
+  .mp-year-btn {
+    width: 38px; height: 38px; border-radius: 50%; border: none;
+    background: #FFFFFF; color: var(--text);
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    box-shadow: 0 1px 2px rgba(17, 19, 24, 0.06), 0 0 0 1px var(--border);
+    transition: transform 120ms var(--ease-out);
+  }
+  .mp-year-btn:active { transform: scale(0.92); }
+  .mp-year-btn:disabled { opacity: 0.3; pointer-events: none; }
+  .mp-year-lbl { font-size: var(--fs-lg); font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+  .mp-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 8px 16px 14px; }
+  .mp-cell {
+    border: 1px solid var(--border); background: #FFFFFF; color: var(--text);
+    border-radius: 13px; padding: 11px 4px; cursor: pointer; font-variant-numeric: tabular-nums;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    font-size: clamp(13px, var(--fs-sm), 15.5px); font-weight: 700; min-width: 0;
+    transition: transform 120ms var(--ease-out), background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+  }
+  .mp-cell:active { transform: scale(0.95); }
+  .mp-cell.active { background: var(--primary-2); color: #FFFFFF; border-color: var(--primary-2); box-shadow: var(--btn-shadow); }
+  .mp-cell.is-now:not(.active) { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+  .mp-cell.disabled { opacity: 0.32; pointer-events: none; }
+  .mp-cell .mp-sub { font-size: 10px; font-weight: 600; opacity: 0.78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+  .odo-wrap { display: inline-flex; align-items: baseline; font-variant-numeric: tabular-nums; }
+  .odo-digit-slot { display: inline-block; position: relative; overflow: hidden; height: 1.16em; line-height: 1.16em; vertical-align: bottom; }
+  .odo-digit-strip { display: flex; flex-direction: column; will-change: transform; transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .odo-digit-strip span { display: block; height: 1.16em; line-height: 1.16em; text-align: center; }
+  .odo-static { display: inline-block; line-height: 1.16em; vertical-align: bottom; }
 </style>
 </head>
 <body>
@@ -2469,6 +2539,28 @@
   </div>
 </div>
 
+<!-- 年月クイックジャンプモーダル（v3.1.0） -->
+<div id="monthPickerModal" class="modal-bg" onclick="if(event.target===this)closeModal('monthPickerModal')" role="dialog" aria-modal="true" aria-label="年月を選択">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div class="sheet-grabber"></div>
+      <div class="modal-head-row">
+        <span>年月を選択</span>
+        <button type="button" class="modal-close-btn" aria-label="閉じる" onclick="closeModal('monthPickerModal')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+    </div>
+    <div class="mp-year-row">
+      <button type="button" class="mp-year-btn" id="mpPrevYear" onclick="shiftMonthPickerYear(-1)" aria-label="前年"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+      <span class="mp-year-lbl" id="mpYearLbl">2026年</span>
+      <button type="button" class="mp-year-btn" id="mpNextYear" onclick="shiftMonthPickerYear(1)" aria-label="翌年"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+    </div>
+    <div class="mp-grid" id="mpGrid"></div>
+    <div style="padding:0 16px 4px;">
+      <button type="button" class="btn-sub" style="width:100%; margin:0;" onclick="jumpPickerToToday()">今月へ戻る</button>
+    </div>
+  </div>
+</div>
+
 <!-- iOS風 カスタム電卓キーパッド（ツールバー内包型） -->
 <div id="calcPadWrap" aria-hidden="true">
   <div class="calc-sheet">
@@ -2506,7 +2598,7 @@
 </div>
 
 <script>
-const APP_VERSION = 'v3.0.0';
+const APP_VERSION = 'v3.1.0';
 const APP_UPDATED = '2026-12-31';
 const CACHE_SCHEMA_VERSION = 2;
 const ERROR_LOG_KEY = 'kakeibo_error_log';
@@ -2563,18 +2655,26 @@ function playSynthTone(freq, dur = 0.08, vol = 0.055, delay = 0, type = 'sine') 
     osc.stop(t + dur + 0.02);
   } catch (_) {}
 }
-function sfxTap() { playSynthTone(520, 0.042, 0.032, 0, 'triangle'); }
-function sfxSwitch() { playSynthTone(620, 0.05, 0.036, 0, 'sine'); }
+function sfxTap() { playSynthTone(680, 0.028, 0.022, 0, 'sine'); }
+function sfxSwitch() {
+  playSynthTone(520, 0.034, 0.024, 0, 'triangle');
+  playSynthTone(780, 0.044, 0.020, 0.02, 'sine');
+}
+function sfxTick() { playSynthTone(1120, 0.016, 0.018, 0, 'triangle'); }
+function sfxMonthFlip() {
+  playSynthTone(440, 0.032, 0.022, 0, 'sine');
+  playSynthTone(660, 0.042, 0.024, 0.025, 'sine');
+}
 function sfxSuccess() {
-  playSynthTone(587.3, 0.14, 0.068, 0, 'sine');
-  playSynthTone(880.0, 0.23, 0.072, 0.07, 'sine');
+  playSynthTone(587.3, 0.13, 0.062, 0, 'sine');
+  playSynthTone(880.0, 0.22, 0.066, 0.068, 'sine');
 }
 function sfxApprove() {
-  playSynthTone(523.2, 0.11, 0.058, 0, 'sine');
-  playSynthTone(659.3, 0.11, 0.058, 0.06, 'sine');
-  playSynthTone(784.0, 0.22, 0.07, 0.12, 'sine');
+  playSynthTone(523.2, 0.11, 0.055, 0, 'sine');
+  playSynthTone(659.3, 0.11, 0.055, 0.06, 'sine');
+  playSynthTone(784.0, 0.21, 0.065, 0.12, 'sine');
 }
-function sfxDelete() { playSynthTone(320, 0.09, 0.045, 0, 'sine'); }
+function sfxDelete() { playSynthTone(320, 0.085, 0.042, 0, 'sine'); }
 
 const UI_ICON_PATHS = {
   alert: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>',
@@ -2678,21 +2778,23 @@ function renderSettingsSummaries() {
   if (infoEl) infoEl.textContent = APP_VERSION;
 }
 
-function applyTextSize(size, notify = false) {
+function applyTextSize(size, notify = false, skipRender = false) {
   const next = TEXT_SIZE_LABELS[size] ? size : 'standard';
   try { localStorage.setItem(TEXT_SIZE_STORAGE_KEY, next); } catch (_) {}
   if (document.documentElement) document.documentElement.dataset.textSize = next;
-  renderReadabilityControls();
-  renderCalendar();
+  if (!skipRender) {
+    renderReadabilityControls();
+    if (state.tab === 'calendar') renderCalendar();
+  }
   if (notify) showCenterHud(`文字サイズ：${TEXT_SIZE_LABELS[next]}`);
   return next;
 }
 
-function applyClearMode(on, notify = false) {
+function applyClearMode(on, notify = false, skipRender = false) {
   const val = Boolean(on);
   try { localStorage.setItem(CLEAR_MODE_STORAGE_KEY, val ? 'on' : 'off'); } catch (_) {}
   if (document.documentElement) document.documentElement.dataset.clear = val ? 'on' : 'off';
-  renderReadabilityControls();
+  if (!skipRender) renderReadabilityControls();
   if (notify) showCenterHud(val ? 'くっきり表示 ON' : 'くっきり表示 OFF');
   return val;
 }
@@ -2717,7 +2819,7 @@ function getSavedTheme() {
   return APP_THEMES.some(t => t.id === saved) ? saved : 'blue';
 }
 
-function applyTheme(themeId, notify = false) {
+function applyTheme(themeId, notify = false, skipRender = false) {
   const found = APP_THEMES.find(t => t.id === themeId) || APP_THEMES.find(t => t.id === 'blue') || APP_THEMES[0];
   try { localStorage.setItem(THEME_STORAGE_KEY, found.id); } catch (_) {}
   if (document.documentElement) {
@@ -2728,7 +2830,7 @@ function applyTheme(themeId, notify = false) {
   }
   const meta = document.querySelector && document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', found.meta);
-  renderThemePicker();
+  if (!skipRender) renderThemePicker();
   if (notify) showCenterHud(`${found.name}に変更しました`);
   return found.id;
 }
@@ -2958,6 +3060,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('inDate').value = lastAutoDate;
   initTxSwipeHandlers();
   initCalcPadHandlers();
+  initBottomSheetDragDismiss();
   registerOfflineServiceWorker();
 
   const cfg = getConfig();
@@ -2973,10 +3076,10 @@ window.addEventListener('DOMContentLoaded', async () => {
     state.categories = applyCatOutboxOverlay([]);
   }
 
-  // 0.1秒でキャッシュから即描画
-  applyTheme(getSavedTheme(), false);
-  applyTextSize(getSavedTextSize(), false);
-  applyClearMode(getSavedClearMode(), false);
+  // キャッシュから即描画（起動時の重複再描画を省いて最速表示）
+  applyTheme(getSavedTheme(), false, true);
+  applyTextSize(getSavedTextSize(), false, true);
+  applyClearMode(getSavedClearMode(), false, true);
   renderAll();
   renderSyncRetryBanner();
   renderMaintenanceStatus();
@@ -3656,12 +3759,12 @@ function renderHeader() {
     const thumbX = state.inputType === '収入' ? '100%' : '0%';
     h.innerHTML = `<div id="inputSegCtrl" class="seg-ctrl"><span id="inputSegThumb" class="seg-thumb" style="transform:translateX(${thumbX});"></span><button type="button" data-itype="支出" class="${state.inputType==='支出'?'active':''}" onclick="setInputType('支出')">支出</button><button type="button" data-itype="収入" class="${state.inputType==='収入'?'active':''}" onclick="setInputType('収入')">収入</button></div><button class="icon-btn" onclick="manualSync()" title="再読込" aria-label="再読込"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg></button>`;
   } else if (state.tab === 'calendar') {
-    h.innerHTML = `<div class="month-nav"><button type="button" aria-label="前の月" onclick="shiftMonth(-1)">${uiIcon('chevronLeft', 18)}</button><span>${state.curYear}年${state.curMonth}月</span><button type="button" aria-label="次の月" onclick="shiftMonth(1)">${uiIcon('chevronRight', 18)}</button></div><button class="icon-btn" onclick="toggleSearch()" title="検索" aria-label="検索"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>`;
+    h.innerHTML = `<div class="month-nav"><button type="button" aria-label="前の月" onclick="shiftMonthWithAnim(-1)">${uiIcon('chevronLeft', 18)}</button><button type="button" class="month-title-btn" onclick="openMonthPicker()" title="年月を選択"><span>${state.curYear}年${state.curMonth}月</span><svg class="m-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></button><button type="button" aria-label="次の月" onclick="shiftMonthWithAnim(1)">${uiIcon('chevronRight', 18)}</button></div><button class="icon-btn" onclick="toggleSearch()" title="検索" aria-label="検索"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>`;
   } else if (state.tab === 'graph') {
     const title = state.graphPeriod === 'year' ? `${state.curYear}年` : `${state.curYear}年${state.curMonth}月`;
     const toggleLbl = state.graphPeriod === 'year' ? '月間へ' : '年間へ';
     const disableNext = isGraphAtMaxPeriod();
-    h.innerHTML = `<div class="month-nav has-pill"><button type="button" aria-label="前へ" onclick="shiftGraphNav(-1)">${uiIcon('chevronLeft', 18)}</button><span>${title}</span><button type="button" aria-label="次へ" class="${disableNext ? 'is-disabled' : ''}" ${disableNext ? 'disabled' : 'onclick="shiftGraphNav(1)"'}>${uiIcon('chevronRight', 18)}</button></div><button class="icon-btn" onclick="toggleGraphPeriod()" style="width:auto;padding:0 12px;border-radius:999px;font-size:var(--fs-xs);">${toggleLbl}</button>`;
+    h.innerHTML = `<div class="month-nav has-pill"><button type="button" aria-label="前へ" onclick="shiftGraphWithAnim(-1)">${uiIcon('chevronLeft', 18)}</button><button type="button" class="month-title-btn" onclick="openMonthPicker()" title="年月を選択"><span>${title}</span><svg class="m-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></button><button type="button" aria-label="次へ" class="${disableNext ? 'is-disabled' : ''}" ${disableNext ? 'disabled' : 'onclick="shiftGraphWithAnim(1)"'}>${uiIcon('chevronRight', 18)}</button></div><button class="icon-btn" onclick="toggleGraphPeriod()" style="width:auto;padding:0 12px;border-radius:999px;font-size:var(--fs-xs);">${toggleLbl}</button>`;
   } else {
     h.innerHTML = `<div style="font-size:var(--fs-lg);font-weight:800;">設定</div>`;
   }
@@ -4737,11 +4840,13 @@ function renderCalendar() {
     else { dailyInc[t.date] = (dailyInc[t.date] || 0) + t.amount; totalInc += t.amount; }
   });
 
-  document.getElementById('sumInc').textContent = totalInc.toLocaleString() + '円';
-  document.getElementById('sumExp').textContent = totalExp.toLocaleString() + '円';
+  const incEl = document.getElementById('sumInc');
+  const expEl = document.getElementById('sumExp');
   const net = totalInc - totalExp, netEl = document.getElementById('sumNet');
-  netEl.textContent = (net > 0 ? '+' : '') + net.toLocaleString() + '円';
-  netEl.style.color = net < 0 ? 'var(--red)' : 'var(--text)';
+  renderOdometer(incEl, totalInc.toLocaleString(), '円');
+  renderOdometer(expEl, totalExp.toLocaleString(), '円');
+  renderOdometer(netEl, (net > 0 ? '+' : '') + net.toLocaleString(), '円');
+  if (netEl && netEl.style) netEl.style.color = net < 0 ? 'var(--red)' : 'var(--text)';
 
   const firstDay = new Date(y, m - 1, 1).getDay(), daysInMonth = new Date(y, m, 0).getDate();
   const prevLast = new Date(y, m - 1, 0).getDate(), todayStr = toDateStr(new Date());
@@ -5228,30 +5333,192 @@ function buildSingleTrendChart(items, activeKey, avgVal, barColor) {
     </div>`;
 }
 
-function animateCraftNumber(el, targetVal, suffixHtml) {
-  if (!el || !el.dataset || prefersReducedMotion() || typeof requestAnimationFrame !== 'function') return;
-  const prev = Number(el.dataset.prevNum || 0);
-  el.dataset.prevNum = String(targetVal);
-  if (prev === targetVal || prev === 0) return;
-  const nowFn = typeof performance !== 'undefined' && performance.now ? () => performance.now() : () => Date.now();
-  const start = nowFn();
-  const dur = 240;
-  function tick(now) {
-    const t = Math.min(1, (now - start) / dur);
-    const eased = 1 - Math.pow(1 - t, 3);
-    el.innerHTML = Math.round(prev + (targetVal - prev) * eased).toLocaleString() + (suffixHtml || '');
-    if (t < 1) requestAnimationFrame(tick);
+/* ===== v3.1.0: 桁別ドラム回転（P-1）・年月クイックジャンプ（A-3）・ボトムシートスワイプ閉じ（P-3） ===== */
+function renderOdometer(el, formattedStr, suffixHtml = '') {
+  if (!el) return;
+  const nextStr = String(formattedStr || '');
+  const prevStr = el.dataset ? (el.dataset.odoPrev || '') : '';
+  if (el.dataset) el.dataset.odoPrev = nextStr;
+  if (!prevStr || prevStr === nextStr || prefersReducedMotion() || typeof requestAnimationFrame !== 'function' || !el.querySelectorAll) {
+    el.innerHTML = esc(nextStr) + (suffixHtml || '');
+    return;
   }
-  requestAnimationFrame(tick);
+  const chars = nextStr.split('');
+  const prevChars = prevStr.split('');
+  const offset = chars.length - prevChars.length;
+  let html = '<span class="odo-wrap">';
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    if (ch >= '0' && ch <= '9') {
+      const pi = i - offset;
+      const pch = (pi >= 0 && pi < prevChars.length && prevChars[pi] >= '0' && prevChars[pi] <= '9') ? prevChars[pi] : ch;
+      if (pch === ch) {
+        html += `<span class="odo-static">${ch}</span>`;
+      } else {
+        const fromNum = Number(pch), toNum = Number(ch);
+        let strip = '';
+        for (let d = 0; d <= 9; d++) strip += `<span>${d}</span>`;
+        html += `<span class="odo-digit-slot"><span class="odo-digit-strip" data-to="${toNum}" style="transform:translateY(-${fromNum * 1.16}em);">${strip}</span></span>`;
+      }
+    } else {
+      html += `<span class="odo-static">${esc(ch)}</span>`;
+    }
+  }
+  html += `</span>${suffixHtml || ''}`;
+  el.innerHTML = html;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      el.querySelectorAll('.odo-digit-strip').forEach((strip, idx) => {
+        const to = Number(strip.dataset.to || 0);
+        strip.style.transitionDelay = Math.min(idx * 24, 96) + 'ms';
+        strip.style.transform = `translateY(-${to * 1.16}em)`;
+      });
+    });
+  });
+}
+
+let monthPickerYear = new Date().getFullYear();
+
+function triggerViewSlide(viewId, delta) {
+  if (prefersReducedMotion()) return;
+  const el = document.getElementById(viewId);
+  if (!el || !el.classList) return;
+  el.classList.remove('swipe-slide-left', 'swipe-slide-right');
+  void el.offsetWidth;
+  el.classList.add(delta > 0 ? 'swipe-slide-left' : 'swipe-slide-right');
+}
+
+function shiftMonthWithAnim(delta) {
+  sfxMonthFlip();
+  shiftMonth(delta);
+  triggerViewSlide('view-calendar', delta);
+}
+
+function shiftGraphWithAnim(delta) {
+  if (delta > 0 && isGraphAtMaxPeriod()) return;
+  sfxMonthFlip();
+  shiftGraphNav(delta);
+  triggerViewSlide('view-graph', delta);
+}
+
+function openMonthPicker() {
+  sfxTap();
+  monthPickerYear = state.curYear;
+  renderMonthPicker();
+  const m = document.getElementById('monthPickerModal');
+  if (m && m.classList) m.classList.add('open');
+}
+
+function shiftMonthPickerYear(delta) {
+  const maxY = new Date().getFullYear();
+  const next = monthPickerYear + delta;
+  if (state.tab === 'graph' && next > maxY) return;
+  sfxTick();
+  monthPickerYear = next;
+  renderMonthPicker();
+}
+
+function renderMonthPicker() {
+  const now = new Date();
+  const curY = now.getFullYear(), curM = now.getMonth() + 1;
+  const lbl = document.getElementById('mpYearLbl');
+  const nextBtn = document.getElementById('mpNextYear');
+  const grid = document.getElementById('mpGrid');
+  if (lbl) lbl.textContent = `${monthPickerYear}年`;
+  if (nextBtn) nextBtn.disabled = (state.tab === 'graph' && monthPickerYear >= curY);
+  if (!grid) return;
+  let html = '';
+  for (let m = 1; m <= 12; m++) {
+    const isAct = monthPickerYear === state.curYear && m === state.curMonth && (state.tab !== 'graph' || state.graphPeriod !== 'year');
+    const isNow = monthPickerYear === curY && m === curM;
+    const isFuture = state.tab === 'graph' && (monthPickerYear > curY || (monthPickerYear === curY && m > curM));
+    const exp = sumTxAmount(getConfirmedTxForMonth(monthPickerYear, m, '支出'));
+    const subTxt = exp > 0 ? formatCompactYen(exp) : (isNow ? '今月' : '—');
+    html += `<button type="button" class="mp-cell ${isAct ? 'active' : ''} ${isNow ? 'is-now' : ''} ${isFuture ? 'disabled' : ''}" onclick="pickMonthFromSheet(${monthPickerYear}, ${m})"><span>${m}月</span><span class="mp-sub">${subTxt}</span></button>`;
+  }
+  grid.innerHTML = html;
+}
+
+function pickMonthFromSheet(y, m) {
+  const dir = (y * 12 + m) >= (state.curYear * 12 + state.curMonth) ? 1 : -1;
+  sfxMonthFlip();
+  state.curYear = y;
+  state.curMonth = m;
+  state.selectedDate = null;
+  if (state.tab === 'graph') state.graphPeriod = 'month';
+  closeModal('monthPickerModal');
+  renderHeader();
+  if (state.tab === 'calendar') {
+    renderCalendar();
+    triggerViewSlide('view-calendar', dir);
+  } else if (state.tab === 'graph') {
+    renderGraph();
+    triggerViewSlide('view-graph', dir);
+  }
+}
+
+function jumpPickerToToday() {
+  const now = new Date();
+  pickMonthFromSheet(now.getFullYear(), now.getMonth() + 1);
+}
+
+function initBottomSheetDragDismiss() {
+  if (!document || !document.addEventListener) return;
+  let sheet = null, bg = null, startY = 0, curDy = 0, startAt = 0;
+  document.addEventListener('pointerdown', e => {
+    if (typeof isCatDragging !== 'undefined' && isCatDragging) return;
+    const head = e.target && e.target.closest ? e.target.closest('.modal-head, .cat-picker-head, .arch-head, .sheet-grabber') : null;
+    if (!head || e.target.closest('button, input, select, a')) return;
+    const s = head.closest('.modal-sheet');
+    const b = s ? s.closest('.modal-bg.open') : null;
+    if (!s || !b) return;
+    sheet = s; bg = b; startY = e.clientY; curDy = 0; startAt = Date.now();
+    sheet.classList.add('is-pulling');
+  }, { passive: true });
+  document.addEventListener('pointermove', e => {
+    if (!sheet) return;
+    const dy = e.clientY - startY;
+    curDy = dy > 0 ? dy : dy * 0.14;
+    sheet.style.transform = `translateY(${Math.max(-18, curDy)}px)`;
+    if (bg && curDy > 0) {
+      const ratio = Math.max(0.15, 1 - curDy / 420);
+      bg.style.background = `rgba(17, 19, 24, ${(0.36 * ratio).toFixed(3)})`;
+    }
+  }, { passive: true });
+  const release = () => {
+    if (!sheet) return;
+    const s = sheet, b = bg, dy = curDy, dt = Math.max(1, Date.now() - startAt);
+    sheet = null; bg = null;
+    s.classList.remove('is-pulling');
+    s.style.transform = '';
+    if (b) b.style.background = '';
+    if (dy > 95 || (dy > 38 && (dy / dt) > 0.45)) {
+      sfxTap();
+      if (b && b.id) closeModal(b.id);
+    }
+  };
+  document.addEventListener('pointerup', release, { passive: true });
+  document.addEventListener('pointercancel', release, { passive: true });
+}
+
+function getMilestoneSubtitle() {
+  const confirmedCount = state.transactions.filter(t => t && t.status === '確定').length;
+  if (confirmedCount >= 100 && confirmedCount % 100 === 0) {
+    return `通算 ${confirmedCount.toLocaleString()}件目の記録`;
+  }
+  const now = new Date();
+  if (now.getMonth() === 11 && now.getDate() === 31) return '今年もおつかれさまでした';
+  if (now.getDate() === 1) return '新しい月のスタート';
+  return '';
 }
 
 function renderGraph() {
   const body = document.getElementById('graphBody');
   if (!body) return;
   const prevValEl = document.querySelector ? document.querySelector('#graphBody .graph-total-val') : null;
-  const prevVal = prevValEl && prevValEl.dataset
-    ? Number(prevValEl.dataset.prevNum || String(prevValEl.textContent || '').replace(/[^0-9-]/g, ''))
-    : 0;
+  const prevFormatted = prevValEl && prevValEl.dataset
+    ? (prevValEl.dataset.odoPrev || String(prevValEl.textContent || '').replace(/円/g, '').trim())
+    : '';
   const modes = [['gModeExp', '支出'], ['gModeInc', '収入'], ['gModeBal', '収支']];
   modes.forEach(([id, mode]) => {
     const btn = document.getElementById(id);
@@ -5277,10 +5544,10 @@ function renderGraph() {
     });
   }
   const newValEl = document.querySelector ? document.querySelector('#graphBody .graph-total-val') : null;
-  if (newValEl && newValEl.dataset && state.graphType !== '収支') {
-    const nextVal = Number(String(newValEl.textContent || '').replace(/[^0-9-]/g, '')) || 0;
-    newValEl.dataset.prevNum = String(prevVal);
-    animateCraftNumber(newValEl, nextVal, '<span>円</span>');
+  if (newValEl && newValEl.dataset) {
+    const nextFormatted = String(newValEl.textContent || '').replace(/円/g, '').trim();
+    newValEl.dataset.odoPrev = prevFormatted;
+    renderOdometer(newValEl, nextFormatted, '<span>円</span>');
   }
 }
 
@@ -6387,17 +6654,18 @@ function showCenterHud(label = '保存しました', celebrate = false, sub = ''
   const lbl = document.getElementById('centerHudLabel');
   const subEl = document.getElementById('centerHudSub');
   if (!hud || !lbl) return;
+  const resolvedSub = sub || (celebrate ? getMilestoneSubtitle() : '');
   lbl.textContent = label;
   if (subEl) {
-    subEl.textContent = sub || '';
-    subEl.classList.toggle('show', Boolean(sub));
+    subEl.textContent = resolvedSub;
+    subEl.classList.toggle('show', Boolean(resolvedSub));
   }
   hud.classList.remove('show');
   void hud.offsetWidth;
   hud.classList.add('show');
   if (celebrate) spawnConfettiBurst();
   clearTimeout(centerHudTimer);
-  centerHudTimer = setTimeout(() => hud.classList.remove('show'), celebrate ? 1200 : 1000);
+  centerHudTimer = setTimeout(() => hud.classList.remove('show'), celebrate ? 1250 : 1000);
 }
 
 /* ===== カスタム電卓キーパッド（四則演算対応・eval不使用） ===== */
