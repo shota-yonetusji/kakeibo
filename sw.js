@@ -1,5 +1,5 @@
-// 家計簿アプリ 超高速起動＆オフライン対応 Service Worker（v3.1.0: Stale-While-Revalidate / 省エネ設計）
-const CACHE_NAME = 'kakeibo-shell-v3.1.0';
+// 家計簿アプリ 超高速起動＆オフライン対応 Service Worker（v3.2.0: Stale-While-Revalidate ＋ 裏更新検知 / 省エネ設計）
+const CACHE_NAME = 'kakeibo-shell-v3.2.0';
 const APP_SHELL = ['./', './index.html', './icon.png', './icon.png?v=1'];
 
 self.addEventListener('install', event => {
@@ -25,12 +25,25 @@ function fetchWithTimeout(req, ms) {
   return fetch(req, { cache: 'no-cache', signal: controller.signal }).finally(() => clearTimeout(timer));
 }
 
-function revalidateShellHtml(req) {
+function notifyUpdateReady() {
+  return self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+    .then(list => list.forEach(c => { try { c.postMessage({ type: 'SW_UPDATE_READY' }); } catch (_) {} }))
+    .catch(() => {});
+}
+
+function revalidateShellHtml(req, cachedRes) {
   return fetchWithTimeout(req, 6000)
-    .then(res => {
+    .then(async res => {
       if (res && res.ok) {
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then(c => c.put('./index.html', copy)).catch(() => {});
+        const copyForCache = res.clone();
+        const copyForDiff = cachedRes ? res.clone() : null;
+        await caches.open(CACHE_NAME).then(c => c.put('./index.html', copyForCache)).catch(() => {});
+        if (copyForDiff && cachedRes) {
+          try {
+            const [oldTxt, newTxt] = await Promise.all([cachedRes.clone().text(), copyForDiff.text()]);
+            if (oldTxt && newTxt && oldTxt !== newTxt) await notifyUpdateReady();
+          } catch (_) {}
+        }
       }
       return res;
     })
@@ -48,13 +61,13 @@ self.addEventListener('fetch', event => {
   if (url.pathname.endsWith('/beta.html')) return;
 
   // 画面本体（HTML遷移）は Stale-While-Revalidate：
-  // 端末内キャッシュから 0.05 秒で即起動し、裏側で最新版を静かに更新（次回起動から自動反映）
+  // 端末内キャッシュから 0.05 秒で即起動し、裏側で最新版を静かに更新（差分があればクライアントへ通知）
   if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
     event.respondWith(
       caches.match('./index.html')
         .then(cached => cached || caches.match('./'))
         .then(cached => {
-          const networkPromise = revalidateShellHtml(req);
+          const networkPromise = revalidateShellHtml(req, cached);
           if (cached) {
             event.waitUntil(networkPromise);
             return cached;
